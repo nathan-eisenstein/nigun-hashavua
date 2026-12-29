@@ -272,6 +272,16 @@
       me = j.me; admin = !!j.admin; approved = !!j.approved; pending = !!j.pending; email = j.email || ''; loaded = true; lock(!(approved || admin));
       try { if (j.sess) { tok = j.sess; localStorage.setItem('nigun_sess', j.sess); localStorage.setItem('nigun_ok', '1'); } else { localStorage.removeItem('nigun_sess'); localStorage.removeItem('nigun_ok'); } } catch (e) {}
       EDITS = j.edits || {}; applyEdits(); WHO = j.who || null; drawWho(); STORIES = j.stories || []; drawStories(); $('editToggle').style.display = admin ? '' : 'none';
+      if (CFG.TRACKING_ENDPOINT && email) {
+        try {
+          fetch(CFG.TRACKING_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email, role: admin ? 'admin' : (approved ? 'approved' : 'pending'), action: 'login' })
+          }).catch(function () {});
+        } catch (e) {}
+      }
+
       if (!(approved || admin)) $('gateMsg').textContent = 'נכנסתם עם ' + email + '. ' + (pending ? 'הבקשה שלכם ממתינה לאישור מנהל.' : 'הכתובת הזו עוד לא אושרה. מלאו למעלה בקשת הצטרפות.');
       $('userBadgeContainer').style.display = '';
       $('userNameDisplay').textContent = (me && me.name) || email;
@@ -344,7 +354,7 @@
       return;
     }
     var sang = me.sang || {}, c = sang[W];
-    var cnt = weeks.filter(function (w) { return sang[w.n] === true; }).length;
+    var cnt = weeks.filter(function (w) { return sang[w.n] === true || sang[w.n] === 1 || sang[w.n] === 2; }).length;
     var set = function (n, v) { var nv = sang[n] === v ? null : v; call('mark', { n: n, v: nv }).then(function (j) { if (j) { me = j.me; drawTrack(); if (admin) loadBoard(); } }); };
     var cb1 = el('input', { type: 'checkbox', id: 'prefWeekly' }); cb1.checked = !!me.weekly;
     var cb2 = el('input', { type: 'checkbox', id: 'prefRemind' }); cb2.checked = !!me.remind;
@@ -357,8 +367,10 @@
     var sc = tapes.filter(function (t) { return t.score !== null; }), avg = sc.length ? Math.round(sc.reduce(function (a, t) { return a + t.score; }, 0) / sc.length) : 0;
     var card = function (w) {
       var v = sang[w.n];
-      return el('button', { cls: 'history-card' + (v === true ? ' st-yes' : v === false ? ' st-no' : ''), 'aria-label': 'ניגון ' + w.n + ' ' + w.title, on: function () { set(w.n, v === true ? false : true); } },
-        el('strong', { text: 'ניגון ' + w.n }), el('br'), w.title, el('br'), el('small', { text: v === true ? '✓ שרנו' : v === false ? 'עדיין לא' : 'לא סומן' }));
+      var isSang = (v === 1 || v === 2 || v === true);
+      var lbl = (v === 2 || v === true) ? '✓ אזוי ווי ס\'דארף צו זיין' : (v === 1 ? '✓ צו יוצא זיין' : (v === false ? 'עדיין לא' : 'לא סומן'));
+      return el('button', { cls: 'history-card' + (isSang ? ' st-yes' : v === false ? ' st-no' : ''), 'aria-label': 'ניגון ' + w.n + ' ' + w.title, on: function () { set(w.n, isSang ? null : 2); } },
+        el('strong', { text: 'ניגון ' + w.n }), el('br'), w.title, el('br'), el('small', { text: lbl }));
     };
     var hist = tapes.slice().reverse().map(function (t) {
       return el('div', { cls: 'tape-group' },
@@ -371,9 +383,13 @@
         el('h3', { cls: 'serif', style: 'margin:0;font-size:24px;color:var(--wine)', text: 'שלום, ' + me.name }),
         el('span', { cls: 'note-small', text: 'ניגון ' + W + ': "' + cur().title + '" · פרשת ' + cur().parsha })),
       el('p', { style: 'margin:12px 0 6px', text: 'שרתם השבוע את ניגון השבוע?' }),
-      el('div', { cls: 'two-picker' },
-        el('button', { cls: 'level-btn' + (c === true ? ' selected-3' : ''), 'aria-pressed': String(c === true), on: function () { set(W, true); } }, el('span', { cls: 'lvl-icon', text: '✓' }), el('span', { cls: 'lvl-title', text: 'שרנו' })),
-        el('button', { cls: 'level-btn' + (c === false ? ' selected-1' : ''), 'aria-pressed': String(c === false), on: function () { set(W, false); } }, el('span', { cls: 'lvl-icon', text: '…' }), el('span', { cls: 'lvl-title', text: 'עדיין לא' }))),
+      el('div', { cls: 'level-picker', style: 'grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0;' },
+        el('button', { cls: 'level-btn' + (c === 1 ? ' selected-1' : ''), 'aria-pressed': String(c === 1), on: function () { set(W, c === 1 ? null : 1); } },
+          el('span', { cls: 'lvl-icon', text: '🌿' }),
+          el('span', { cls: 'lvl-title', text: 'שרנו – צו יוצא זיין' })),
+        el('button', { cls: 'level-btn' + (c === 2 || c === true ? ' selected-2' : ''), 'aria-pressed': String(c === 2 || c === true), on: function () { set(W, (c === 2 || c === true) ? null : 2); } },
+          el('span', { cls: 'lvl-icon', text: '🌳' }),
+          el('span', { cls: 'lvl-title', text: 'שרנו – אזוי ווי ס\'דארף צו זיין' }))),
       el('p', { cls: 'tmsg note-small', style: 'min-height:1.4em' }),
       el('div', { cls: 'stats-bar' },
         el('div', {}, el('div', { cls: 'stat-big', text: cnt + ' / ' + weeks.length }), el('div', { cls: 'note-small', text: 'ניגונים ששרתם' })),

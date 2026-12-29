@@ -492,6 +492,21 @@
   }
   $('heroPrintBtn').addEventListener('click', function () { printSheet(cur().n); });
 
+  /* ---------- קצב השמעה (לכל רצועה) ---------- */
+  var RATES = [0.5, 0.6, 0.7, 0.75, 0.8, 0.9, 1, 1.1, 1.2, 1.25, 1.35, 1.5, 1.75, 2], RATE = 1, curA = null;
+  try { RATE = parseFloat(localStorage.getItem('nigun_rate')) || 1; } catch (e) {}
+  function applyRate(a) { if (!a) return; try { a.playbackRate = RATE; a.preservesPitch = true; a.mozPreservesPitch = true; a.webkitPreservesPitch = true; } catch (e) {} }
+  function spUi() { $('spVal').textContent = (Math.round(RATE * 100) / 100) + '×'; $('speedBar').hidden = !(curA && !curA.paused); }
+  function setRate(r) { RATE = r; try { localStorage.setItem('nigun_rate', String(r)); } catch (e) {} document.querySelectorAll('audio').forEach(applyRate); [audio, kAudio].forEach(applyRate); spUi(); }
+  function step(d) { var i = RATES.indexOf(RATE); if (i < 0) i = RATES.indexOf(1); i = Math.max(0, Math.min(RATES.length - 1, i + d)); setRate(RATES[i]); }
+  function watch(a) { a.addEventListener('play', function () { curA = a; applyRate(a); spUi(); }); a.addEventListener('pause', function () { setTimeout(spUi, 50); }); a.addEventListener('ended', function () { setTimeout(spUi, 50); }); a.addEventListener('ratechange', function () { if (Math.abs(a.playbackRate - RATE) > 0.001 && a === curA && !a.paused) applyRate(a); }); }
+  watch(audio); watch(kAudio);
+  document.addEventListener('play', function (e) { if (e.target && e.target.tagName === 'AUDIO') { curA = e.target; applyRate(e.target); spUi(); } }, true);
+  document.addEventListener('pause', function (e) { if (e.target && e.target.tagName === 'AUDIO') setTimeout(spUi, 50); }, true);
+  $('spSlow').addEventListener('click', function () { step(-1); });
+  $('spFast').addEventListener('click', function () { step(1); });
+  $('spReset').addEventListener('click', function () { setRate(1); });
+
   /* ---------- רצף וחגיגה ---------- */
   function isSung(v) { return v === true || v === 1 || v === 2; }
   function streakOf(sang) { // שבתות רצופות אחורה מהשבוע הנוכחי (אם עוד לא סומן השבוע, מתחילים משבוע שעבר)

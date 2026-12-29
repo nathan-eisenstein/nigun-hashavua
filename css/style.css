@@ -1193,3 +1193,12 @@ body.connecting #gate .gate-desc, body.connecting #gate .gate-form, body.connect
 .learn-bar { flex: 1; height: 8px; border-radius: 999px; background: rgba(255,255,255,.2); cursor: pointer; overflow: hidden; }
 .learn-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #b8862a, var(--gold)); border-radius: 999px; }
 #heroPerf { display: none !important; }
+
+/* קצב השמעה */
+.speed-bar { position: fixed; bottom: 18px; left: 18px; z-index: 2000; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px;
+  background: #2a0b16; color: #fff; border: 1px solid var(--gold); box-shadow: 0 6px 22px rgba(0,0,0,.35); font-size: 15px; }
+.speed-bar[hidden] { display: none; }
+.speed-bar button { width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--gold); color: var(--wine); font-size: 20px; font-weight: 800; cursor: pointer; line-height: 1; }
+.speed-bar .sp-reset { width: auto; height: 30px; padding: 0 12px; border-radius: 999px; font-size: 13px; background: transparent; color: #f3cf6a; border: 1px solid rgba(226,179,60,.6); }
+.speed-bar b { min-width: 46px; text-align: center; color: #f3cf6a; font-size: 17px; direction: ltr; }
+.sp-lbl { color: #f6e7c4; }

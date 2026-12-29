@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=22">
+  <link rel="stylesheet" href="css/style.css?v=23">
   <style>
     .two-picker{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
     .two-picker .level-btn{flex:1 1 180px}
@@ -302,6 +302,13 @@
   </footer>
 
   <!-- דף מילים -->
+  <div id="speedBar" class="speed-bar" hidden role="group" aria-label="קצב ההשמעה">
+    <span class="sp-lbl">🎚 קצב</span>
+    <button type="button" id="spSlow" aria-label="לאט יותר">−</button>
+    <b id="spVal">1×</b>
+    <button type="button" id="spFast" aria-label="מהר יותר">+</button>
+    <button type="button" id="spReset" class="sp-reset">רגיל</button>
+  </div>
   <div id="cheerModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="cheerTitle">
     <div class="modal-container cheer-box" style="max-width:460px">
       <button class="modal-close-btn cheer-x" data-close="cheerModal" aria-label="סגירה">✕</button>
@@ -373,6 +380,6 @@
 
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="js/config.js?v=9"></script>
-<script src="js/main.js?v=24"></script>
+<script src="js/main.js?v=25"></script>
 </body>
 </html>

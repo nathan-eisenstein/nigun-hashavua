@@ -378,7 +378,22 @@
     });
     box.replaceChildren(
       el('div', { style: 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px' },
-        el('h3', { cls: 'serif', style: 'margin:0;font-size:24px;color:var(--wine)', text: 'שלום, ' + me.name }),
+        (function () {
+          var wrap = el('div', { style: 'display:flex;align-items:center;gap:10px;flex-wrap:wrap' });
+          var show = function () {
+            wrap.replaceChildren(el('h3', { cls: 'serif', style: 'margin:0;font-size:24px;color:var(--wine)', text: 'שלום, ' + me.name }),
+              el('button', { cls: 'btn btn-outline btn-sm', on: edit }, '✏️ שינוי השם'));
+          };
+          var edit = function () {
+            var inp = el('input', { cls: 'archive-search', maxlength: '40', value: me.name, 'aria-label': 'השם החדש', style: 'max-width:260px' });
+            var save = function () { var n = inp.value.trim(); if (!n) { msg('כתבו שם'); return; }
+              call('register', { name: n, anon: !!me.anon }).then(function (j) { if (j) { me = j.me; $('userNameDisplay').textContent = me.name; drawTrack(); } }); };
+            inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') save(); if (e.key === 'Escape') show(); });
+            wrap.replaceChildren(inp, el('button', { cls: 'btn btn-gold btn-sm', on: save }, 'שמירה'), el('button', { cls: 'btn btn-outline btn-sm', on: show }, 'ביטול'));
+            inp.focus(); inp.select();
+          };
+          show(); return wrap;
+        })(),
         el('span', { cls: 'note-small', text: 'ניגון ' + W + ': "' + cur().title + '" · פרשת ' + cur().parsha })),
       el('p', { style: 'margin:12px 0 6px', text: 'שרתם השבוע את ניגון השבוע?' }),
       el('div', { cls: 'level-picker', style: 'grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 14px 0;' },

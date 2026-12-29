@@ -73,7 +73,7 @@
     var w = cur(); if (!w) return;
     $('heroTag').textContent = 'ניגון השבוע ' + w.n + ' · פרשת ' + w.parsha + (w.date ? ' · ' + w.date : '');
     $('heroTitle').textContent = w.title;
-    var hcv = coverImg(w.tape, 'cover-hero'); $('heroIntro').replaceChildren(); if (hcv) $('heroIntro').append(hcv); $('heroIntro').append(el('span', { text: 'קלטת ' + w.tape + ' · ניגון ' + w.i + ' מתוך ' + w.of + (w.page ? ' · ' + pageTxt(w) : '') + (w.i === 1 ? ' · הניגון הראשון בקלטת' : w.i === w.of ? ' · הניגון האחרון בקלטת' : '') }));
+    var hcv = coverImg(w.tape, 'cover-hero'); $('heroIntro').replaceChildren(); $('heroCover').replaceChildren(); if (hcv) $('heroCover').append(hcv); $('heroCover').style.display = hcv ? '' : 'none'; $('heroIntro').append(el('span', { text: 'קלטת ' + w.tape + ' · ניגון ' + w.i + ' מתוך ' + w.of + (w.page ? ' · ' + pageTxt(w) : '') + (w.i === 1 ? ' · הניגון הראשון בקלטת' : w.i === w.of ? ' · הניגון האחרון בקלטת' : '') }));
     $('trackTitle').textContent = w.title + ' (ניגון ' + w.n + ')';
     $('factCount').textContent = weeks.length + ' ניגונים';
     $('factTape').textContent = w.tape;

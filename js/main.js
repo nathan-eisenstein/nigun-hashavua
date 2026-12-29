@@ -426,6 +426,54 @@
         el('label', { cls: 'pref-toggle' }, cb3, el('span', { text: 'להופיע בלי שם ("משפחה" ומספר). נספרים, אבל השם לא מוצג' }))));
   }
 
+  /* ---------- דף להדפסה לשבת ---------- */
+  function printSheet(n) {
+    var w = byN(n) || cur(); if (!w) return;
+    loadLyrics();
+    var b = blocksOf(w);
+    if (!b) { if (LY && !Object.keys(LY).length) { setTimeout(function () { printSheet(n); }, 700); return; } alert('המילים של הניגון הזה עוד לא הועלו.'); return; }
+    var E = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var body = b.map(function (x) {
+      if (x[0] === 'l') return '<h3>' + E(x[1]) + '</h3>';
+      if (x[0] === 'p') return '<p class="pr">' + String(x[1]).split(/\s*\/\s*/).filter(Boolean).map(E).join('<br>') + '</p>';
+      return '<p class="st">' + x[1].map(E).join('<br>') + '</p>';
+    }).join('');
+    var base = location.href.replace(/[#?].*$/, '').replace(/[^\/]*$/, '');
+    var html = '<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>' + E(w.title) + ' – דף לשבת</title>' +
+      '<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" rel="stylesheet"><style>' +
+      '@page{size:A4;margin:9mm}*{box-sizing:border-box}html,body{margin:0;background:#fff}body{font-family:"Frank Ruhl Libre","David",serif;color:#22141a;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+      '.pg{width:192mm;height:278mm;margin:0 auto;display:flex;flex-direction:column;overflow:hidden}' +
+      '.hd{position:relative;display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:14px 14px 0 0;background:linear-gradient(135deg,#6b2038,#3a0f1d);color:#fff}' +
+      '.hd img{width:78px;height:78px;border-radius:50%;object-fit:cover;border:3px solid #e2b33c;flex:none}' +
+      '.hd .mid{flex:1;text-align:center}.hd .k{font-size:13px;letter-spacing:1px;color:#e9cf8a}.hd h1{margin:2px 0;font-size:34px;font-weight:900;color:#f3cf6a;line-height:1.1}.hd .s{font-size:15px;color:#f6e9ee}' +
+      '.hd .tp{flex:none;width:175px;font-size:12px;line-height:1.5;text-align:center;border:1px solid rgba(226,179,60,.7);border-radius:10px;padding:6px 8px;color:#f6e9ee}.hd .tp b{display:block;color:#f3cf6a;font-size:15px}' +
+      '.rule{height:6px;background:linear-gradient(90deg,#b8862a,#f3cf6a,#b8862a);border-radius:0 0 6px 6px;margin-bottom:10px}' +
+      '.bd{flex:1;column-gap:18px;column-rule:1px solid #e2c27a;text-align:center;line-height:1.45;overflow:hidden}' +
+      '.bd h3{break-after:avoid;margin:0 0 4px;padding-bottom:2px;font-size:1.15em;color:#5b1a2e;border-bottom:1.5px solid #e2b33c;display:inline-block}' +
+      '.bd .st{margin:0 0 .7em;break-inside:avoid}.bd .pr{margin:0 0 .6em;font-size:.82em;font-style:italic;color:#6d5a60;break-inside:avoid}' +
+      '.ft{display:flex;justify-content:space-between;align-items:center;border-top:2px solid #e2b33c;padding-top:5px;margin-top:6px;font-size:12px;color:#6d5a60}.ft b{color:#5b1a2e;font-size:15px}' +
+      '@media screen{body{background:#eee;padding:16px}.pg{background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.15);padding:9mm;width:210mm;height:297mm}.bar{text-align:center;margin-bottom:12px}.bar button{font:inherit;font-size:16px;padding:8px 22px;border-radius:999px;border:0;background:#e2b33c;color:#5b1a2e;font-weight:700;cursor:pointer}}@media print{.bar{display:none}}' +
+      '</style></head><body><div class="bar"><button onclick="print()">🖨️ הדפסה</button></div><div class="pg">' +
+      '<div class="hd"><img src="' + base + 'zeide.jpg" alt=""><div class="mid"><div class="k">ניגון השבוע · ' + w.n + '</div><h1>' + E(w.title) + '</h1><div class="s">פרשת ' + E(w.parsha) + (w.date ? ' · ' + E(w.date) : '') + '</div></div>' +
+      '<div class="tp"><b>קלטת ' + E(w.tape) + '</b>ניגון ' + E(w.i) + ' מתוך ' + E(w.of) + (w.page ? '<br>' + E(pageTxt(w)) : '') + '</div></div><div class="rule"></div>' +
+      '<div class="bd" id="bd">' + body + '</div>' +
+      '<div class="ft"><span>ניגוני ר\' יום טוב עהרליך זצ"ל</span><b>שבת שלום ומבורך!</b><span>ניגון השבוע · אתר המשפחה</span></div></div>' +
+      '</body></html>';
+    var win = window.open('', '_blank');
+    if (!win) { alert('הדפדפן חסם את החלון. אפשרו חלונות קופצים לאתר ונסו שוב.'); return; }
+    win.document.open(); win.document.write(html); win.document.close();
+    var fit = function () {
+      var d = win.document, bd = d.getElementById('bd'); if (!bd) return;
+      var fits = function () { return bd.scrollHeight <= bd.clientHeight + 1 && bd.scrollWidth <= bd.clientWidth + 1; }, best = null;
+      for (var c = 1; c <= 3 && !best; c++) { bd.style.columnCount = c; for (var f = 20; f >= 9; f -= 0.5) { bd.style.fontSize = f + 'px'; if (fits()) { if (c === 1 && f < 15) break; best = [c, f]; break; } } }
+      if (!best) { bd.style.columnCount = 3; bd.style.fontSize = '9px'; }
+    };
+    var tries = 0, go = function () { fit(); var im = win.document.images[0], ready = !im || im.complete; if (++tries < 3 || (!ready && tries < 10)) setTimeout(go, 500); else win.print(); };
+    setTimeout(go, 300);
+    win.addEventListener('beforeprint', fit);
+  }
+  $('heroPrintBtn').addEventListener('click', function () { printSheet(cur().n); });
+
   /* ---------- רצף וחגיגה ---------- */
   function isSung(v) { return v === true || v === 1 || v === 2; }
   function streakOf(sang) { // שבתות רצופות אחורה מהשבוע הנוכחי (אם עוד לא סומן השבוע, מתחילים משבוע שעבר)

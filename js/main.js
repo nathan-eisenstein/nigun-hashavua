@@ -481,7 +481,7 @@
         el('div', {}, el('div', { cls: 'stat-big', text: String(avg) }), el('div', { cls: 'note-small', text: 'הציון הממוצע שלכם (ממוצע ציוני הקלטות)' })),
         el('div', {}, el('div', { cls: 'stat-big', text: '🔥 ' + streakOf(sang) }), el('div', { cls: 'note-small', text: 'שבתות ברצף' }))),
       el('h4', { style: 'margin:28px 0 10px;font-size:18px', text: 'ההיסטוריה שלי' }),
-      el('div', { cls: 'hist-hint' }, el('strong', { text: '👆 שרתם ניגון מהשבועות הקודמים? ' }), 'לחצו על הריבוע שלו ובחרו אם שרתם ובאיזו רמה.'),
+      el('div', { cls: 'hist-hint' }, el('strong', { text: '👇 שרתם ניגון מהשבועות הקודמים? ' }), 'לחצו על הריבוע שלו ובחרו אם שרתם ובאיזו רמה.'),
       el('div', { cls: 'hist-legend' },
         el('span', {}, el('i', { style: 'background:#d1fae5;border:2px solid #10b981' }), 'שרנו – אזוי ווי ס\'דארף צו זיין'),
         el('span', {}, el('i', { style: 'background:#fef3c7;border:2px solid #f59e0b' }), 'שרנו – צו יוצא זיין'),

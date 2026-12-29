@@ -170,14 +170,21 @@
     audio.pause();
     if (kAudio.getAttribute('src') !== w.audio) kAudio.setAttribute('src', w.audio);
     kAudio.currentTime = 0; kCur = -1; showK(0);
-    openM('karaokeModal'); kAudio.play().catch(function () {});
+    openM('karaokeModal'); fitK(); kAudio.play().catch(function () {});
   }
   function showK(i) {
     if (i === kCur) return; kCur = i;
     var s = VS[i], nx = VS[i + 1];
     $('kNow').replaceChildren(s ? lines(s.lines) : '');
     $('kNext').replaceChildren(nx ? lines(nx.lines.slice(0, 2)) : '');
+    fitK();
   }
+  function fitK() {
+    var st = document.querySelector('#karaokeModal .karaoke-stage'), now = $('kNow'); if (!st || $('karaokeModal').classList.contains('marking')) { now.style.fontSize = ''; return; }
+    var f = 36; now.style.fontSize = f + 'px';
+    while (f > 15 && st.scrollHeight > st.clientHeight + 1) { f -= 1; now.style.fontSize = f + 'px'; }
+  }
+  window.addEventListener('resize', function () { if (!$('karaokeModal').hidden) fitK(); });
   kAudio.addEventListener('timeupdate', function () {
     if (!kAudio.duration) return;
     var f = kAudio.currentTime / kAudio.duration; $('kFill').style.width = f * 100 + '%';

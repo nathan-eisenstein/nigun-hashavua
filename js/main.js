@@ -54,6 +54,7 @@
     "דער בעל שם'ס רבי": [["ביצוע מוקלט", "audio/perf/p12a.mp3"], ["ביצוע מוקלט", "audio/perf/p12b.mp3"]],
     "ער פארשטייט נישט זיין שוואגער": [["ביצוע מוקלט", "audio/perf/p13.mp3"]],
     "ישועות": [["ביצוע מוקלט", "audio/perf/p14.mp3"]],
+    "נאך גארנישט געלערנט": [["עם זיידי – ביצוע מוקלט"ב כסלו", "audio/perf/p15.mp3"]],
     "וואו איז דער צדיק": [["ביצוע מוקלט", "audio/perf/pm2.mp3"]],
     "א מאמעס הארץ": [["מתוך האלבום \"אידישע אוצרות\"", "audio/perf/pm6.mp3"]],
     "אמונה פשוטה": [["ביצוע מוקלט", "audio/perf/pm7.mp3"]],
@@ -89,6 +90,7 @@
   function learnUi() { var la = $('learnAudio'), b = $('learnBtn'), on = !la.paused; b.classList.toggle('on', on); b.textContent = on ? '⏸ עצירה' : '🔁 לשמוע שוב ושוב'; }
   $('learnBtn').addEventListener('click', function () { var la = $('learnAudio'); if (la.paused) { stopOthers(la); la.play().catch(function () {}); } else la.pause(); });
   ['play', 'pause'].forEach(function (ev) { $('learnAudio').addEventListener(ev, learnUi); });
+  $('learnAudio').addEventListener('ended', function () { var la = $('learnAudio'); la.currentTime = 0; la.play().catch(function () {}); });
   $('learnAudio').addEventListener('play', function () { stopOthers($('learnAudio')); });
   $('playBtn').addEventListener('click', function () {
     if (!audio.getAttribute('src')) { $('trackSub').textContent = 'ההקלטה של הניגון הזה תעלה בקרוב'; return; }

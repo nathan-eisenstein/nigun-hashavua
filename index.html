@@ -23,7 +23,7 @@
     @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
   </style>
 </head>
-<body>
+<body class="locked">
 <div id="appContainer">
   <header>
     <div class="w">
@@ -44,6 +44,27 @@
   <a id="trackNudge" href="#tracking" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:60;box-shadow:0 -4px 14px rgba(0,0,0,.2);background:#e2b33c;color:#5b1a2e;text-align:center;padding:10px 14px;font-weight:bold;text-decoration:none">
     ⚠ אושרתם לאתר, אבל עוד לא נרשמתם למעקב! לחצו כאן להרשמה (שלב 2) ←
   </a>
+
+  <!-- מסך כניסה למי שעוד לא אושר -->
+  <section id="gate" class="gate">
+    <div class="gate-in">
+      <h1 class="serif">🎵 ניגון השבוע</h1>
+      <p class="serif gate-sub">ניגוני ר' יום טוב עהרליך זצ"ל</p>
+      <p class="gate-desc">כל שבוע אנחנו, צאצאי ר' יום טוב עהרליך זצ"ל, שרים ניגון אחד מניגוני זיידי סביב שולחן השבת, לפי הסדר של הקלטות. האתר מיועד לבני המשפחה בלבד.</p>
+      <form id="joinForm" class="gate-form">
+        <h2 class="serif">בקשת הצטרפות</h2>
+        <input id="joinName" type="text" maxlength="40" placeholder="שם מלא" aria-label="שם מלא" required>
+        <input id="joinEmail" type="email" maxlength="80" placeholder="כתובת מייל (Gmail)" aria-label="כתובת מייל" dir="ltr" required>
+        <button type="submit" class="btn btn-gold">שליחת בקשה</button>
+        <p id="joinMsg" class="gate-msg" role="status"></p>
+      </form>
+      <div class="gate-signin">
+        <p>כבר אושרתם? היכנסו עם חשבון Google של אותה כתובת:</p>
+        <div id="gateSignin"></div>
+        <p id="gateMsg" class="gate-msg" role="status"></p>
+      </div>
+    </div>
+  </section>
 
   <!-- ניגון השבוע -->
   <section id="hero" class="hero">

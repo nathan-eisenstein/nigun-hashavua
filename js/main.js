@@ -32,7 +32,7 @@
 
   /* ---------- lyrics ---------- */
   var LY = {};
-  fetch('lyrics.json').then(function (r) { return r.json(); }).then(function (j) { LY = j; }).catch(function () {});
+  function loadLyrics() { if (LY) return; fetch('lyrics.json').then(function (r) { return r.json(); }).then(function (j) { LY = j; }).catch(function () {}); }
   function blocksOf(w) {
     if (w.lyrics) return String(w.lyrics).split(/\n\s*\n/).map(function (p) { return ['s', p.split('\n').map(function (x) { return x.trim(); }).filter(Boolean)]; });
     return LY[w.title] ? LY[w.title].b : null;
@@ -203,6 +203,7 @@
   /* ---------- auth + tracking ---------- */
   var tok = null, me = null, admin = false, approved = false, pending = false, loaded = false, busy = false, email = '';
   var box = $('trackBox');
+  function lock(on) { document.body.classList.toggle('locked', !!on); if (!on) loadLyrics(); }
   function msg(t) { var m = box.querySelector('.tmsg'); if (m) m.textContent = t; }
   function api(action, data) {
     return fetch(CFG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: action, idToken: tok }, data || {})) })
@@ -215,28 +216,51 @@
       .catch(function (e) { busy = false; if (e.message !== 'auth') msg('אין חיבור. נסו שוב.'); return null; });
   }
   function signOut(silent) {
-    tok = null; me = null; admin = false; loaded = false;
+    tok = null; me = null; admin = false; approved = false; pending = false; loaded = false; lock(true);
     try { sessionStorage.removeItem('nigun_tok'); } catch (e) {}
     $('userBadgeContainer').style.display = 'none'; $('adminSection').style.display = 'none';
     if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
     drawTrack();
   }
   $('logoutBtn').addEventListener('click', function () { signOut(); });
+  var gisReady = false;
+  function gis(cb) {
+    (function go() {
+      if (!window.google || !google.accounts) { setTimeout(go, 300); return; }
+      if (!gisReady) { gisReady = true; google.accounts.id.initialize({ client_id: CFG.CLIENT_ID, auto_select: true, callback: function (r) { tok = r.credential; try { sessionStorage.setItem('nigun_tok', tok); } catch (e) {} load(); } }); }
+      cb();
+    })();
+  }
+  function gButton(holder) { gis(function () { google.accounts.id.renderButton(holder, { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', locale: 'he' }); }); }
   function signInView() {
     var holder = el('div', { style: 'margin-top:10px' });
     box.replaceChildren(el('h3', { cls: 'serif', style: 'margin:0;color:var(--wine)', text: 'כניסה עם חשבון Google' }),
       steps(1, false), el('p', { text: 'נכנסים עם חשבון Google ושולחים בקשת כניסה לאתר. אחרי האישור יש שלב נוסף ונפרד: הרשמה למעקב.' }), holder, el('p', { cls: 'tmsg note-small' }));
-    (function go() {
-      if (!window.google || !google.accounts) { setTimeout(go, 300); return; }
-      google.accounts.id.initialize({ client_id: CFG.CLIENT_ID, auto_select: true, callback: function (r) { tok = r.credential; try { sessionStorage.setItem('nigun_tok', tok); } catch (e) {} load(); } });
-      google.accounts.id.renderButton(holder, { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', locale: 'he' });
-    })();
+    gButton(holder);
   }
+  /* מסך הכניסה (למי שעוד לא אושר) */
+  if (READY) { gButton($('gateSignin')); gis(function () { try { google.accounts.id.prompt(); } catch (e) {} }); }
+  $('joinForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var nm = $('joinName').value.trim(), em = $('joinEmail').value.trim();
+    if (!nm || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { $('joinMsg').textContent = 'נא למלא שם וכתובת מייל תקינה.'; return; }
+    $('joinMsg').textContent = 'שולח…';
+    fetch(CFG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'joinForm', name: nm, email: em }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.ok) { $('joinMsg').textContent = 'השליחה נכשלה. בדקו את הפרטים ונסו שוב.'; return; }
+        if (j.approved) { $('joinMsg').textContent = 'הכתובת הזו כבר מאושרת ✓ היכנסו עם Google למטה.'; return; }
+        $('joinForm').reset();
+        $('joinMsg').textContent = 'הבקשה נשלחה ✓ כשמנהל האתר יאשר, יגיע אליכם מייל. אחר כך נכנסים כאן עם חשבון Google של אותה כתובת.';
+      })
+      .catch(function () { $('joinMsg').textContent = 'אין חיבור. נסו שוב.'; });
+  });
   function load() {
     box.replaceChildren(el('p', { text: 'טוען…' }));
     api('me').then(function (j) {
       if (!j.ok) { box.replaceChildren(el('p', { text: 'אין חיבור לשרת. נסו לרענן.' })); return; }
-      me = j.me; admin = !!j.admin; approved = !!j.approved; pending = !!j.pending; email = j.email || ''; loaded = true;
+      me = j.me; admin = !!j.admin; approved = !!j.approved; pending = !!j.pending; email = j.email || ''; loaded = true; lock(!(approved || admin));
+      if (!(approved || admin)) $('gateMsg').textContent = 'נכנסתם עם ' + email + '. ' + (pending ? 'הבקשה שלכם ממתינה לאישור מנהל.' : 'הכתובת הזו עוד לא אושרה. מלאו למעלה בקשת הצטרפות.');
       $('userBadgeContainer').style.display = '';
       $('userNameDisplay').textContent = (me && me.name) || email;
       $('userRoleTag').style.display = admin ? '' : 'none';

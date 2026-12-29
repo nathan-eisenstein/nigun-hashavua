@@ -1057,3 +1057,19 @@ footer {
 .perf-light{background:#fff;color:#2b1a1f;margin-top:0}
 .perf-light h3{color:#5b1a2e}
 .perf-light .it{background:#f6ede6}
+
+/* ===== נעילה: מי שלא אושר רואה רק מסך בקשת הצטרפות ===== */
+.gate{display:none}
+body.locked{background:linear-gradient(160deg,#2a0d17,#5b1a2e);min-height:100vh}
+body.locked .gate{display:block;color:#fff;padding:56px 20px 48px}
+.gate-in{max-width:560px;margin:0 auto;text-align:center}
+.gate h1{font-size:clamp(36px,6vw,56px);margin:0;color:#fff}
+.gate .gate-sub{color:var(--gold);font-size:22px;margin:6px 0 18px}
+.gate .gate-desc{font-size:18px;line-height:1.7;margin:0 0 30px;color:rgba(255,255,255,.9)}
+.gate-form{background:rgba(255,255,255,.07);border:1px solid rgba(226,179,60,.45);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px;text-align:start}
+.gate-form h2{margin:0 0 4px;color:var(--gold);font-size:24px}
+.gate-form input{font:inherit;font-size:17px;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:#fff;color:#2b2118}
+.gate-msg{min-height:1.4em;margin:4px 0 0;font-size:16px;color:#ffe7a6}
+.gate-signin{margin-top:26px;font-size:16px;color:rgba(255,255,255,.85)}
+.gate-signin #gateSignin{display:flex;justify-content:center;margin-top:8px}
+body.locked #appContainer > *:not(#gate){display:none!important}

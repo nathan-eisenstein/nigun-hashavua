@@ -1241,3 +1241,10 @@ body.connecting #gate .gate-desc, body.connecting #gate .gate-form, body.connect
 #karaokeModal .karaoke-stage { padding-top: 46px; padding-bottom: 24px; justify-content: flex-start; }
 #karaokeModal .karaoke-stage > .karaoke-active-verse { margin-top: auto; }
 #karaokeModal .karaoke-stage > .karaoke-next-verse { margin-bottom: auto; }
+.gate-reg { display: none; }
+body.needreg .gate-reg { display: flex; flex-direction: column; gap: 10px; }
+body.needreg #joinForm, body.needreg .gate-signin { display: none; }
+.gate-reg-who { font-size: 14px; opacity: .75; margin: 0; }
+.gate-reg-pick { display: flex; flex-direction: column; gap: 6px; text-align: right; }
+.gate-reg-pick label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.gate-reg-pick input { width: auto; padding: 0; margin: 0; }

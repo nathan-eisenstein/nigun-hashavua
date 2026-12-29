@@ -282,7 +282,7 @@
       .catch(function (e) { busy = false; if (e.message !== 'auth') msg('אין חיבור. נסו שוב.'); return null; });
   }
   function signOut(silent) {
-    tok = null; me = null; admin = false; approved = false; pending = false; loaded = false; lock(true);
+    document.body.classList.remove('needreg'); tok = null; me = null; admin = false; approved = false; pending = false; loaded = false; lock(true);
     try { sessionStorage.removeItem('nigun_tok'); localStorage.removeItem('nigun_sess'); localStorage.removeItem('nigun_ok'); if (!silent) localStorage.removeItem('nigun_known'); } catch (e) {}
     document.body.classList.remove('connecting'); setEditing(false); $('editToggle').style.display = 'none';
     $('userBadgeContainer').style.display = 'none'; $('adminSection').style.display = 'none';
@@ -322,11 +322,20 @@
       })
       .catch(function () { $('joinMsg').textContent = 'אין חיבור. נסו שוב.'; });
   });
+  $('gateReg').addEventListener('submit', function (e) {
+    e.preventDefault(); var n = $('gateRegName').value.trim(), m = $('gateRegMsg');
+    if (!n) { m.textContent = 'כתבו שם'; return; } if (busy) return; busy = true; m.textContent = 'נרשמים…';
+    api('register', { name: n, anon: $('gateRegAnon').checked }).then(function (j) {
+      busy = false; if (!j.ok) { m.textContent = 'ההרשמה נכשלה, נסו שוב.'; return; }
+      me = j.me; m.textContent = '✅ נרשמתם ואושרתם! ברוכים הבאים לאתר…';
+      setTimeout(function () { document.body.classList.remove('needreg'); lock(false); $('userNameDisplay').textContent = me.name; drawTrack(); nudge(); window.scrollTo(0, 0); }, 1800);
+    }).catch(function (e) { busy = false; if (e.message !== 'auth') m.textContent = 'אין חיבור. נסו שוב.'; });
+  });
   function load() {
     box.replaceChildren(el('p', { text: 'טוען…' }));
     api('me').then(function (j) {
       if (!j.ok) { box.replaceChildren(el('p', { text: 'אין חיבור לשרת. נסו לרענן.' })); return; }
-      me = j.me; admin = !!j.admin; approved = !!j.approved; pending = !!j.pending; email = j.email || ''; loaded = true; lock(!(approved || admin)); document.body.classList.remove('connecting'); try { if (email) localStorage.setItem('nigun_known', '1'); } catch (e) {}
+      me = j.me; admin = !!j.admin; approved = !!j.approved; pending = !!j.pending; email = j.email || ''; loaded = true; var needReg = approved && !admin && !me; document.body.classList.toggle('needreg', needReg); if (needReg) { $('gateRegWho').textContent = 'נכנסתם עם ' + (j.email || ''); $('gateRegMsg').textContent = ''; } lock(!(approved || admin) || needReg); document.body.classList.remove('connecting'); try { if (email) localStorage.setItem('nigun_known', '1'); } catch (e) {}
       try { if (j.sess) { tok = j.sess; localStorage.setItem('nigun_sess', j.sess); localStorage.setItem('nigun_ok', '1'); } else { localStorage.removeItem('nigun_sess'); localStorage.removeItem('nigun_ok'); } } catch (e) {}
       EDITS = j.edits || {}; applyEdits(); WHO = j.who || null; drawWho(); STORIES = j.stories || []; drawStories(); $('editToggle').style.display = admin ? '' : 'none';
 

@@ -234,7 +234,7 @@
   /* ---------- archive ---------- */
   var tapeFilter = 'all';
   var COVERS = [['אידיש נחת','01'],['יידיש נחת','01'],['תורה','02'],['תשובה','03'],['שמע בני','04'],['אמעריטשקע','05'],['אמריטשקע','05'],['אמונה','06'],['שבת','07'],['לוקסוס','08'],['חבלי משיח','10'],['שבחי ירושלים','12'],['מדות','13'],['די','14'],['למנצח בנגינות','16'],['קול מבשר','17']];
-  function coverOf(t) { var n = String(t || '').replace(/מידות/g, 'מדות').replace(/["'״׳]/g, '').trim(); for (var i = 0; i < COVERS.length; i++) { var k = COVERS[i][0]; if (k === 'די' ? n === 'די' : n.indexOf(k) >= 0) return 'img/covers/' + COVERS[i][1] + '.jpg'; } return ''; }
+  function coverOf(t) { var n = String(t || '').replace(/מידות/g, 'מדות').replace(/["'״׳]/g, '').trim(); for (var i = 0; i < COVERS.length; i++) { var k = COVERS[i][0]; if (k === 'די' ? n === 'די' : n.indexOf(k) >= 0) return 'img/covers/' + COVERS[i][1] + '.jpg?v=2'; } return ''; }
   function coverImg(t, cls) { var c = coverOf(t); if (!c) return null; var im = el('img', { cls: 'cover ' + (cls || ''), src: c, alt: 'עטיפת קלטת ' + t, loading: 'lazy', title: 'לחצו להגדלה' }); im.addEventListener('click', function (e) { e.stopPropagation(); showCover(c, t); }); return im; }
   function showCover(c, t) { var o = el('div', { cls: 'cover-lb', role: 'dialog' }, el('img', { src: c, alt: 'עטיפת קלטת ' + t }), el('div', { cls: 'cover-lb-cap', text: 'קלטת ' + t })); o.addEventListener('click', function () { o.remove(); }); document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { o.remove(); document.removeEventListener('keydown', k); } }); document.body.append(o); }
   function drawArchive() {

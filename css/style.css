@@ -1238,3 +1238,6 @@ body.connecting #gate .gate-desc, body.connecting #gate .gate-form, body.connect
 #karaokeModal .modal-close-btn { position: relative; z-index: 6; width: 44px; height: 44px; font-size: 22px; }
 #karaokeModal .karaoke-stage { position: relative; z-index: 1; height: min(56vh, 460px); min-height: 0; overflow: hidden; justify-content: safe center; padding: 20px; }
 #karaokeModal.marking .karaoke-stage { height: auto; max-height: 34vh; }
+#karaokeModal .karaoke-stage { padding-top: 46px; padding-bottom: 24px; justify-content: flex-start; }
+#karaokeModal .karaoke-stage > .karaoke-active-verse { margin-top: auto; }
+#karaokeModal .karaoke-stage > .karaoke-next-verse { margin-bottom: auto; }

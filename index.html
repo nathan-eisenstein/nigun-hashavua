@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=19">
+  <link rel="stylesheet" href="css/style.css?v=21">
   <style>
     .two-picker{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
     .two-picker .level-btn{flex:1 1 180px}
@@ -222,6 +222,7 @@
           <button class="admin-tab-btn" data-tab="approved">מורשים לכניסה<span id="pendingCount"></span></button>
           <button class="admin-tab-btn" data-tab="add-week">ניגון השבוע הבא</button>
           <button class="admin-tab-btn" data-tab="emails">נוסח המיילים</button>
+          <button class="admin-tab-btn" data-tab="online">👀 מי באתר<span id="onlineCount"></span></button>
         </div>
         <div id="tab-family" class="admin-tab-content">
           <h3 style="margin-top:0;color:var(--gold);" id="boardTitle">לוח המשפחה</h3>
@@ -275,6 +276,10 @@
             <button type="submit" class="btn btn-gold btn-sm" style="margin-top:12px;">פרסום</button>
             <span id="weekMsg" class="note-small" style="color:#e2b33c;margin-inline-start:10px"></span>
           </form>
+        </div>
+        <div id="tab-online" class="admin-tab-content" style="display:none;">
+          <h3 style="margin-top:0;color:var(--gold);">מי באתר</h3>
+          <div id="onlineBox"><p>טוען…</p></div>
         </div>
         <div id="tab-emails" class="admin-tab-content" style="display:none;">
           <h3 style="margin-top:0;color:var(--gold);">נוסח המיילים</h3>
@@ -365,7 +370,7 @@
 </div>
 
 <script src="https://accounts.google.com/gsi/client" async></script>
-<script src="js/config.js?v=8"></script>
-<script src="js/main.js?v=20"></script>
+<script src="js/config.js?v=9"></script>
+<script src="js/main.js?v=22"></script>
 </body>
 </html>

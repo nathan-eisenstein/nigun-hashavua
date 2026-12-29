@@ -1136,9 +1136,9 @@ body.editing:not(.locked) .gate::before{content:"מסך הכניסה (מה שר�
 
 /* היסטוריה לפי קלטות */
 .tape-group { margin: 0 0 22px; }
-.tape-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+.tape-head { display: flex; justify-content: flex-start; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
 .tape-head h5 { margin: 0; font-size: 19px; color: var(--wine); }
-.tape-score { font-weight: 700; font-size: 15px; padding: 4px 12px; border-radius: 999px; background: #f3e6e9; color: var(--wine); }
+.tape-score { font-weight: 800; font-size: 20px; padding: 3px 14px; direction: ltr; border-radius: 999px; background: #f3e6e9; color: var(--wine); }
 .tape-score.mid { background: #fff1c9; color: #7a5a00; }
 .tape-score.hi { background: #dff0e3; color: #2f6b3d; }
 .st-adm .btn-ghost { color: var(--wine); border: 1px solid var(--line); background: #fff; }
@@ -1170,3 +1170,21 @@ body.connecting .gate-connecting { display: flex; align-items: center; justify-c
 body.connecting #gate .gate-desc, body.connecting #gate .gate-form, body.connecting #gate .gate-signin { display: none !important; }
 .gc-spin { width: 22px; height: 22px; border-radius: 50%; border: 3px solid rgba(226,179,60,.3); border-top-color: var(--gold); animation: gcSpin .8s linear infinite; }
 @keyframes gcSpin { to { transform: rotate(360deg); } }
+
+/* מי באתר */
+.on-now { font-size: 22px; color: #fff; margin: 0 0 10px; }
+.on-now b { color: var(--gold); font-size: 34px; }
+.on-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 0 3px rgba(61,220,132,.25); margin-inline-end: 6px; }
+.on-table { width: 100%; border-collapse: collapse; color: #f3e6ea; font-size: 15px; margin-top: 14px; }
+.on-table th, .on-table td { text-align: right; padding: 7px 8px; border-bottom: 1px solid rgba(255,255,255,.12); }
+.on-table th { color: var(--gold); font-weight: 600; }
+#onlineCount { margin-inline-start: 6px; background: #3ddc84; color: #08351c; border-radius: 999px; padding: 0 8px; font-size: 13px; }
+#onlineCount:empty { display: none; }
+.tape-of { font-size: 14px; color: var(--mute); }
+
+/* צבעי ההיסטוריה */
+.history-card.st-full { background: #d1fae5; border: 2px solid #10b981; color: #065f46; }
+.history-card.st-half { background: #fef3c7; border: 2px solid #f59e0b; color: #92400e; }
+.history-card.st-no { background: #f1f5f9; border: 1px dashed #94a3b8; color: #475569; }
+.hist-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; color: var(--mute); margin: 0 0 14px; }
+.hist-legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-inline-end: 5px; }

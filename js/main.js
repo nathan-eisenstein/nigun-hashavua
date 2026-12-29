@@ -286,6 +286,7 @@
       $('userRoleTag').style.display = admin ? '' : 'none';
       drawTrack(); nudge();
       if (admin) { $('adminSection').style.display = ''; loadBoard(); loadApproved(); prefillWeek(); }
+      if (approved || admin) startPing();
     }).catch(function (e) { if (e.message !== 'auth') box.replaceChildren(el('p', { text: 'אין חיבור לשרת. נסו לרענן.' })); });
   }
   /* שלבי ההצטרפות: 1 כניסה לאתר, 2 הרשמה למעקב */
@@ -367,13 +368,13 @@
       var v = sang[w.n];
       var isSang = (v === 1 || v === 2 || v === true);
       var lbl = (v === 2 || v === true) ? '✓ אזוי ווי ס\'דארף צו זיין' : (v === 1 ? '✓ צו יוצא זיין' : (v === false ? 'עדיין לא' : 'לא סומן'));
-      return el('button', { cls: 'history-card' + (isSang ? ' st-yes' : v === false ? ' st-no' : ''), 'aria-label': 'ניגון ' + w.n + ' ' + w.title, on: function () { set(w.n, isSang ? null : 2); } },
+      return el('button', { cls: 'history-card' + (v === 1 ? ' st-half' : isSang ? ' st-full' : v === false ? ' st-no' : ''), 'aria-label': 'ניגון ' + w.n + ' ' + w.title, on: function () { set(w.n, isSang ? null : 2); } },
         el('strong', { text: 'ניגון ' + w.n }), el('br'), w.title, el('br'), el('small', { text: lbl }));
     };
     var hist = tapes.slice().reverse().map(function (t) {
       return el('div', { cls: 'tape-group' },
         el('div', { cls: 'tape-head' }, el('h5', { cls: 'serif', text: 'קלטת ' + t.k }),
-          el('span', { cls: 'tape-score' + (t.score === null ? '' : t.score >= 80 ? ' hi' : t.score >= 50 ? ' mid' : ''), text: t.score === null ? 'עוד לא נספר' : 'ציון ' + t.score + ' · ' + t.yes + '/' + t.of })),
+          el('span', { cls: 'tape-score' + (t.score === null ? '' : t.score >= 80 ? ' hi' : t.score >= 50 ? ' mid' : '') }, t.score === null ? 'עוד לא נספר' : t.score + '%'), t.score === null ? '' : el('span', { cls: 'tape-of', text: t.yes + ' מתוך ' + t.of + ' ניגונים' })),
         el('div', { cls: 'history-grid' }, fragOf(t.ws.slice().reverse().map(card))));
     });
     box.replaceChildren(
@@ -421,6 +422,10 @@
         el('div', {}, el('div', { cls: 'stat-big', text: String(avg) }), el('div', { cls: 'note-small', text: 'הציון הממוצע שלכם (ממוצע ציוני הקלטות)' })),
         el('div', {}, el('div', { cls: 'stat-big', text: '🔥 ' + streakOf(sang) }), el('div', { cls: 'note-small', text: 'שבתות ברצף' }))),
       el('h4', { style: 'margin:28px 0 10px;font-size:18px', text: 'ההיסטוריה שלי (לחצו על ניגון כדי לסמן):' }),
+      el('div', { cls: 'hist-legend' },
+        el('span', {}, el('i', { style: 'background:#d1fae5;border:2px solid #10b981' }), 'שרנו – אזוי ווי ס\'דארף צו זיין'),
+        el('span', {}, el('i', { style: 'background:#fef3c7;border:2px solid #f59e0b' }), 'שרנו – צו יוצא זיין'),
+        el('span', {}, el('i', { style: 'background:#f1f5f9;border:1px dashed #94a3b8' }), 'עדיין לא')),
       fragOf(hist),
       el('div', { cls: 'prefs-box' },
         el('h4', { style: 'margin:0 0 6px;font-size:18px', text: 'מיילים (צריך לסמן בנפרד)' }),
@@ -583,8 +588,9 @@
   document.querySelectorAll('.admin-tab-btn').forEach(function (b) {
     b.addEventListener('click', function () {
       document.querySelectorAll('.admin-tab-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
-      ['family', 'approved', 'add-week', 'emails'].forEach(function (t) { $('tab-' + t).style.display = b.getAttribute('data-tab') === t ? '' : 'none'; });
+      ['family', 'approved', 'add-week', 'emails', 'online'].forEach(function (t) { $('tab-' + t).style.display = b.getAttribute('data-tab') === t ? '' : 'none'; });
       if (b.getAttribute('data-tab') === 'emails') loadEmailTexts();
+      if (b.getAttribute('data-tab') === 'online') loadOnline();
     });
   });
   function loadBoard() { api('board').then(function (j) { if (j.ok) { members = j.members; drawBoard(); } }).catch(function () {}); }
@@ -672,6 +678,42 @@
   $('editToggle').addEventListener('click', function () { if (admin) setEditing(!editing); });
 
   /* ---------- נוסח המיילים (מנהלים) ---------- */
+  /* ---------- מי מחובר ---------- */
+  var pingT = null;
+  function startPing() {
+    if (pingT) return;
+    api('ping', { start: true }).then(function (j) { if (admin && j && j.ok) onlineBadge(j.online); }).catch(function () {});
+    pingT = setInterval(function () { if (!tok || document.visibilityState !== 'visible') return; api('ping', {}).then(function (j) { if (admin && j && j.ok) onlineBadge(j.online); }).catch(function () {}); }, 60000);
+  }
+  function onlineBadge(n) { var b = $('onlineCount'); if (b) b.textContent = n ? String(n) : ''; }
+  function ago(iso) {
+    var s = (Date.now() - new Date(iso).getTime()) / 1000; if (isNaN(s)) return '';
+    if (s < 120) return 'עכשיו'; if (s < 3600) return 'לפני ' + Math.round(s / 60) + ' דק\''; if (s < 86400) return 'לפני ' + Math.round(s / 3600) + ' שעות';
+    var d = Math.round(s / 86400); return d === 1 ? 'אתמול' : 'לפני ' + d + ' ימים';
+  }
+  function dt(iso, time) { var d = new Date(iso); if (isNaN(d)) return ''; try { return d.toLocaleString('he-IL', time ? { timeZone: 'Asia/Jerusalem', weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' } : { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'numeric', year: '2-digit' }); } catch (e) { return d.toISOString().slice(0, 16).replace('T', ' '); } }
+  function loadOnline() {
+    var box = $('onlineBox');
+    api('visits').then(function (j) {
+      if (!j.ok) { box.replaceChildren(el('p', { text: 'לא נטען. נסו שוב.' })); return; }
+      var L = (j.list || []).sort(function (a, b) { return new Date(b.last) - new Date(a.last); });
+      var now = L.filter(function (x) { return Date.now() - new Date(x.last).getTime() < 150000; });
+      var week = L.filter(function (x) { return Date.now() - new Date(x.last).getTime() < 7 * 864e5; });
+      onlineBadge(now.length);
+      box.replaceChildren(
+        el('p', { cls: 'on-now' }, el('span', { cls: 'on-dot' }), el('b', { text: String(now.length) }), ' ' + (now.length === 1 ? 'מחובר' : 'מחוברים') + ' עכשיו' + (now.length ? ': ' + now.map(function (x) { return x.name; }).join(', ') : '')),
+        el('p', { cls: 'note-small', style: 'color:#e6d3d9;margin:0', text: week.length + ' נכנסו בשבוע האחרון · ' + L.length + ' נכנסו אי פעם' }),
+        el('button', { cls: 'btn btn-outline btn-sm', style: 'margin-top:10px;color:#fff;border-color:rgba(255,255,255,.4)', on: loadOnline }, '↻ רענון'),
+        el('table', { cls: 'on-table' },
+          el('thead', {}, el('tr', {}, el('th', { text: 'שם' }), el('th', { text: 'כניסה אחרונה' }), el('th', { text: 'מספר כניסות' }), el('th', { text: 'כניסה ראשונה' }))),
+          el('tbody', {}, fragOf(L.map(function (x) { var on = Date.now() - new Date(x.last).getTime() < 150000;
+            return el('tr', {}, el('td', {}, on ? el('span', { cls: 'on-dot' }) : '', x.name), el('td', { text: ago(x.last) }), el('td', { text: String(x.count || 0) }), el('td', { text: dt(x.first) })); })))),
+        el('h4', { style: 'color:var(--gold);margin:22px 0 4px', text: 'יומן כניסות (אחרונות קודם)' }),
+        (j.recent && j.recent.length) ? el('table', { cls: 'on-table' },
+          el('thead', {}, el('tr', {}, el('th', { text: 'מתי' }), el('th', { text: 'מי' }))),
+          el('tbody', {}, fragOf(j.recent.map(function (r) { return el('tr', {}, el('td', { text: dt(r.t, true) }), el('td', { text: r.name })); })))) : el('p', { cls: 'note-small', style: 'color:#e6d3d9', text: 'עוד אין כניסות ביומן.' }));
+    }).catch(function () { box.replaceChildren(el('p', { text: 'אין חיבור.' })); });
+  }
   function loadEmailTexts() {
     var box = $('emailTextsList'); box.replaceChildren(el('p', { text: 'טוען…' }));
     api('emailTexts').then(function (j) {

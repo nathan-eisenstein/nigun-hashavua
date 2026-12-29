@@ -123,7 +123,7 @@
     var body = [el('p', { cls: 'note-small', text: 'ניגון ' + w.n + ' · קלטת ' + w.tape + ' · ניגון ' + w.i + ' בקלטת' + (w.page ? ' · ' + pageTxt(w) : '') })];
     if (!b) body.push(el('p', { text: 'המילים של הניגון הזה עוד לא הועלו.' }));
     else b.forEach(function (x) {
-      if (x[0] === 'p') body.push(el('p', { style: 'font-style:italic;color:var(--mute);font-size:15px' , text: x[1] }));
+      if (x[0] === 'p') body.push(el('p', { style: 'font-style:italic;color:var(--mute);font-size:15px;line-height:1.8' }, lines(String(x[1]).split(/\s*\/\s*/).filter(Boolean))));
       else if (x[0] === 'l') body.push(el('h4', { style: 'margin:20px 0 4px;color:var(--wine)', text: x[1] }));
       else body.push(el('div', { cls: 'lyrics-stanza' }, lines(x[1])));
     });

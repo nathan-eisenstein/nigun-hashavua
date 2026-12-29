@@ -1073,3 +1073,11 @@ body.locked .gate{display:block;color:#fff;padding:56px 20px 48px}
 .gate-signin{margin-top:26px;font-size:16px;color:rgba(255,255,255,.85)}
 .gate-signin #gateSignin{display:flex;justify-content:center;margin-top:8px}
 body.locked #appContainer > *:not(#gate){display:none!important}
+
+/* ===== מצב עריכה למנהל ===== */
+#editBar{display:none;position:fixed;top:0;left:0;right:0;z-index:80;background:#e2b33c;color:#5b1a2e;text-align:center;padding:8px 12px;font-weight:bold}
+body.editing #editBar{display:block}
+body.editing [data-edit]{outline:2px dashed #e2b33c;outline-offset:3px;border-radius:4px;cursor:text;min-height:1em}
+body.editing [data-edit]:focus{outline-style:solid;background:rgba(226,179,60,.12)}
+.ly-edit{width:100%;min-height:55vh;font:inherit;font-size:17px;line-height:1.8;padding:12px;border:2px solid #e2b33c;border-radius:10px;direction:rtl;box-sizing:border-box}
+.ly-help{font-size:14px;color:var(--mute);margin:6px 0 10px}

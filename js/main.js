@@ -31,13 +31,16 @@
   function pageTxt(w) { return w.page ? 'אוצרות הניגונים' + (w.part ? ' חלק ' + w.part + "'" : '') + ' עמ\' ' + w.page : ''; }
 
   /* ---------- lyrics ---------- */
-  var LY = {};
-  function loadLyrics() { if (LY) return; fetch('lyrics.json').then(function (r) { return r.json(); }).then(function (j) { LY = j; }).catch(function () {}); }
+  var LY = null, EDITS = {};
+  function loadLyrics() { if (LY) return; LY = {}; fetch('lyrics.json').then(function (r) { return r.json(); }).then(function (j) { LY = j; }).catch(function () {}); }
   function blocksOf(w) {
     if (w.lyrics) return String(w.lyrics).split(/\n\s*\n/).map(function (p) { return ['s', p.split('\n').map(function (x) { return x.trim(); }).filter(Boolean)]; });
-    return LY[w.title] ? LY[w.title].b : null;
+    if (EDITS['ly:' + w.title] != null) return txtToBlocks(EDITS['ly:' + w.title]);
+    return LY && LY[w.title] ? LY[w.title].b : null;
   }
 
+  function blocksToTxt(b) { return (b || []).map(function (x) { return x[0] === 'l' ? '## ' + x[1] : x[0] === 'p' ? '> ' + x[1] : x[1].join('\n'); }).join('\n\n'); }
+  function txtToBlocks(t) { return String(t).split(/\n\s*\n/).map(function (p) { p = p.trim(); if (!p) return null; if (p.indexOf('## ') === 0) return ['l', p.slice(3).trim()]; if (p.indexOf('> ') === 0) return ['p', p.slice(2).trim()]; return ['s', p.split('\n').map(function (x) { return x.trim(); }).filter(Boolean)]; }).filter(Boolean); }
   /* ---------- hero + audio ---------- */
   var audio = new Audio(); audio.preload = 'metadata';
   var fmt = function (s) { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -111,7 +114,7 @@
   function closeM(id) { $(id).hidden = true; document.body.style.overflow = ''; if (id === 'karaokeModal') kAudio.pause(); if (id === 'perfModal') stopOthers(null); if (lastFocus) lastFocus.focus(); }
   document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { closeM(b.getAttribute('data-close')); }); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') ['readerModal', 'karaokeModal', 'nudgeModal', 'perfModal'].forEach(function (id) { if (!$(id).hidden) closeM(id); }); });
-  ['contextmenu', 'copy'].forEach(function (ev) { $('readerBody').addEventListener(ev, function (e) { e.preventDefault(); }); });
+  ['contextmenu', 'copy'].forEach(function (ev) { $('readerBody').addEventListener(ev, function (e) { if (!editing) e.preventDefault(); }); });
 
   function openReader(n) {
     var w = byN(n); if (!w) return;
@@ -124,7 +127,13 @@
       else if (x[0] === 'l') body.push(el('h4', { style: 'margin:20px 0 4px;color:var(--wine)', text: x[1] }));
       else body.push(el('div', { cls: 'lyrics-stanza' }, lines(x[1])));
     });
-    if (w.audio) body.push(el('button', { cls: 'btn btn-gold btn-sm', on: function () { closeM('readerModal'); openKaraoke(n); } }, '🎬 וידאו עם מילים'));
+    if (editing) {
+      var ta = el('textarea', { cls: 'ly-edit' }); ta.value = blocksToTxt(b);
+      var st = el('span', { cls: 'note-small' });
+      body = [body[0], el('p', { cls: 'ly-help', text: 'מצב עריכה: כל שורה בנפרד, שורה ריקה בין בתים. שורה שמתחילה ב-## היא כותרת (למשל ## א.), ושורה שמתחילה ב-> היא פסקת הקדמה.' }), ta,
+        el('div', { style: 'margin-top:10px;display:flex;gap:10px;align-items:center' },
+          el('button', { cls: 'btn btn-gold btn-sm', on: function () { st.textContent = 'שומר…'; saveEdit('ly:' + w.title, ta.value).then(function (ok) { st.textContent = ok ? 'נשמר ✓ כולם יראו את התיקון' : 'השמירה נכשלה'; }); } }, '💾 שמירת המילים'), st)];
+    } else if (w.audio) body.push(el('button', { cls: 'btn btn-gold btn-sm', on: function () { closeM('readerModal'); openKaraoke(n); } }, '🎬 וידאו עם מילים'));
     $('readerBody').replaceChildren.apply($('readerBody'), body);
     openM('readerModal'); $('readerBody').scrollTop = 0;
   }
@@ -217,7 +226,8 @@
   }
   function signOut(silent) {
     tok = null; me = null; admin = false; approved = false; pending = false; loaded = false; lock(true);
-    try { sessionStorage.removeItem('nigun_tok'); } catch (e) {}
+    try { sessionStorage.removeItem('nigun_tok'); localStorage.removeItem('nigun_sess'); localStorage.removeItem('nigun_ok'); } catch (e) {}
+    setEditing(false); $('editToggle').style.display = 'none';
     $('userBadgeContainer').style.display = 'none'; $('adminSection').style.display = 'none';
     if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
     drawTrack();
@@ -260,6 +270,8 @@
     api('me').then(function (j) {
       if (!j.ok) { box.replaceChildren(el('p', { text: 'אין חיבור לשרת. נסו לרענן.' })); return; }
       me = j.me; admin = !!j.admin; approved = !!j.approved; pending = !!j.pending; email = j.email || ''; loaded = true; lock(!(approved || admin));
+      try { if (j.sess) { tok = j.sess; localStorage.setItem('nigun_sess', j.sess); localStorage.setItem('nigun_ok', '1'); } else { localStorage.removeItem('nigun_sess'); localStorage.removeItem('nigun_ok'); } } catch (e) {}
+      EDITS = j.edits || {}; applyEdits(); $('editToggle').style.display = admin ? '' : 'none';
       if (!(approved || admin)) $('gateMsg').textContent = 'נכנסתם עם ' + email + '. ' + (pending ? 'הבקשה שלכם ממתינה לאישור מנהל.' : 'הכתובת הזו עוד לא אושרה. מלאו למעלה בקשת הצטרפות.');
       $('userBadgeContainer').style.display = '';
       $('userNameDisplay').textContent = (me && me.name) || email;
@@ -428,12 +440,34 @@
       .catch(function () { $('weekMsg').textContent = 'אין חיבור'; });
   });
 
+  /* ---------- מצב עריכה (מנהלים) ---------- */
+  var editing = false, ORIG = {};
+  document.querySelectorAll('[data-edit]').forEach(function (e) { ORIG[e.getAttribute('data-edit')] = e.innerHTML; });
+  function applyEdits() {
+    document.querySelectorAll('[data-edit]').forEach(function (e) { var k = 'tx:' + e.getAttribute('data-edit'); if (EDITS[k] != null && document.activeElement !== e) e.innerHTML = EDITS[k]; });
+  }
+  function cleanHtml(h) { var d = document.createElement('div'); d.innerHTML = h; d.querySelectorAll('*').forEach(function (x) { if (['B', 'BR', 'STRONG', 'I', 'EM'].indexOf(x.tagName) < 0) x.replaceWith(document.createTextNode(x.textContent)); else Array.from(x.attributes).forEach(function (a) { x.removeAttribute(a.name); }); }); return d.innerHTML.trim(); }
+  function saveEdit(k, v) { return api('saveEdit', { key: k, value: v }).then(function (j) { if (j && j.ok) { EDITS = j.edits || EDITS; return true; } return false; }).catch(function () { return false; }); }
+  function setEditing(on) {
+    editing = !!on; document.body.classList.toggle('editing', editing);
+    document.querySelectorAll('[data-edit]').forEach(function (e) { if (editing) e.setAttribute('contenteditable', 'true'); else e.removeAttribute('contenteditable'); });
+    var t = $('editToggle'); if (t) t.textContent = editing ? '✓ סיום עריכה' : '✏️ מצב עריכה';
+  }
+  document.querySelectorAll('[data-edit]').forEach(function (e) {
+    e.addEventListener('blur', function () {
+      if (!editing) return; var k = 'tx:' + e.getAttribute('data-edit'), v = cleanHtml(e.innerHTML);
+      var cur = EDITS[k] != null ? EDITS[k] : cleanHtml(ORIG[e.getAttribute('data-edit')] || ''); if (v === cur) return;
+      $('editBar').textContent = 'שומר…'; saveEdit(k, v).then(function (ok) { $('editBar').textContent = ok ? 'נשמר ✓ · מצב עריכה: לחצו על טקסט מסומן כדי לתקן. מילים מתקנים בחלון המילים.' : 'השמירה נכשלה, נסו שוב'; });
+    });
+  });
+  $('editToggle').addEventListener('click', function () { if (admin) setEditing(!editing); });
+
   /* ---------- start ---------- */
   function drawAll() { drawHero(); drawArchive(); drawTrack(); if (admin) drawBoard(); }
   drawAll();
   if (READY) {
     fetch(CFG.API_URL + '?action=weeks').then(function (r) { return r.json(); }).then(function (j) { if (j.ok && j.weeks && j.weeks.length) setWeeks(j.weeks); }).catch(function () {});
-    try { tok = sessionStorage.getItem('nigun_tok'); } catch (e) {}
+    try { tok = localStorage.getItem('nigun_sess') || sessionStorage.getItem('nigun_tok'); if (tok && localStorage.getItem('nigun_ok') === '1') lock(false); } catch (e) {}
     if (tok) load(); else drawTrack();
   }
 })();

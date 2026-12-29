@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/style.css?v=7">
   <style>
     .two-picker{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
     .two-picker .level-btn{flex:1 1 180px}
@@ -25,6 +25,7 @@
 </head>
 <body class="locked">
 <div id="appContainer">
+  <div id="editBar">מצב עריכה: לחצו על טקסט מסומן כדי לתקן. מילים מתקנים בחלון המילים (📖).</div>
   <header>
     <div class="w">
       <a href="#hero" class="logo"><span>🎵</span> ניגון השבוע</a>
@@ -37,6 +38,7 @@
       <div id="userBadgeContainer" class="user-badge" style="display:none;">
         <span id="userNameDisplay"></span>
         <span id="userRoleTag" class="role-tag" style="display:none;">מנהל</span>
+        <button id="editToggle" class="logout-btn" style="display:none;">✏️ מצב עריכה</button>
         <button id="logoutBtn" class="logout-btn">יציאה</button>
       </div>
     </div>
@@ -70,7 +72,7 @@
   <section id="hero" class="hero">
     <div class="w">
       <div>
-        <p class="serif" style="font-size:clamp(18px,2.2vw,22px);line-height:1.5;color:#fff;margin:0 0 18px;max-width:46ch">כל שבוע אנחנו, צאצאי ר' יום טוב עהרליך זצ"ל, שרים ניגון אחד מניגוני זיידי סביב שולחן השבת, לפי הסדר של הקלטות.</p>
+        <p data-edit="heroLead" class="serif" style="font-size:clamp(18px,2.2vw,22px);line-height:1.5;color:#fff;margin:0 0 18px;max-width:46ch">כל שבוע אנחנו, צאצאי ר' יום טוב עהרליך זצ"ל, שרים ניגון אחד מניגוני זיידי סביב שולחן השבת, לפי הסדר של הקלטות.</p>
         <span class="hero-tag" id="heroTag">ניגון השבוע</span>
         <h1 class="serif" id="heroTitle">…</h1>
         <p class="hero-intro" id="heroIntro"></p>
@@ -106,14 +108,14 @@
     <div class="w">
       <div>
         <h2 class="serif" style="color:var(--wine);font-size:32px;margin-top:0;">איך זה עובד</h2>
-        <p style="font-size:17px;color:var(--mute);">
+        <p data-edit="story1" style="font-size:17px;color:var(--mute);">
           מעכשיו הכול באתר: בכל מוצאי שבת עולה כאן ניגון השבוע הבא, עם ההקלטה של זיידי, המילים, מספר הניגון בקלטת והעמוד בספר "אוצרות הניגונים".
         </p>
-        <p style="font-size:17px;color:var(--mute);">
+        <p data-edit="story2" style="font-size:17px;color:var(--mute);">
           נרשמים פעם אחת עם חשבון Google, ואחרי שבת מסמנים "שרנו" או "עדיין לא". כל אחד רואה את ההיסטוריה שלו,
           ומי שרוצה מקבל מייל ביום חמישי עם הניגון והמילים, ותזכורת במוצאי שבת.
         </p>
-        <p style="font-size:15px;color:var(--mute);background:#f4ecea;padding:12px 16px;border-radius:8px;">
+        <p data-edit="story3" style="font-size:15px;color:var(--mute);background:#f4ecea;padding:12px 16px;border-radius:8px;">
           האתר מיועד לבני המשפחה בלבד. אין להעביר את הקישור, את המילים או את ההקלטות מחוץ למשפחה.
         </p>
       </div>
@@ -121,8 +123,8 @@
         <dl class="facts-card">
           <dt>ניגונים ששרנו עד היום</dt><dd id="factCount">–</dd>
           <dt>הקלטת הנוכחית</dt><dd id="factTape">–</dd>
-          <dt>התחלנו</dt><dd>פרשת דברים, ד' אב תשפ"ו</dd>
-          <dt>הספר</dt><dd>אוצרות הניגונים</dd>
+          <dt>התחלנו</dt><dd data-edit="factStart">פרשת דברים, ד' אב תשפ"ו</dd>
+          <dt>הספר</dt><dd data-edit="factBook">אוצרות הניגונים</dd>
         </dl>
       </div>
     </div>
@@ -165,16 +167,16 @@
     <div class="w">
       <div>
         <h2 class="serif" style="color:var(--wine);font-size:36px;margin-top:0;">ר' יום טוב עהרליך זצ"ל</h2>
-        <p style="font-size:17px;line-height:1.7;color:var(--mute);">
+        <p data-edit="zeide1" style="font-size:17px;line-height:1.7;color:var(--mute);">
           זיידי היה משורר, מלחין ומנגן חסידי, שהביא לבתים יהודיים שירה חמה באידיש. את המילים לכל שיריו כתב בעצמו;
           חלק מהלחנים חיבר בעצמו, ואת חלקם לקח מלחנים מוכרים והתאים להם מילים יהודיות.
         </p>
         <ul class="timeline">
-          <li><b>1914</b> נולד בקוז'אן־הורודוק, וגדל בדוד־הורודוק הסמוכה, במשפחה של חסידי קרלין־סטולין.</li>
-          <li><b>שנות המלחמה</b> שרד את השואה בסמרקנד שבברית המועצות.</li>
-          <li><b>1946 ואילך</b> יצא מברית המועצות, ולבסוף השתקע בוויליאמסבורג שבברוקלין.</li>
-          <li><b>36 אלבומים</b> כולם באידיש, מלבד אחד בעברית.</li>
-          <li><b>כ"ז תמוז תש"ן</b> נפטר. ניגוניו מושרים עד היום.</li>
+          <li data-edit="tl1"><b>1914</b> נולד בקוז'אן־הורודוק, וגדל בדוד־הורודוק הסמוכה, במשפחה של חסידי קרלין־סטולין.</li>
+          <li data-edit="tl2"><b>שנות המלחמה</b> שרד את השואה בסמרקנד שבברית המועצות.</li>
+          <li data-edit="tl3"><b>1946 ואילך</b> יצא מברית המועצות, ולבסוף השתקע בוויליאמסבורג שבברוקלין.</li>
+          <li data-edit="tl4"><b>36 אלבומים</b> כולם באידיש, מלבד אחד בעברית.</li>
+          <li data-edit="tl5"><b>כ"ז תמוז תש"ן</b> נפטר. ניגוניו מושרים עד היום.</li>
         </ul>
       </div>
       <div style="text-align:center;">
@@ -253,7 +255,7 @@
 
   <footer>
     <div class="w">
-      <p style="margin:0 0 6px;">ניגון השבוע · מיוזמת נכדי ר' יום טוב עהרליך זצ"ל · לעילוי נשמתו</p>
+      <p data-edit="foot1" style="margin:0 0 6px;">ניגון השבוע · מיוזמת נכדי ר' יום טוב עהרליך זצ"ל · לעילוי נשמתו</p>
       <p style="margin:0;font-size:12px;opacity:0.7;">המילים וההקלטות מתוך "אוצרות הניגונים" וקלטות "יידיש נחת", לשימוש פנימי של המשפחה בלבד.</p>
     </div>
   </footer>
@@ -320,6 +322,6 @@
 
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="js/config.js?v=6"></script>
-<script src="js/main.js?v=6"></script>
+<script src="js/main.js?v=7"></script>
 </body>
 </html>

@@ -419,7 +419,7 @@
   }
 
   /* ---------- מי שר השבוע ---------- */
-  var WHO = null;
+  var WHO = null, WHO_START = 15;
   function gem(s) { var v = { 'א':1,'ב':2,'ג':3,'ד':4,'ה':5,'ו':6,'ז':7,'ח':8,'ט':9,'י':10,'כ':20,'ך':20,'ל':30,'מ':40,'ם':40,'נ':50,'ן':50,'ס':60,'ע':70,'פ':80,'ף':80,'צ':90,'ץ':90,'ק':100,'ר':200,'ש':300,'ת':400 }, t = 0;
     String(s).replace(/["'״׳]/g, '').split('').forEach(function (c) { t += v[c] || 0; }); return t; }
   var MON = { 'חשוון': 'חשון', 'סיוון': 'סיון', 'מרחשוון': 'חשון' };
@@ -448,6 +448,16 @@
     if (!WHO || !weeks.length) { b.hidden = true; return; }
     var w = shownWeek(); if (!w) { b.hidden = true; return; }
     var names = (WHO.sang && WHO.sang[w.n]) || [], tot = WHO.total || 0, c = names.length, pct = tot ? Math.round(c * 100 / tot) : 0;
+    if (w.n < WHO_START) { // עד שמתחילים: רק מי שנרשם
+      var reg = WHO.reg || [], anon = Math.max(0, tot - reg.length);
+      b.replaceChildren(
+        el('p', { cls: 'ws-when', text: 'המעקב המשפחתי' }),
+        el('p', { cls: 'ws-big' }, el('b', { text: String(tot) }), ' ' + (tot === 1 ? 'משפחה נרשמה' : 'משפחות נרשמו') + ' למעקב'),
+        reg.length ? el('ul', { cls: 'ws-names', style: 'margin-top:12px' }, fragOf(reg.map(function (n) { return el('li', { text: n }); }))) : '',
+        anon ? el('p', { cls: 'ws-empty', text: 'ועוד ' + anon + ' בלי שם' }) : '',
+        el('p', { cls: 'ws-empty' }, 'מהשבת הקרובה יופיע כאן מי שר את ניגון השבוע. ', me ? '' : el('a', { href: '#tracking', text: 'להרשמה למעקב' })));
+      b.hidden = false; return;
+    }
     var isCur = w.n === cur().n;
     b.replaceChildren(
       el('p', { cls: 'ws-when', text: (isCur ? 'השבת' : 'בשבת שעברה') + ' · פרשת ' + w.parsha + ' · ניגון ' + w.n + ': "' + w.title + '"' }),

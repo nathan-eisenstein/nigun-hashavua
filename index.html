@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=7">
+  <link rel="stylesheet" href="css/style.css?v=9">
   <style>
     .two-picker{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
     .two-picker .level-btn{flex:1 1 180px}
@@ -50,18 +50,18 @@
   <!-- מסך כניסה למי שעוד לא אושר -->
   <section id="gate" class="gate">
     <div class="gate-in">
-      <h1 class="serif">🎵 ניגון השבוע</h1>
-      <p class="serif gate-sub">ניגוני ר' יום טוב עהרליך זצ"ל</p>
-      <p class="gate-desc">כל שבוע אנחנו, צאצאי ר' יום טוב עהרליך זצ"ל, שרים ניגון אחד מניגוני זיידי סביב שולחן השבת, לפי הסדר של הקלטות. האתר מיועד לבני המשפחה בלבד.</p>
+      <h1 class="serif" data-edit="gateTitle">🎵 ניגון השבוע</h1>
+      <p class="serif gate-sub" data-edit="gateSub">ניגוני ר' יום טוב עהרליך זצ"ל</p>
+      <p class="gate-desc" data-edit="gateDesc">כל שבוע אנחנו, צאצאי ר' יום טוב עהרליך זצ"ל, שרים ניגון אחד מניגוני זיידי סביב שולחן השבת, לפי הסדר של הקלטות. האתר מיועד לבני המשפחה בלבד.</p>
       <form id="joinForm" class="gate-form">
-        <h2 class="serif">בקשת הצטרפות</h2>
+        <h2 class="serif" data-edit="gateFormTitle">בקשת הצטרפות</h2>
         <input id="joinName" type="text" maxlength="40" placeholder="שם מלא" aria-label="שם מלא" required>
         <input id="joinEmail" type="email" maxlength="80" placeholder="כתובת מייל (Gmail)" aria-label="כתובת מייל" dir="ltr" required>
         <button type="submit" class="btn btn-gold">שליחת בקשה</button>
         <p id="joinMsg" class="gate-msg" role="status"></p>
       </form>
       <div class="gate-signin">
-        <p>כבר אושרתם? היכנסו עם חשבון Google של אותה כתובת:</p>
+        <p data-edit="gateSignin">כבר אושרתם? היכנסו עם חשבון Google של אותה כתובת:</p>
         <div id="gateSignin"></div>
         <p id="gateMsg" class="gate-msg" role="status"></p>
       </div>
@@ -107,7 +107,7 @@
   <section class="story-section">
     <div class="w">
       <div>
-        <h2 class="serif" style="color:var(--wine);font-size:32px;margin-top:0;">איך זה עובד</h2>
+        <h2 class="serif" data-edit="storyTitle" style="color:var(--wine);font-size:32px;margin-top:0;">איך זה עובד</h2>
         <p data-edit="story1" style="font-size:17px;color:var(--mute);">
           מעכשיו הכול באתר: בכל מוצאי שבת עולה כאן ניגון השבוע הבא, עם ההקלטה של זיידי, המילים, מספר הניגון בקלטת והעמוד בספר "אוצרות הניגונים".
         </p>
@@ -133,8 +133,8 @@
   <!-- המעקב שלי -->
   <section id="tracking" class="tracking-section">
     <div class="w">
-      <h2 class="serif" style="color:var(--wine);font-size:36px;margin:0 0 10px;">המעקב שלי</h2>
-      <p style="color:var(--mute);margin:0 0 24px;font-size:17px;">
+      <h2 class="serif" data-edit="trackTitle" style="color:var(--wine);font-size:36px;margin:0 0 10px;">המעקב שלי</h2>
+      <p data-edit="trackIntro" style="color:var(--mute);margin:0 0 24px;font-size:17px;">
         <strong>ההצטרפות בשני שלבים נפרדים:</strong> (1) בקשת כניסה לאתר ואישור מנהל, (2) הרשמה למעקב. רק אחרי שלב 2 מסמנים מדי שבוע אם שרתם את ניגון השבוע. כאן רואים את כל ההיסטוריה: מה שרתם ומה עוד לא.
         מה שאתם מסמנים גלוי רק לכם ולמנהלי האתר.
       </p>
@@ -166,7 +166,7 @@
   <section id="zeide" class="zeide-section">
     <div class="w">
       <div>
-        <h2 class="serif" style="color:var(--wine);font-size:36px;margin-top:0;">ר' יום טוב עהרליך זצ"ל</h2>
+        <h2 class="serif" data-edit="zeideTitle" style="color:var(--wine);font-size:36px;margin-top:0;">ר' יום טוב עהרליך זצ"ל</h2>
         <p data-edit="zeide1" style="font-size:17px;line-height:1.7;color:var(--mute);">
           זיידי היה משורר, מלחין ומנגן חסידי, שהביא לבתים יהודיים שירה חמה באידיש. את המילים לכל שיריו כתב בעצמו;
           חלק מהלחנים חיבר בעצמו, ואת חלקם לקח מלחנים מוכרים והתאים להם מילים יהודיות.
@@ -195,6 +195,7 @@
           <button class="admin-tab-btn active" data-tab="family">לוח המשפחה</button>
           <button class="admin-tab-btn" data-tab="approved">מורשים לכניסה<span id="pendingCount"></span></button>
           <button class="admin-tab-btn" data-tab="add-week">ניגון השבוע הבא</button>
+          <button class="admin-tab-btn" data-tab="emails">נוסח המיילים</button>
         </div>
         <div id="tab-family" class="admin-tab-content">
           <h3 style="margin-top:0;color:var(--gold);" id="boardTitle">לוח המשפחה</h3>
@@ -249,6 +250,13 @@
             <span id="weekMsg" class="note-small" style="color:#e2b33c;margin-inline-start:10px"></span>
           </form>
         </div>
+        <div id="tab-emails" class="admin-tab-content" style="display:none;">
+          <h3 style="margin-top:0;color:var(--gold);">נוסח המיילים</h3>
+          <p class="note-small" style="color:#e6d3d9">כאן מתקנים כל משפט במיילים שנשלחים. אפשר להשתמש ב-{שם}, {ניגון}, {מספר} והם יוחלפו אוטומטית. שורה ריקה = פסקה חדשה. שדה ריק = חזרה לנוסח המקורי.</p>
+          <button type="button" id="testMailBtn" class="btn btn-gold btn-sm">📧 שלחו לי מייל לדוגמה (שבועי + תזכורת)</button>
+          <span id="testMailMsg" class="note-small" style="color:#e2b33c;margin-inline-start:10px"></span>
+          <div id="emailTextsList" style="margin-top:16px"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -256,7 +264,7 @@
   <footer>
     <div class="w">
       <p data-edit="foot1" style="margin:0 0 6px;">ניגון השבוע · מיוזמת נכדי ר' יום טוב עהרליך זצ"ל · לעילוי נשמתו</p>
-      <p style="margin:0;font-size:12px;opacity:0.7;">המילים וההקלטות מתוך "אוצרות הניגונים" וקלטות "יידיש נחת", לשימוש פנימי של המשפחה בלבד.</p>
+      <p data-edit="foot2" style="margin:0;font-size:12px;opacity:0.7;">המילים וההקלטות מתוך "אוצרות הניגונים" וקלטות "יידיש נחת", לשימוש פנימי של המשפחה בלבד.</p>
     </div>
   </footer>
 
@@ -322,6 +330,6 @@
 
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="js/config.js?v=6"></script>
-<script src="js/main.js?v=8"></script>
+<script src="js/main.js?v=9"></script>
 </body>
 </html>

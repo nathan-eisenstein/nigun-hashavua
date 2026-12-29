@@ -375,7 +375,8 @@
   document.querySelectorAll('.admin-tab-btn').forEach(function (b) {
     b.addEventListener('click', function () {
       document.querySelectorAll('.admin-tab-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
-      ['family', 'approved', 'add-week'].forEach(function (t) { $('tab-' + t).style.display = b.getAttribute('data-tab') === t ? '' : 'none'; });
+      ['family', 'approved', 'add-week', 'emails'].forEach(function (t) { $('tab-' + t).style.display = b.getAttribute('data-tab') === t ? '' : 'none'; });
+      if (b.getAttribute('data-tab') === 'emails') loadEmailTexts();
     });
   });
   function loadBoard() { api('board').then(function (j) { if (j.ok) { members = j.members; drawBoard(); } }).catch(function () {}); }
@@ -462,11 +463,28 @@
   });
   $('editToggle').addEventListener('click', function () { if (admin) setEditing(!editing); });
 
+  /* ---------- נוסח המיילים (מנהלים) ---------- */
+  function loadEmailTexts() {
+    var box = $('emailTextsList'); box.replaceChildren(el('p', { text: 'טוען…' }));
+    api('emailTexts').then(function (j) {
+      if (!j.ok) { box.replaceChildren(el('p', { text: 'אין הרשאה' })); return; }
+      box.replaceChildren.apply(box, j.list.map(function (x) {
+        var k = 'em:' + x[0], cur = (j.edits || {})[k];
+        var ta = el('textarea', { rows: String(Math.max(2, Math.min(8, String(cur || x[2]).split('\n').length + 1))) }); ta.value = cur != null && cur !== '' ? cur : x[2];
+        var st = el('span', { cls: 'note-small', style: 'color:#e2b33c;margin-inline-start:8px' });
+        return el('div', { cls: 'em-row' }, el('label', { text: x[1] }), ta,
+          el('div', { style: 'margin-top:6px' }, el('button', { cls: 'btn btn-gold btn-sm', type: 'button', on: function () { st.textContent = 'שומר…'; var v = ta.value.trim() === String(x[2]).trim() ? '' : ta.value; saveEdit(k, v).then(function (ok) { st.textContent = ok ? 'נשמר ✓' : 'השמירה נכשלה'; }); } }, 'שמירה'),
+            el('button', { cls: 'btn btn-ghost btn-sm', type: 'button', style: 'margin-inline-start:6px', on: function () { ta.value = x[2]; st.textContent = 'הוחזר למקור. לחצו שמירה.'; } }, 'החזרה למקור'), st));
+      }));
+    }).catch(function () { box.replaceChildren(el('p', { text: 'אין חיבור' })); });
+  }
+  $('testMailBtn').addEventListener('click', function () { $('testMailMsg').textContent = 'שולח…'; api('testMail').then(function (j) { $('testMailMsg').textContent = j.ok ? 'נשלח ✓ בדקו את תיבת המייל שלכם' : 'השליחה נכשלה'; }).catch(function () { $('testMailMsg').textContent = 'אין חיבור'; }); });
+
   /* ---------- start ---------- */
   function drawAll() { drawHero(); drawArchive(); drawTrack(); if (admin) drawBoard(); }
   drawAll();
   if (READY) {
-    fetch(CFG.API_URL + '?action=weeks').then(function (r) { return r.json(); }).then(function (j) { if (j.ok && j.weeks && j.weeks.length) setWeeks(j.weeks); }).catch(function () {});
+    fetch(CFG.API_URL + '?action=weeks').then(function (r) { return r.json(); }).then(function (j) { if (j.ok && j.weeks && j.weeks.length) setWeeks(j.weeks); if (j.texts) { Object.keys(j.texts).forEach(function (k) { if (EDITS[k] == null) EDITS[k] = j.texts[k]; }); applyEdits(); } }).catch(function () {});
     try { tok = localStorage.getItem('nigun_sess') || sessionStorage.getItem('nigun_tok'); if (tok && localStorage.getItem('nigun_ok') === '1') lock(false); } catch (e) {}
     if (tok) load(); else drawTrack();
   }

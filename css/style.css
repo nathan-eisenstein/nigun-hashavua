@@ -1202,3 +1202,18 @@ body.connecting #gate .gate-desc, body.connecting #gate .gate-form, body.connect
 .speed-bar .sp-reset { width: auto; height: 30px; padding: 0 12px; border-radius: 999px; font-size: 13px; background: transparent; color: #f3cf6a; border: 1px solid rgba(226,179,60,.6); }
 .speed-bar b { min-width: 46px; text-align: center; color: #f3cf6a; font-size: 17px; direction: ltr; }
 .sp-lbl { color: #f6e7c4; }
+
+/* סימון זמנים לווידאו */
+.k-admin { margin: 14px 20px 6px; padding: 12px 14px; border-top: 1px dashed var(--line); }
+.k-admin-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.k-tm-state { font-size: 14px; color: var(--mute); }
+.k-mark { margin-top: 10px; text-align: center; }
+.k-mark-help { font-size: 15px; color: var(--mute); margin: 4px 0 10px; }
+.k-mark-btn { width: 100%; padding: 22px 10px; font-size: 24px; font-weight: 800; border: 0; border-radius: 16px; cursor: pointer; background: linear-gradient(135deg, #e2b33c, #f3cf6a); color: var(--wine); box-shadow: 0 6px 18px rgba(226,179,60,.4); }
+.k-mark-btn:active { transform: scale(.98); }
+.k-mark-row { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 10px; font-size: 15px; }
+#karaokeModal .modal-container { max-height: 94vh; overflow-y: auto; }
+#karaokeModal.marking .karaoke-stage { min-height: 0; padding: 14px 16px; }
+#karaokeModal.marking .karaoke-active-verse { font-size: 18px; line-height: 1.45; margin-bottom: 8px; opacity: .75; }
+#karaokeModal.marking .karaoke-next-verse { font-size: 22px; color: #f3cf6a; font-weight: 700; }
+#karaokeModal.marking .karaoke-next-verse::before { content: "הבית הבא לסימון:"; display: block; font-size: 13px; color: rgba(255,255,255,.55); font-weight: 400; margin-bottom: 4px; }

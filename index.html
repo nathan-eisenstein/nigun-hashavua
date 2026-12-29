@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=23">
+  <link rel="stylesheet" href="css/style.css?v=24">
   <style>
     .two-picker{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
     .two-picker .level-btn{flex:1 1 180px}
@@ -374,12 +374,29 @@
         <button class="btn btn-gold btn-sm" id="kPlay">▶ נגן</button>
         <button class="btn btn-ghost btn-sm" id="kNextBtn" aria-label="הבית הבא">הבא ←</button>
       </div>
+      <div class="k-admin" id="kAdmin" hidden>
+        <div class="k-admin-row">
+          <span id="kTmState" class="k-tm-state"></span>
+          <button class="btn btn-outline btn-sm" id="kMarkStart">⏱ סימון זמנים</button>
+        </div>
+        <div class="k-mark" id="kMarkUi" hidden>
+          <p class="k-mark-help">ההקלטה מתחילה מההתחלה. בכל פעם שזיידי <b>מתחיל</b> את הבית שמופיע למטה, לחצו על הכפתור הגדול (או על מקש הרווח). אפשר להאט את הקצב מהפס בפינה.</p>
+          <button class="k-mark-btn" id="kMarkBtn">▶ עכשיו מתחיל</button>
+          <div class="k-mark-row">
+            <span id="kMarkCount"></span>
+            <button class="btn btn-outline btn-sm" id="kMarkUndo">↩ ביטול הלחיצה האחרונה</button>
+            <button class="btn btn-gold btn-sm" id="kMarkSave" style="display:none">💾 שמירת הזמנים</button>
+            <button class="btn btn-outline btn-sm" id="kMarkCancel">יציאה בלי לשמור</button>
+          </div>
+          <p id="kMarkMsg" class="k-mark-help"></p>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="js/config.js?v=9"></script>
-<script src="js/main.js?v=25"></script>
+<script src="js/main.js?v=26"></script>
 </body>
 </html>

@@ -125,7 +125,7 @@
   /* ---------- modals ---------- */
   var lastFocus = null;
   function openM(id) { lastFocus = document.activeElement; $(id).hidden = false; document.body.style.overflow = 'hidden'; $(id).querySelector('.modal-close-btn').focus(); }
-  function closeM(id) { $(id).hidden = true; document.body.style.overflow = ''; if (id === 'karaokeModal') kAudio.pause(); if (id === 'perfModal') stopOthers(null); if (lastFocus) lastFocus.focus(); }
+  function closeM(id) { $(id).hidden = true; document.body.style.overflow = ''; if (id === 'karaokeModal') { kAudio.pause(); kMark = null; $('karaokeModal').classList.remove('marking'); } if (id === 'perfModal') stopOthers(null); if (lastFocus) lastFocus.focus(); }
   document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { closeM(b.getAttribute('data-close')); }); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') ['readerModal', 'karaokeModal', 'nudgeModal', 'perfModal'].forEach(function (id) { if (!$(id).hidden) closeM(id); }); });
   ['contextmenu', 'copy'].forEach(function (ev) { $('readerBody').addEventListener(ev, function (e) { if (!editing) e.preventDefault(); }); });
@@ -153,7 +153,7 @@
   }
 
   /* ---------- karaoke ---------- */
-  var kAudio = new Audio(), VS = [], kCur = -1;
+  var kAudio = new Audio(), VS = [], kCur = -1, kW = null, kMark = null;
   function openKaraoke(n) {
     var w = byN(n); if (!w) return;
     if (!w.audio) { openReader(n); return; }
@@ -162,6 +162,10 @@
     st.forEach(function (s) { for (var i = 0; i < s.length; i += 8) chunks.push(s.slice(i, i + 8)); });
     var tot = chunks.reduce(function (a, c) { return a + c.length; }, 0) || 1, acc = 0;
     VS = chunks.map(function (c) { var o = { lines: c, start: acc / tot }; acc += c.length; return o; });
+    kW = w; var TM = null; try { TM = JSON.parse(EDITS['tm:' + w.title] || 'null'); } catch (e) {}
+    if (TM && TM.length === VS.length) VS.forEach(function (v, i) { v.t = TM[i]; });
+    kMark = null; $('kMarkUi').hidden = true; $('kAdmin').hidden = !admin;
+    $('kTmState').textContent = (TM && TM.length === VS.length) ? '✓ הזמנים בניגון הזה סומנו ידנית' : 'הזמנים בניגון הזה משוערים (עוד לא סומנו)';
     $('karaokeTitle').textContent = 'לשיר עם המילים · ' + w.title;
     audio.pause();
     if (kAudio.getAttribute('src') !== w.audio) kAudio.setAttribute('src', w.audio);
@@ -177,12 +181,44 @@
   kAudio.addEventListener('timeupdate', function () {
     if (!kAudio.duration) return;
     var f = kAudio.currentTime / kAudio.duration; $('kFill').style.width = f * 100 + '%';
-    var i = 0; while (i + 1 < VS.length && VS[i + 1].start <= f) i++; showK(i);
+    if (kMark) return;
+    var t = kAudio.currentTime, i = 0; while (i + 1 < VS.length && kSec(i + 1) <= t) i++; showK(i);
   });
+  function kSec(i) { var v = VS[i]; return v.t != null ? v.t : v.start * (kAudio.duration || 0); }
   kAudio.addEventListener('play', function () { $('kPlay').textContent = '❚❚ השהיה'; });
   kAudio.addEventListener('pause', function () { $('kPlay').textContent = '▶ נגן'; });
   $('kPlay').addEventListener('click', function () { if (kAudio.paused) kAudio.play().catch(function () {}); else kAudio.pause(); });
-  function seekK(d) { var i = Math.max(0, Math.min(VS.length - 1, kCur + d)); if (kAudio.duration && VS[i]) kAudio.currentTime = VS[i].start * kAudio.duration + 0.05; showK(i); }
+  function seekK(d) { var i = Math.max(0, Math.min(VS.length - 1, kCur + d)); if (kAudio.duration && VS[i]) kAudio.currentTime = kSec(i) + 0.05; showK(i); }
+  /* סימון זמנים (מנהל) */
+  function markUi() {
+    var n = kMark.length, tot = VS.length, done = n >= tot; $('karaokeModal').classList.add('marking');
+    kCur = -1;
+    $('kNow').replaceChildren(n ? lines(VS[n - 1].lines) : el('span', { style: 'opacity:.6', text: '(פתיחה מוזיקלית)' }));
+    $('kNext').replaceChildren(done ? el('b', { text: 'סימנתם את כל הבתים ✓' }) : lines(VS[n].lines.slice(0, 3)));
+    $('kMarkBtn').style.display = done ? 'none' : '';
+    $('kMarkBtn').textContent = '▶ עכשיו מתחיל בית ' + (n + 1) + ' מתוך ' + tot;
+    $('kMarkCount').textContent = 'סומנו ' + n + ' מתוך ' + tot;
+    $('kMarkSave').style.display = done ? '' : 'none';
+    $('kMarkUndo').disabled = !n;
+  }
+  function markTap() { if (!kMark || kMark.length >= VS.length) return; kMark.push(Math.round(kAudio.currentTime * 100) / 100); markUi(); }
+  $('kMarkStart').addEventListener('click', function () {
+    kMark = []; $('kMarkUi').hidden = false; $('kMarkMsg').textContent = '';
+    kAudio.currentTime = 0; kAudio.play().catch(function () {}); markUi(); $('kMarkBtn').focus();
+  });
+  $('kMarkBtn').addEventListener('click', markTap);
+  $('kMarkUndo').addEventListener('click', function () { if (!kMark || !kMark.length) return; kMark.pop(); var back = kMark.length ? kMark[kMark.length - 1] : 0; kAudio.currentTime = Math.max(0, back - 1); markUi(); });
+  $('kMarkCancel').addEventListener('click', function () { kMark = null; $('karaokeModal').classList.remove('marking'); $('kMarkUi').hidden = true; kCur = -1; showK(0); });
+  $('kMarkSave').addEventListener('click', function () {
+    var arr = kMark.slice(); $('kMarkMsg').textContent = 'שומר…';
+    saveEdit('tm:' + kW.title, JSON.stringify(arr)).then(function (ok) {
+      if (!ok) { $('kMarkMsg').textContent = 'השמירה נכשלה, נסו שוב.'; return; }
+      VS.forEach(function (v, i) { v.t = arr[i]; }); kMark = null; $('karaokeModal').classList.remove('marking'); $('kMarkUi').hidden = true;
+      $('kTmState').textContent = '✓ נשמר! מעכשיו אצל כולם המילים מתחלפות לפי הזמנים שסימנתם';
+      kAudio.currentTime = 0; kCur = -1; showK(0); kAudio.play().catch(function () {});
+    });
+  });
+  document.addEventListener('keydown', function (e) { if (kMark && !$('karaokeModal').hidden && (e.code === 'Space' || e.key === ' ') && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'BUTTON') { e.preventDefault(); markTap(); } });
   $('kPrev').addEventListener('click', function () { seekK(-1); });
   $('kNextBtn').addEventListener('click', function () { seekK(1); });
   $('kBar').addEventListener('click', function (e) { if (!kAudio.duration) return; var r = e.currentTarget.getBoundingClientRect(); kAudio.currentTime = ((r.right - e.clientX) / r.width) * kAudio.duration; });

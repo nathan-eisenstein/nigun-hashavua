@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=16">
+  <link rel="stylesheet" href="css/style.css?v=17">
   <style>
     .two-picker{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
     .two-picker .level-btn{flex:1 1 180px}
@@ -285,6 +285,16 @@
   </footer>
 
   <!-- דף מילים -->
+  <div id="cheerModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="cheerTitle">
+    <div class="modal-container cheer-box" style="max-width:460px">
+      <button class="modal-close-btn cheer-x" data-close="cheerModal" aria-label="סגירה">✕</button>
+      <div class="cheer-icon" aria-hidden="true">🔥</div>
+      <h3 id="cheerTitle" class="serif"></h3>
+      <p id="cheerText"></p>
+      <div id="cheerBadge"></div>
+      <button class="btn btn-gold" data-close="cheerModal" data-edit="cheerBtn">יישר כח!</button>
+    </div>
+  </div>
   <div id="nudgeModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="nudgeTitle">
     <div class="modal-container" style="max-width:520px">
       <div class="modal-header">
@@ -346,6 +356,6 @@
 
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="js/config.js?v=7"></script>
-<script src="js/main.js?v=16"></script>
+<script src="js/main.js?v=17"></script>
 </body>
 </html>

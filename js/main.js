@@ -355,7 +355,7 @@
     }
     var sang = me.sang || {}, c = sang[W];
     var cnt = weeks.filter(function (w) { return sang[w.n] === true || sang[w.n] === 1 || sang[w.n] === 2; }).length;
-    var set = function (n, v) { var nv = sang[n] === v ? null : v; call('mark', { n: n, v: nv }).then(function (j) { if (j) { me = j.me; drawTrack(); if (admin) loadBoard(); } }); };
+    var set = function (n, v) { var nv = sang[n] === v ? null : v; call('mark', { n: n, v: nv }).then(function (j) { if (j) { me = j.me; drawTrack(); if (admin) loadBoard(); if (n === W && (nv === 1 || nv === 2 || nv === true)) cheer(); } }); };
     var cb1 = el('input', { type: 'checkbox', id: 'prefWeekly' }); cb1.checked = !!me.weekly;
     var cb2 = el('input', { type: 'checkbox', id: 'prefRemind' }); cb2.checked = !!me.remind;
     var cb3 = el('input', { type: 'checkbox', id: 'prefAnon' }); cb3.checked = !!me.anon;
@@ -405,7 +405,8 @@
       el('p', { cls: 'tmsg note-small', style: 'min-height:1.4em' }),
       el('div', { cls: 'stats-bar' },
         el('div', {}, el('div', { cls: 'stat-big', text: cnt + ' / ' + weeks.length }), el('div', { cls: 'note-small', text: 'ניגונים ששרתם' })),
-        el('div', {}, el('div', { cls: 'stat-big', text: String(avg) }), el('div', { cls: 'note-small', text: 'הציון הממוצע שלכם (ממוצע ציוני הקלטות)' }))),
+        el('div', {}, el('div', { cls: 'stat-big', text: String(avg) }), el('div', { cls: 'note-small', text: 'הציון הממוצע שלכם (ממוצע ציוני הקלטות)' })),
+        el('div', {}, el('div', { cls: 'stat-big', text: '🔥 ' + streakOf(sang) }), el('div', { cls: 'note-small', text: 'שבתות ברצף' }))),
       el('h4', { style: 'margin:28px 0 10px;font-size:18px', text: 'ההיסטוריה שלי (לחצו על ניגון כדי לסמן):' }),
       fragOf(hist),
       el('div', { cls: 'prefs-box' },
@@ -416,6 +417,24 @@
         el('p', { cls: 'note-small', text: 'המיילים נשלחים ל־' + email + '. אפשר לבטל בכל עת.' }),
         el('h4', { style: 'margin:18px 0 6px;font-size:18px', text: 'רשימת "מי שר השבוע"' }),
         el('label', { cls: 'pref-toggle' }, cb3, el('span', { text: 'להופיע בלי שם ("משפחה" ומספר). נספרים, אבל השם לא מוצג' }))));
+  }
+
+  /* ---------- רצף וחגיגה ---------- */
+  function isSung(v) { return v === true || v === 1 || v === 2; }
+  function streakOf(sang) { // שבתות רצופות אחורה מהשבוע הנוכחי (אם עוד לא סומן השבוע, מתחילים משבוע שעבר)
+    var ns = weeks.map(function (w) { return w.n; }).sort(function (a, b) { return b - a; }), i = 0, c = 0;
+    if (ns.length && !isSung(sang[ns[0]])) i = 1;
+    for (; i < ns.length && isSung(sang[ns[i]]); i++) c++;
+    return c;
+  }
+  function cheer() {
+    if (!me) return; var sang = me.sang || {}, st = streakOf(sang), w = cur();
+    var tape = weeks.filter(function (x) { return x.tape === w.tape; }), yes = tape.filter(function (x) { return isSung(sang[x.n]); }).length;
+    var last = w.i && w.of && w.i >= w.of, score = tape.length ? Math.round(yes * 100 / tape.length) : 0;
+    $('cheerTitle').textContent = st > 1 ? st + ' שבתות ברצף!' : 'יישר כח!';
+    $('cheerText').textContent = st > 1 ? 'שרתם את "' + w.title + '", וזו השבת ה-' + st + ' ברציפות שאתם שרים את ניגון השבוע. שבת שלום!' : 'שרתם את "' + w.title + '". נתראה בשבת הבאה עם הניגון הבא!';
+    $('cheerBadge').replaceChildren(last ? el('div', { cls: 'cheer-badge' }, el('div', { text: '🏅 קלטת ' + w.tape + ' הסתיימה!' }), el('div', { style: 'font-size:30px;margin-top:4px', text: 'הציון שלכם: ' + score }), el('div', { style: 'font-weight:400;font-size:14px', text: 'שרתם ' + yes + ' מתוך ' + tape.length + ' ניגונים בקלטת' + (yes === tape.length ? ' – כולם!' : '') })) : '');
+    openM('cheerModal');
   }
 
   /* ---------- מי שר השבוע ---------- */

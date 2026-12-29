@@ -127,7 +127,7 @@
   function openM(id) { lastFocus = document.activeElement; $(id).hidden = false; document.body.style.overflow = 'hidden'; $(id).querySelector('.modal-close-btn').focus(); }
   function closeM(id) { $(id).hidden = true; document.body.style.overflow = ''; if (id === 'karaokeModal') { kAudio.pause(); kMark = null; $('karaokeModal').classList.remove('marking'); } if (id === 'perfModal') stopOthers(null); if (lastFocus) lastFocus.focus(); }
   document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { closeM(b.getAttribute('data-close')); }); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') ['readerModal', 'karaokeModal', 'nudgeModal', 'perfModal'].forEach(function (id) { if (!$(id).hidden) closeM(id); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') ['readerModal', 'karaokeModal', 'nudgeModal', 'perfModal', 'markModal', 'cheerModal'].forEach(function (id) { if (!$(id).hidden) closeM(id); }); });
   ['contextmenu', 'copy'].forEach(function (ev) { $('readerBody').addEventListener(ev, function (e) { if (!editing) e.preventDefault(); }); });
 
   function openReader(n) {
@@ -411,8 +411,8 @@
       var v = sang[w.n];
       var isSang = (v === 1 || v === 2 || v === true);
       var lbl = (v === 2 || v === true) ? '✓ אזוי ווי ס\'דארף צו זיין' : (v === 1 ? '✓ צו יוצא זיין' : (v === false ? 'עדיין לא' : 'לא סומן'));
-      return el('button', { cls: 'history-card' + (v === 1 ? ' st-half' : isSang ? ' st-full' : v === false ? ' st-no' : ''), 'aria-label': 'ניגון ' + w.n + ' ' + w.title, on: function () { set(w.n, isSang ? null : 2); } },
-        el('strong', { text: 'ניגון ' + w.n }), el('br'), w.title, el('br'), el('small', { text: lbl }));
+      return el('button', { cls: 'history-card' + (v === 1 ? ' st-half' : isSang ? ' st-full' : v === false ? ' st-no' : ''), 'aria-label': 'סימון ניגון ' + w.n + ' ' + w.title, on: function () { pickMark(w, v, set); } },
+        el('strong', { text: 'ניגון ' + w.n }), el('br'), w.title, el('br'), v === undefined || v === null ? el('span', { cls: 'tap', text: '👆 לחצו לסמן' }) : el('small', { text: lbl }));
     };
     var hist = tapes.slice().reverse().map(function (t) {
       return el('div', { cls: 'tape-group' },
@@ -464,7 +464,8 @@
         el('div', {}, el('div', { cls: 'stat-big', text: cnt + ' / ' + weeks.length }), el('div', { cls: 'note-small', text: 'ניגונים ששרתם' })),
         el('div', {}, el('div', { cls: 'stat-big', text: String(avg) }), el('div', { cls: 'note-small', text: 'הציון הממוצע שלכם (ממוצע ציוני הקלטות)' })),
         el('div', {}, el('div', { cls: 'stat-big', text: '🔥 ' + streakOf(sang) }), el('div', { cls: 'note-small', text: 'שבתות ברצף' }))),
-      el('h4', { style: 'margin:28px 0 10px;font-size:18px', text: 'ההיסטוריה שלי (לחצו על ניגון כדי לסמן):' }),
+      el('h4', { style: 'margin:28px 0 10px;font-size:18px', text: 'ההיסטוריה שלי' }),
+      el('div', { cls: 'hist-hint' }, el('strong', { text: '👆 שרתם ניגון מהשבועות הקודמים? ' }), 'לחצו על הריבוע שלו ובחרו אם שרתם ובאיזו רמה.'),
       el('div', { cls: 'hist-legend' },
         el('span', {}, el('i', { style: 'background:#d1fae5;border:2px solid #10b981' }), 'שרנו – אזוי ווי ס\'דארף צו זיין'),
         el('span', {}, el('i', { style: 'background:#fef3c7;border:2px solid #f59e0b' }), 'שרנו – צו יוצא זיין'),
@@ -527,6 +528,19 @@
     win.addEventListener('beforeprint', fit);
   }
   $('heroPrintBtn').addEventListener('click', function () { printSheet(cur().n); });
+
+  /* ---------- בחירת רמה לניגון מההיסטוריה ---------- */
+  function pickMark(w, v, set) {
+    $('markTitle').textContent = 'ניגון ' + w.n + ': "' + w.title + '"';
+    var opt = function (cls, icon, txt, val, on) { return el('button', { cls: 'mp ' + cls + (on ? ' sel' : ''), on: function () { closeM('markModal'); if (!on) set(w.n, val); } }, el('span', { text: icon }), txt); };
+    $('markBody').replaceChildren(
+      el('p', { style: 'margin:0 0 4px;color:var(--mute)', text: 'שרתם את הניגון הזה? בחרו:' }),
+      opt('full', '🌳', 'שרנו – אזוי ווי ס\'דארף צו זיין', 2, v === 2 || v === true),
+      opt('half', '🌿', 'שרנו – צו יוצא זיין', 1, v === 1),
+      opt('no', '⏳', 'עדיין לא שרנו', false, v === false),
+      (v === undefined || v === null) ? '' : el('button', { cls: 'mp-clear', on: function () { closeM('markModal'); set(w.n, v); } }, 'ניקוי הסימון'));
+    openM('markModal');
+  }
 
   /* ---------- קצב השמעה (לכל רצועה) ---------- */
   var RATES = [0.5, 0.6, 0.7, 0.75, 0.8, 0.9, 1, 1.1, 1.2, 1.25, 1.35, 1.5, 1.75, 2], RATE = 1, curA = null;

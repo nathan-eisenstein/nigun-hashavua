@@ -85,6 +85,7 @@
     perfBox(w, $('heroPerf'));
     var P = perfOf(w), la = $('learnAudio');
     $('learnBox').hidden = !P;
+    $('heroPerfBtn').style.display = P ? '' : 'none';
     if (P && la.getAttribute('src') !== P[0][1]) { la.pause(); la.setAttribute('src', P[0][1]); learnUi(); }
   }
   function learnUi() { var la = $('learnAudio'), b = $('learnBtn'), on = !la.paused; b.classList.toggle('on', on); b.textContent = on ? '⏸ עצירה' : '🔁 לשמוע שוב ושוב'; }
@@ -92,6 +93,10 @@
   ['play', 'pause'].forEach(function (ev) { $('learnAudio').addEventListener(ev, learnUi); });
   $('learnAudio').addEventListener('ended', function () { var la = $('learnAudio'); la.currentTime = 0; la.play().catch(function () {}); });
   $('learnAudio').addEventListener('play', function () { stopOthers($('learnAudio')); });
+  $('heroPerfBtn').addEventListener('click', function () { openPerf(cur().n); });
+  $('learnAudio').addEventListener('loadedmetadata', function () { $('learnDur').textContent = fmt($('learnAudio').duration); });
+  $('learnAudio').addEventListener('timeupdate', function () { var la = $('learnAudio'); if (!la.duration) return; $('learnFill').style.width = (la.currentTime / la.duration * 100) + '%'; $('learnCur').textContent = fmt(la.currentTime); });
+  $('learnBar').addEventListener('click', function (e) { var la = $('learnAudio'); if (!la.duration) return; var r = e.currentTarget.getBoundingClientRect(); la.currentTime = ((r.right - e.clientX) / r.width) * la.duration; });
   $('playBtn').addEventListener('click', function () {
     if (!audio.getAttribute('src')) { $('trackSub').textContent = 'ההקלטה של הניגון הזה תעלה בקרוב'; return; }
     if (audio.paused) audio.play().catch(function () {}); else audio.pause();

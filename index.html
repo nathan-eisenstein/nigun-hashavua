@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=21">
+  <link rel="stylesheet" href="css/style.css?v=22">
   <style>
     .two-picker{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
     .two-picker .level-btn{flex:1 1 180px}
@@ -99,6 +99,7 @@
           <div class="player-actions">
             <button class="btn btn-gold btn-sm" id="heroLyricsBtn">📖 המילים</button>
             <button class="btn btn-ghost btn-sm" id="heroKaraokeBtn">🎬 וידאו עם מילים</button>
+            <button class="btn btn-ghost btn-sm" id="heroPerfBtn" style="display:none">🎻 ביצוע יפה</button>
             <button class="btn btn-ghost btn-sm" id="heroPrintBtn">🖨️ דף להדפסה לשבת</button>
             <a href="#tracking" class="btn btn-ghost btn-sm">✓ לעדכן שרנו</a>
           </div>
@@ -109,7 +110,8 @@
             <p data-edit="learnText">כאן תוכלו לשמוע שוב ושוב את המנגינה</p>
           </div>
           <button type="button" class="btn btn-gold learn-btn" id="learnBtn">🔁 לשמוע שוב ושוב</button>
-          <audio id="learnAudio" preload="none" loop></audio>
+          <div class="learn-prog"><span id="learnCur">0:00</span><div class="learn-bar" id="learnBar"><i id="learnFill"></i></div><span id="learnDur"></span></div>
+          <audio id="learnAudio" preload="metadata" loop></audio>
         </div>
         <div class="perf" id="heroPerf" hidden></div>
       </div>
@@ -371,6 +373,6 @@
 
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="js/config.js?v=9"></script>
-<script src="js/main.js?v=23"></script>
+<script src="js/main.js?v=24"></script>
 </body>
 </html>

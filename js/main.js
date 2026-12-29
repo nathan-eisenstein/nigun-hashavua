@@ -383,19 +383,25 @@
         el('h3', { cls: 'serif', style: 'margin:0;font-size:24px;color:var(--wine)', text: 'שלום, ' + me.name }),
         el('span', { cls: 'note-small', text: 'ניגון ' + W + ': "' + cur().title + '" · פרשת ' + cur().parsha })),
       el('p', { style: 'margin:12px 0 6px', text: 'שרתם השבוע את ניגון השבוע?' }),
-      el('div', { cls: 'level-picker', style: 'grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 14px 0;' },
+      el('div', { cls: 'level-picker', style: 'grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 14px 0;' },
+        el('button', {
+          cls: 'level-btn' + (c === false ? ' selected-no' : ''),
+          style: 'background:' + (c === false ? '#e2e8f0' : '#f8fafc') + ';border:' + (c === false ? '3px solid #64748b' : '2px solid #cbd5e1') + ';color:' + (c === false ? '#1e293b' : '#475569') + ';font-weight:bold;cursor:pointer;padding:16px 10px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:all .2s;box-shadow:' + (c === false ? '0 2px 8px rgba(100,116,139,0.3)' : 'none') + ';',
+          'aria-pressed': String(c === false),
+          on: function () { set(W, c === false ? null : false); }
+        }, el('span', { cls: 'lvl-icon', style: 'font-size:24px', text: '⏳' }), el('span', { cls: 'lvl-title', style: 'font-size:15px;font-weight:bold', text: 'עדיין לא שרנו' })),
         el('button', {
           cls: 'level-btn' + (c === 1 ? ' selected-1' : ''),
-          style: 'background:' + (c === 1 ? '#fde68a' : '#fffbeb') + ';border:' + (c === 1 ? '3px solid #d97706' : '2px solid #f59e0b') + ';color:#92400e;font-weight:bold;cursor:pointer;padding:16px 12px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:all .2s;box-shadow:' + (c === 1 ? '0 2px 8px rgba(217,119,6,0.3)' : 'none') + ';',
+          style: 'background:' + (c === 1 ? '#fde68a' : '#fffbeb') + ';border:' + (c === 1 ? '3px solid #d97706' : '2px solid #f59e0b') + ';color:#92400e;font-weight:bold;cursor:pointer;padding:16px 10px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:all .2s;box-shadow:' + (c === 1 ? '0 2px 8px rgba(217,119,6,0.3)' : 'none') + ';',
           'aria-pressed': String(c === 1),
           on: function () { set(W, c === 1 ? null : 1); }
-        }, el('span', { cls: 'lvl-icon', style: 'font-size:24px', text: '🌿' }), el('span', { cls: 'lvl-title', style: 'font-size:16px;font-weight:bold', text: 'שרנו – צו יוצא זיין' })),
+        }, el('span', { cls: 'lvl-icon', style: 'font-size:24px', text: '🌿' }), el('span', { cls: 'lvl-title', style: 'font-size:15px;font-weight:bold', text: 'שרנו – צו יוצא זיין' })),
         el('button', {
           cls: 'level-btn' + (c === 2 || c === true ? ' selected-2' : ''),
-          style: 'background:' + ((c === 2 || c === true) ? '#a7f3d0' : '#ecfdf5') + ';border:' + ((c === 2 || c === true) ? '3px solid #059669' : '2px solid #10b981') + ';color:#065f46;font-weight:bold;cursor:pointer;padding:16px 12px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:all .2s;box-shadow:' + ((c === 2 || c === true) ? '0 2px 8px rgba(5,150,105,0.3)' : 'none') + ';',
+          style: 'background:' + ((c === 2 || c === true) ? '#a7f3d0' : '#ecfdf5') + ';border:' + ((c === 2 || c === true) ? '3px solid #059669' : '2px solid #10b981') + ';color:#065f46;font-weight:bold;cursor:pointer;padding:16px 10px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:all .2s;box-shadow:' + ((c === 2 || c === true) ? '0 2px 8px rgba(5,150,105,0.3)' : 'none') + ';',
           'aria-pressed': String(c === 2 || c === true),
           on: function () { set(W, (c === 2 || c === true) ? null : 2); }
-        }, el('span', { cls: 'lvl-icon', style: 'font-size:24px', text: '🌳' }), el('span', { cls: 'lvl-title', style: 'font-size:16px;font-weight:bold', text: 'שרנו – אזוי ווי ס\'דארף צו זיין' }))),
+        }, el('span', { cls: 'lvl-icon', style: 'font-size:24px', text: '🌳' }), el('span', { cls: 'lvl-title', style: 'font-size:15px;font-weight:bold', text: 'שרנו – אזוי ווי ס\'דארף צו זיין' }))),
       el('p', { cls: 'tmsg note-small', style: 'min-height:1.4em' }),
       el('div', { cls: 'stats-bar' },
         el('div', {}, el('div', { cls: 'stat-big', text: cnt + ' / ' + weeks.length }), el('div', { cls: 'note-small', text: 'ניגונים ששרתם' })),

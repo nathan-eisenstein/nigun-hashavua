@@ -327,6 +327,19 @@ header .w {
 .mh-orn { display: flex; align-items: center; justify-content: center; gap: 14px; color: var(--gold); font-size: 20px; }
 .mh-orn span { display: block; width: min(140px, 22vw); height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
 
+/* מי שר */
+.who-sang { position: relative; z-index: 1; max-width: 760px; margin: 0 auto 44px; padding: 20px 24px; border-radius: 18px;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(226,179,60,.45); text-align: center; color: #fff; }
+.who-sang .ws-when { color: var(--gold); font-weight: 600; font-size: 15px; margin: 0 0 4px; }
+.who-sang .ws-big { font-family: "Frank Ruhl Libre", serif; font-size: clamp(26px, 4vw, 36px); font-weight: 900; margin: 0; line-height: 1.25; }
+.who-sang .ws-big b { color: var(--gold); }
+.who-sang .ws-bar { height: 10px; border-radius: 999px; background: rgba(255,255,255,.15); margin: 14px auto 12px; max-width: 520px; overflow: hidden; }
+.who-sang .ws-bar i { display: block; height: 100%; background: linear-gradient(90deg, #b8862a, var(--gold)); border-radius: 999px; transition: width .6s; }
+.who-sang .ws-names { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.who-sang .ws-names li { background: rgba(226,179,60,.18); color: #fff3cf; padding: 4px 12px; border-radius: 999px; font-size: 15px; }
+.who-sang .ws-empty { color: #edd9df; margin: 6px 0 0; }
+.who-sang .ws-empty a { color: var(--gold); }
+
 .hero .w {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
@@ -1105,3 +1118,25 @@ body.editing:not(.locked) .gate::before{content:"מסך הכניסה (מה שר�
 .em-row label{display:block;color:#e2b33c;font-weight:bold;margin-bottom:6px}
 .em-row textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,.3);direction:rtl}
 .em-row .em-def{font-size:13px;color:#cdb9bf;margin-top:4px}
+
+/* זיכרונות */
+.stories-section { padding: 64px 0; background: var(--gold-bg); }
+.st-group { margin: 0 0 22px; }
+.st-group h3 { color: var(--wine); font-size: 20px; margin: 0 0 10px; }
+.st-group h3 .now { font-size: 13px; background: var(--gold); color: var(--wine); padding: 2px 10px; border-radius: 999px; margin-inline-start: 8px; vertical-align: middle; }
+.st-item { background: #fff; border: 1px solid var(--line); border-inline-start: 4px solid var(--gold); border-radius: 10px; padding: 14px 16px; margin: 0 0 10px; white-space: pre-line; line-height: 1.7; }
+.st-item.st-pend { border-inline-start-color: #c9a; background: #fff7fa; }
+.st-by { display: block; margin-top: 6px; color: var(--mute); font-size: 14px; white-space: normal; }
+.st-adm { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.st-form { display: flex; flex-direction: column; gap: 10px; max-width: 640px; margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); }
+.st-form textarea { min-height: 120px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; resize: vertical; }
+.st-form select { padding: 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+
+/* היסטוריה לפי קלטות */
+.tape-group { margin: 0 0 22px; }
+.tape-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+.tape-head h5 { margin: 0; font-size: 19px; color: var(--wine); }
+.tape-score { font-weight: 700; font-size: 15px; padding: 4px 12px; border-radius: 999px; background: #f3e6e9; color: var(--wine); }
+.tape-score.mid { background: #fff1c9; color: #7a5a00; }
+.tape-score.hi { background: #dff0e3; color: #2f6b3d; }
+.st-adm .btn-ghost { color: var(--wine); border: 1px solid var(--line); background: #fff; }

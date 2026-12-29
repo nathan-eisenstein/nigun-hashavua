@@ -310,6 +310,23 @@ header .w {
   overflow: hidden;
 }
 
+/* כותרת גדולה */
+.masthead { text-align: center; padding: 0 20px 40px; position: relative; z-index: 1; }
+.mh-title {
+  font-size: clamp(52px, 10vw, 112px);
+  font-weight: 900;
+  line-height: 1;
+  margin: 10px 0 8px;
+  letter-spacing: 1px;
+  background: linear-gradient(180deg, #f8e3a0 0%, var(--gold) 50%, #a8761f 100%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+  text-shadow: 0 4px 24px rgba(226, 179, 60, 0.25);
+}
+.mh-sub { font-size: clamp(18px, 2.6vw, 26px); color: #edd9df; margin: 0 0 12px; }
+.mh-orn { display: flex; align-items: center; justify-content: center; gap: 14px; color: var(--gold); font-size: 20px; }
+.mh-orn span { display: block; width: min(140px, 22vw); height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+
 .hero .w {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);

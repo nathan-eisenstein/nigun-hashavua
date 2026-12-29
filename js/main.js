@@ -73,7 +73,7 @@
     var w = cur(); if (!w) return;
     $('heroTag').textContent = 'ניגון השבוע ' + w.n + ' · פרשת ' + w.parsha + (w.date ? ' · ' + w.date : '');
     $('heroTitle').textContent = w.title;
-    var hcv = coverImg(w.tape, 'cover-hero'); $('heroIntro').replaceChildren(); $('heroCover').replaceChildren(); if (hcv) $('heroCover').append(hcv); $('heroCover').style.display = hcv ? '' : 'none'; $('heroIntro').append(el('span', { text: 'קלטת ' + w.tape + ' · ניגון ' + w.i + ' מתוך ' + w.of + (w.page ? ' · ' + pageTxt(w) : '') + (w.i === 1 ? ' · הניגון הראשון בקלטת' : w.i === w.of ? ' · הניגון האחרון בקלטת' : '') }));
+    var hcv = coverImg(w.tape, 'cover-hero'); $('heroIntro').replaceChildren(); $('heroCover').replaceChildren(); if (hcv) $('heroCover').append(hcv); $('heroCover').style.display = hcv ? '' : 'none'; fitCover(); if (hcv) hcv.addEventListener('load', fitCover); $('heroIntro').append(el('span', { text: 'קלטת ' + w.tape + ' · ניגון ' + w.i + ' מתוך ' + w.of + (w.page ? ' · ' + pageTxt(w) : '') + (w.i === 1 ? ' · הניגון הראשון בקלטת' : w.i === w.of ? ' · הניגון האחרון בקלטת' : '') }));
     $('trackTitle').textContent = w.title + ' (ניגון ' + w.n + ')';
     $('factCount').textContent = weeks.length + ' ניגונים';
     $('factTape').textContent = w.tape;
@@ -237,6 +237,8 @@
   function coverOf(t) { var n = String(t || '').replace(/מידות/g, 'מדות').replace(/["'״׳]/g, '').trim(); for (var i = 0; i < COVERS.length; i++) { var k = COVERS[i][0]; if (k === 'די' ? n === 'די' : n.indexOf(k) >= 0) return 'img/covers/' + COVERS[i][1] + '.jpg?v=2'; } return ''; }
   function coverImg(t, cls) { var c = coverOf(t); if (!c) return null; var im = el('img', { cls: 'cover ' + (cls || ''), src: c, alt: 'עטיפת קלטת ' + t, loading: 'lazy', title: 'לחצו להגדלה' }); im.addEventListener('click', function (e) { e.stopPropagation(); showCover(c, t); }); return im; }
   function showCover(c, t) { var o = el('div', { cls: 'cover-lb', role: 'dialog' }, el('img', { src: c, alt: 'עטיפת קלטת ' + t }), el('div', { cls: 'cover-lb-cap', text: 'קלטת ' + t })); o.addEventListener('click', function () { o.remove(); }); document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { o.remove(); document.removeEventListener('keydown', k); } }); document.body.append(o); }
+  function fitCover() { var c = $('heroCover'), t = document.querySelector('.hero-head-txt'); if (!c || !t || c.style.display === 'none') return; var row = c.parentNode.offsetWidth, cap = row * (row < 560 ? 0.4 : 0.42), w = 120; for (var k = 0; k < 4; k++) { c.style.width = c.style.height = Math.round(w) + 'px'; w = Math.min(t.offsetHeight, cap); } c.style.width = c.style.height = Math.round(w) + 'px'; }
+  window.addEventListener('resize', function () { fitCover(); });
   function drawArchive() {
     var q = $('archiveSearchInput').value.trim();
     var tapes = []; weeks.forEach(function (w) { if (tapes.indexOf(w.tape) < 0) tapes.push(w.tape); });

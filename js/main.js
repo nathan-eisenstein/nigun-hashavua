@@ -73,7 +73,7 @@
     var w = cur(); if (!w) return;
     $('heroTag').textContent = 'ניגון השבוע ' + w.n + ' · פרשת ' + w.parsha + (w.date ? ' · ' + w.date : '');
     $('heroTitle').textContent = w.title;
-    $('heroIntro').textContent = 'קלטת ' + w.tape + ' · ניגון ' + w.i + ' מתוך ' + w.of + (w.page ? ' · ' + pageTxt(w) : '') + (w.i === 1 ? ' · הניגון הראשון בקלטת' : w.i === w.of ? ' · הניגון האחרון בקלטת' : '');
+    var hcv = coverImg(w.tape, 'cover-hero'); $('heroIntro').replaceChildren(); if (hcv) $('heroIntro').append(hcv); $('heroIntro').append(el('span', { text: 'קלטת ' + w.tape + ' · ניגון ' + w.i + ' מתוך ' + w.of + (w.page ? ' · ' + pageTxt(w) : '') + (w.i === 1 ? ' · הניגון הראשון בקלטת' : w.i === w.of ? ' · הניגון האחרון בקלטת' : '') }));
     $('trackTitle').textContent = w.title + ' (ניגון ' + w.n + ')';
     $('factCount').textContent = weeks.length + ' ניגונים';
     $('factTape').textContent = w.tape;
@@ -233,6 +233,10 @@
 
   /* ---------- archive ---------- */
   var tapeFilter = 'all';
+  var COVERS = [['אידיש נחת','01'],['יידיש נחת','01'],['תורה','02'],['תשובה','03'],['שמע בני','04'],['אמעריטשקע','05'],['אמריטשקע','05'],['אמונה','06'],['שבת','07'],['לוקסוס','08'],['חבלי משיח','10'],['שבחי ירושלים','12'],['מדות','13'],['די','14'],['למנצח בנגינות','16'],['קול מבשר','17']];
+  function coverOf(t) { var n = String(t || '').replace(/מידות/g, 'מדות').replace(/["'״׳]/g, '').trim(); for (var i = 0; i < COVERS.length; i++) { var k = COVERS[i][0]; if (k === 'די' ? n === 'די' : n.indexOf(k) >= 0) return 'img/covers/' + COVERS[i][1] + '.jpg'; } return ''; }
+  function coverImg(t, cls) { var c = coverOf(t); if (!c) return null; var im = el('img', { cls: 'cover ' + (cls || ''), src: c, alt: 'עטיפת קלטת ' + t, loading: 'lazy', title: 'לחצו להגדלה' }); im.addEventListener('click', function (e) { e.stopPropagation(); showCover(c, t); }); return im; }
+  function showCover(c, t) { var o = el('div', { cls: 'cover-lb', role: 'dialog' }, el('img', { src: c, alt: 'עטיפת קלטת ' + t }), el('div', { cls: 'cover-lb-cap', text: 'קלטת ' + t })); o.addEventListener('click', function () { o.remove(); }); document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { o.remove(); document.removeEventListener('keydown', k); } }); document.body.append(o); }
   function drawArchive() {
     var q = $('archiveSearchInput').value.trim();
     var tapes = []; weeks.forEach(function (w) { if (tapes.indexOf(w.tape) < 0) tapes.push(w.tape); });
@@ -248,7 +252,7 @@
       var ws = r.filter(function (w) { return w.tape === t; }).reverse(); if (!ws.length) return;
       var all = weeks.filter(function (w) { return w.tape === t; });
       var done = all.length >= all[0].of;
-      out.push(el('h3', { cls: 'serif', style: 'color:var(--wine);font-size:24px;margin:28px 0 12px' }, 'קלטת ' + t + ' ', el('span', { cls: 'note-small', text: '· ' + all[0].of + ' ניגונים · ' + (done ? 'הושלמה' : 'בתהליך') })));
+      out.push(el('h3', { cls: 'serif tape-title', style: 'color:var(--wine);font-size:24px;margin:28px 0 12px' }, coverImg(t, 'cover-arch') || '', 'קלטת ' + t + ' ', el('span', { cls: 'note-small', text: '· ' + all[0].of + ' ניגונים · ' + (done ? 'הושלמה' : 'בתהליך') })));
       out.push(el('div', { cls: 'songs-grid' }, fragOf(ws.map(card))));
     });
     wrap.replaceChildren.apply(wrap, out);
@@ -433,7 +437,7 @@
     };
     var hist = tapes.slice().reverse().map(function (t) {
       return el('div', { cls: 'tape-group' },
-        el('div', { cls: 'tape-head' }, el('h5', { cls: 'serif', text: 'קלטת ' + t.k }),
+        el('div', { cls: 'tape-head' }, coverImg(t.k, 'cover-hist') || '', el('h5', { cls: 'serif', text: 'קלטת ' + t.k }),
           el('span', { cls: 'tape-score' + (t.score === null ? '' : t.score >= 80 ? ' hi' : t.score >= 50 ? ' mid' : '') }, t.score === null ? 'עוד לא נספר' : t.score + '%'), t.score === null ? '' : el('span', { cls: 'tape-of', text: t.yes + ' מתוך ' + t.of + ' ניגונים' })),
         el('div', { cls: 'history-grid' }, fragOf(t.ws.slice().reverse().map(card))));
     });
@@ -518,7 +522,7 @@
       '.hd{position:relative;display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:14px 14px 0 0;background:linear-gradient(135deg,#6b2038,#3a0f1d);color:#fff}' +
       '.hd img{width:78px;height:78px;border-radius:50%;object-fit:cover;border:3px solid #e2b33c;flex:none}' +
       '.hd .mid{flex:1;text-align:center}.hd .k{font-size:13px;letter-spacing:1px;color:#e9cf8a}.hd h1{margin:2px 0;font-size:34px;font-weight:900;color:#f3cf6a;line-height:1.1}.hd .s{font-size:15px;color:#f6e9ee}' +
-      '.hd .tp{flex:none;width:175px;font-size:12px;line-height:1.5;text-align:center;border:1px solid rgba(226,179,60,.7);border-radius:10px;padding:6px 8px;color:#f6e9ee}.hd .tp b{display:block;color:#f3cf6a;font-size:15px}' +
+      '.hd .tp{flex:none;width:175px;font-size:12px;line-height:1.5;text-align:center;border:1px solid rgba(226,179,60,.7);border-radius:10px;padding:6px 8px;color:#f6e9ee}.hd .tp b{display:block;color:#f3cf6a;font-size:15px}.hd .tpc{display:block;width:70px;height:70px;object-fit:cover;border-radius:6px;margin:0 auto 4px;border:1px solid rgba(226,179,60,.7)}' +
       '.rule{height:6px;background:linear-gradient(90deg,#b8862a,#f3cf6a,#b8862a);border-radius:0 0 6px 6px;margin-bottom:10px}' +
       '.bd{flex:1;column-gap:18px;column-rule:1px solid #e2c27a;text-align:center;line-height:1.45;overflow:hidden}' +
       '.bd h3{break-after:avoid;margin:0 0 4px;padding-bottom:2px;font-size:1.15em;color:#5b1a2e;border-bottom:1.5px solid #e2b33c;display:inline-block}' +
@@ -527,7 +531,7 @@
       '@media screen{body{background:#eee;padding:16px}.pg{background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.15);padding:9mm;width:210mm;height:297mm}.bar{text-align:center;margin-bottom:12px}.bar button{font:inherit;font-size:16px;padding:8px 22px;border-radius:999px;border:0;background:#e2b33c;color:#5b1a2e;font-weight:700;cursor:pointer}}@media print{.bar{display:none}}' +
       '</style></head><body><div class="bar"><button onclick="print()">🖨️ הדפסה</button></div><div class="pg">' +
       '<div class="hd"><img src="' + base + 'zeide.jpg" alt=""><div class="mid"><div class="k">ניגון השבוע · ' + w.n + '</div><h1>' + E(w.title) + '</h1><div class="s">פרשת ' + E(w.parsha) + (w.date ? ' · ' + E(w.date) : '') + '</div></div>' +
-      '<div class="tp"><b>קלטת ' + E(w.tape) + '</b>ניגון ' + E(w.i) + ' מתוך ' + E(w.of) + (w.page ? '<br>' + E(pageTxt(w)) : '') + '</div></div><div class="rule"></div>' +
+      '<div class="tp">' + (coverOf(w.tape) ? '<img class="tpc" src="' + new URL(coverOf(w.tape), location.href).href + '" alt="">' : '') + '<b>קלטת ' + E(w.tape) + '</b>ניגון ' + E(w.i) + ' מתוך ' + E(w.of) + (w.page ? '<br>' + E(pageTxt(w)) : '') + '</div></div><div class="rule"></div>' +
       '<div class="bd" id="bd">' + body + '</div>' +
       '<div class="ft"><span>ניגוני ר\' יום טוב עהרליך זצ"ל</span><b>שבת שלום ומבורך!</b><span>ניגון השבוע · אתר המשפחה</span></div></div>' +
       '</body></html>';

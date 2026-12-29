@@ -444,20 +444,19 @@
           if (admin) it.append(el('div', { cls: 'st-adm' },
             s.ok ? el('button', { cls: 'btn btn-ghost btn-sm', on: function () { modStory({ id: s.id, ok: false }); } }, 'הסתרה') : el('button', { cls: 'btn btn-gold btn-sm', on: function () { modStory({ id: s.id, ok: true }); } }, '✓ אישור'),
             el('button', { cls: 'btn btn-ghost btn-sm', on: function () { var t = prompt('תיקון הנוסח:', s.text); if (t != null && t.trim()) modStory({ id: s.id, text: t.trim() }); } }, '✏️ עריכה'),
-            el('button', { cls: 'btn btn-ghost btn-sm', on: function () { if (confirm('למחוק את הזיכרון?')) modStory({ id: s.id, del: true }); } }, 'מחיקה')));
+            el('button', { cls: 'btn btn-ghost btn-sm', on: function () { if (confirm('למחוק?')) modStory({ id: s.id, del: true }); } }, 'מחיקה')));
           return it;
         })));
     });
-    var sel = el('select', { 'aria-label': 'לאיזה ניגון' }, fragOf(weeks.slice().reverse().map(function (w) { var o = el('option', { value: String(w.n), text: 'ניגון ' + w.n + ': ' + w.title }); return o; })));
-    var ta = el('textarea', { maxlength: '3000', placeholder: 'כתבו כאן את הזיכרון או הסיפור…', 'aria-label': 'הזיכרון' });
-    var nm = el('input', { cls: 'archive-search', maxlength: '40', placeholder: 'שם הכותב, למשל: יוחנן אייזנשטיין', 'aria-label': 'שם הכותב' }); nm.value = (me && me.name) || '';
+    var ta = el('textarea', { maxlength: '3000', placeholder: 'כתבו כאן…', 'aria-label': 'ההארה שלכם' });
+    var nm = el('input', { cls: 'archive-search', maxlength: '40', placeholder: 'השם שיופיע, למשל: יוחנן אייזנשטיין', 'aria-label': 'השם שיופיע' }); nm.value = (me && me.name) || '';
     var out = el('p', { cls: 'note-small', style: 'min-height:1.3em;margin:0' });
-    var f = el('form', { cls: 'st-form' }, el('h3', { cls: 'serif', style: 'margin:0;color:var(--wine)', text: 'לכתוב זיכרון' }), sel, ta, nm, el('button', { cls: 'btn btn-gold', type: 'submit' }, 'שליחה'), out);
+    var f = el('form', { cls: 'st-form' }, el('div', { cls: 'note-small', text: 'על ניגון ' + cur().n + ': "' + cur().title + '"' }), ta, nm, el('button', { cls: 'btn btn-gold', type: 'submit' }, 'שליחה'), out);
     f.addEventListener('submit', function (e) { e.preventDefault(); var t = ta.value.trim(); if (t.length < 5) { out.textContent = 'כתבו קצת יותר.'; return; }
-      out.textContent = 'שולח…'; api('addStory', { n: parseInt(sel.value, 10), text: t, name: nm.value.trim() }).then(function (j) {
+      out.textContent = 'שולח…'; api('addStory', { n: cur().n, text: t, name: nm.value.trim() }).then(function (j) {
         if (!j.ok) { out.textContent = 'השליחה נכשלה, נסו שוב.'; return; } STORIES = j.stories || STORIES; drawStories();
-        var o2 = $('storiesBox').querySelector('.st-form .note-small'); if (o2) o2.textContent = admin ? 'נוסף ✓' : 'תודה! הזיכרון יופיע אחרי אישור מנהל ✓'; }).catch(function () { out.textContent = 'אין חיבור. נסו שוב.'; }); });
-    box.replaceChildren(groups.length ? fragOf(groups) : el('p', { style: 'margin:0', text: 'עוד אין זיכרונות. היו הראשונים לכתוב!' }), f);
+        var o2 = $('storiesBox').querySelector('.st-form .note-small:last-child'); if (o2) o2.textContent = admin ? 'נוסף ✓' : 'תודה! זה יופיע כאן אחרי אישור ✓'; }).catch(function () { out.textContent = 'אין חיבור. נסו שוב.'; }); });
+    box.replaceChildren(f, groups.length ? el('div', { style: 'margin-top:26px' }, fragOf(groups)) : el('p', { cls: 'note-small', style: 'margin:18px 0 0', text: 'עוד אין הארות. היו הראשונים!' }));
   }
   function modStory(d) { api('modStory', d).then(function (j) { if (j.ok) { STORIES = j.stories || []; drawStories(); } }); }
 

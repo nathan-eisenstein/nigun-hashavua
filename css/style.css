@@ -1128,7 +1128,7 @@ body.editing:not(.locked) .gate::before{content:"מסך הכניסה (מה שר�
 .st-item.st-pend { border-inline-start-color: #c9a; background: #fff7fa; }
 .st-by { display: block; margin-top: 6px; color: var(--mute); font-size: 14px; white-space: normal; }
 .st-adm { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-.st-form { display: flex; flex-direction: column; gap: 10px; max-width: 640px; margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); }
+.st-form { display: flex; flex-direction: column; gap: 10px; max-width: 640px; }
 .st-form textarea { min-height: 120px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; resize: vertical; }
 .st-form select { padding: 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
 

@@ -1275,3 +1275,7 @@ img.cover { object-fit: cover; border-radius: 8px; border: 2px solid var(--gold,
 .hero-cover img.cover-hero { object-fit: cover; }
 .hero-head { align-items: flex-end; }
 .hero-cover { align-self: flex-end; }
+.who-sang .ws-names li.anon { background: transparent; border: 1.5px dashed rgba(226,179,60,.8); color: #f3cf6a; }
+.level-picker.is-locked { opacity: .45; pointer-events: none; filter: grayscale(.6); }
+.lock-note { background: #fff7e0; border: 2px solid #e2b33c; color: #5b1a2e; border-radius: 12px; padding: 12px 14px; font-weight: bold; margin: 8px 0; }
+.history-card.st-lock { opacity: .6; cursor: default; border-style: dashed; }

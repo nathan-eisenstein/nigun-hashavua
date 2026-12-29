@@ -410,7 +410,7 @@
       var pick = el('div', { style: 'flex-basis:100%;display:flex;flex-direction:column;gap:6px;margin:4px 0' },
         el('div', { style: 'font-weight:bold', text: 'ברשימת "מי שר השבוע" שכולם רואים, יופיע:' }),
         el('label', { cls: 'pref-toggle', style: 'margin:0' }, rN, el('span', { text: 'השם שלנו' })),
-        el('label', { cls: 'pref-toggle', style: 'margin:0' }, rA, el('span', { text: 'בלי שם ("משפחה" ומספר). נספרים, אבל השם לא מוצג' })));
+        el('label', { cls: 'pref-toggle', style: 'margin:0' }, rA, el('span', { text: 'בלי שם (יופיע "ללא שם" ומספר). נספרים, אבל השם לא מוצג' })));
       var f = el('form', { style: 'display:flex;gap:10px;flex-wrap:wrap' }, inp, pick, el('button', { cls: 'btn btn-gold', type: 'submit' }, 'הרשמה למעקב'));
       f.addEventListener('submit', function (e) { e.preventDefault(); var n = inp.value.trim(); if (!n) { msg('כתבו שם'); return; } call('register', { name: n, anon: rA.checked }).then(function (j) { if (j) { me = j.me; $('userNameDisplay').textContent = me.name; drawTrack(); } }); });
       box.replaceChildren(steps(2, true), el('h3', { cls: 'serif', style: 'margin:0 0 6px;color:var(--wine)', text: 'שלב 2: הרשמה למעקב' }),
@@ -420,7 +420,7 @@
     }
     var sang = me.sang || {}, c = sang[W];
     var cnt = weeks.filter(function (w) { return sang[w.n] === true || sang[w.n] === 1 || sang[w.n] === 2; }).length;
-    var set = function (n, v) { var nv = sang[n] === v ? null : v; call('mark', { n: n, v: nv }).then(function (j) { if (j) { me = j.me; drawTrack(); if (admin) loadBoard(); if (n === W && (nv === 1 || nv === 2 || nv === true)) cheer(); } }); };
+    var set = function (n, v) { if (markLocked(n)) { msg(LOCK_TXT); return; } var nv = sang[n] === v ? null : v; call('mark', { n: n, v: nv }).then(function (j) { if (j) { me = j.me; drawTrack(); if (admin) loadBoard(); if (n === W && (nv === 1 || nv === 2 || nv === true)) cheer(); } }); };
     var cb1 = el('input', { type: 'checkbox', id: 'prefWeekly' }); cb1.checked = !!me.weekly;
     var cb2 = el('input', { type: 'checkbox', id: 'prefRemind' }); cb2.checked = !!me.remind;
     var cb3 = el('input', { type: 'checkbox', id: 'prefAnon' }); cb3.checked = !!me.anon;
@@ -434,6 +434,7 @@
       var v = sang[w.n];
       var isSang = (v === 1 || v === 2 || v === true);
       var lbl = (v === 2 || v === true) ? '✓ אזוי ווי ס\'דארף צו זיין' : (v === 1 ? '✓ צו יוצא זיין' : (v === false ? 'עדיין לא' : 'לא סומן'));
+      if (markLocked(w.n)) return el('div', { cls: 'history-card st-lock' }, el('strong', { text: 'ניגון ' + w.n }), el('br'), w.title, el('br'), el('small', { text: '🔒 לסימון ממוצאי שבת' }));
       return el('button', { cls: 'history-card' + (v === 1 ? ' st-half' : isSang ? ' st-full' : v === false ? ' st-no' : ''), 'aria-label': 'סימון ניגון ' + w.n + ' ' + w.title, on: function () { pickMark(w, v, set); } },
         el('strong', { text: 'ניגון ' + w.n }), el('br'), w.title, el('br'), v === undefined || v === null ? el('span', { cls: 'tap', text: '👆 לחצו לסמן' }) : el('small', { text: lbl }));
     };
@@ -463,7 +464,8 @@
         })(),
         el('span', { cls: 'note-small', text: 'ניגון ' + W + ': "' + cur().title + '" · פרשת ' + cur().parsha })),
       el('p', { style: 'margin:12px 0 6px', text: 'שרתם השבוע את ניגון השבוע?' }),
-      el('div', { cls: 'level-picker', style: 'grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 14px 0;' },
+      markLocked(W) ? el('div', { cls: 'lock-note', text: LOCK_TXT + ' – אחרי ששרים בשבת סביב השולחן 🕯️' }) : '',
+      el('div', { cls: 'level-picker' + (markLocked(W) ? ' is-locked' : ''), style: 'grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 14px 0;' },
         el('button', {
           cls: 'level-btn' + (c === false ? ' selected-no' : ''),
           style: 'background:' + (c === false ? '#e2e8f0' : '#f8fafc') + ';border:' + (c === false ? '3px solid #64748b' : '2px solid #cbd5e1') + ';color:' + (c === false ? '#1e293b' : '#475569') + ';font-weight:bold;cursor:pointer;padding:16px 10px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:all .2s;box-shadow:' + (c === false ? '0 2px 8px rgba(100,116,139,0.3)' : 'none') + ';',
@@ -501,7 +503,7 @@
         el('label', { cls: 'pref-toggle' }, cb2, el('span', {}, el('strong', { text: 'מוצאי שבת: ' }), 'תזכורת עם קישור לעדכן אם שרנו')),
         el('p', { cls: 'note-small', text: 'המיילים נשלחים ל־' + email + '. אפשר לבטל בכל עת.' }),
         el('h4', { style: 'margin:18px 0 6px;font-size:18px', text: 'רשימת "מי שר השבוע"' }),
-        el('label', { cls: 'pref-toggle' }, cb3, el('span', { text: 'להופיע בלי שם ("משפחה" ומספר). נספרים, אבל השם לא מוצג' }))));
+        el('label', { cls: 'pref-toggle' }, cb3, el('span', { text: 'להופיע בלי שם (יופיע "ללא שם" ומספר). נספרים, אבל השם לא מוצג' }))));
   }
 
   /* ---------- דף להדפסה לשבת ---------- */
@@ -618,23 +620,27 @@
   }
   function nowIL() { var p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
     return { d: p.year + '-' + p.month + '-' + p.day, h: parseInt(p.hour, 10) }; }
+  function markLocked(num) { var w = weeks.filter(function (x) { return x.n === num; })[0]; if (!w) return false; var d = hebDate(w.date); if (!d) return false; var n = nowIL(); return n.d < d || (n.d === d && n.h < 18); }
+  var LOCK_TXT = '🔒 אפשר לסמן את ניגון השבוע רק ממוצאי שבת';
   function shownWeek() { // השבת האחרונה שכבר יצאה (מוצ"ש 19:00)
     var n = nowIL(), best = null;
     weeks.forEach(function (w) { var d = hebDate(w.date); if (!d) return; if (d < n.d || (d === n.d && n.h >= 19)) best = w; });
     return best || (weeks.length > 1 ? weeks[weeks.length - 2] : cur());
   }
+  function anonLbl(n) { return String(n).replace(/^משפחה (\d+)$/, 'ללא שם $1'); }
+  function isAnon(n) { return /^ללא שם \d+$/.test(n); }
+  function chip(n) { return el('li', { cls: isAnon(n) ? 'anon' : '', text: n }); }
   function drawWho() {
     var b = $('whoSang'); if (!b) return;
     if (!WHO || !weeks.length) { b.hidden = true; return; }
     var w = shownWeek(); if (!w) { b.hidden = true; return; }
     var names = (WHO.sang && WHO.sang[w.n]) || [], tot = WHO.total || 0, c = names.length, pct = tot ? Math.round(c * 100 / tot) : 0;
     if (w.n < WHO_START) { // עד שמתחילים: רק מי שנרשם
-      var reg = WHO.reg || [], anon = Math.max(0, tot - reg.length);
+      var reg = (WHO.reg || []).map(anonLbl), na = reg.filter(isAnon).length; for (var ai = reg.length; ai < tot; ai++) reg.push('ללא שם ' + (++na));
       b.replaceChildren(
         el('p', { cls: 'ws-when', text: 'המעקב המשפחתי' }),
         el('p', { cls: 'ws-big' }, el('b', { text: String(tot) }), ' ' + (tot === 1 ? 'משפחה נרשמה' : 'משפחות נרשמו') + ' למעקב'),
-        reg.length ? el('ul', { cls: 'ws-names', style: 'margin-top:12px' }, fragOf(reg.map(function (n) { return el('li', { text: n }); }))) : '',
-        anon ? el('p', { cls: 'ws-empty', text: 'ועוד ' + anon + ' בלי שם' }) : '',
+        reg.length ? el('ul', { cls: 'ws-names', style: 'margin-top:12px' }, fragOf(reg.map(chip))) : '',
         el('p', { cls: 'ws-empty' }, 'מהשבת הקרובה יופיע כאן מי שר את ניגון השבוע. ', me ? '' : el('a', { href: '#tracking', text: 'להרשמה למעקב' })));
       b.hidden = false; return;
     }
@@ -643,7 +649,7 @@
       el('p', { cls: 'ws-when', text: (isCur ? 'השבת' : 'בשבת שעברה') + ' · פרשת ' + w.parsha + ' · ניגון ' + w.n + ': "' + w.title + '"' }),
       el('p', { cls: 'ws-big' }, el('b', { text: String(c) }), ' ' + (c === 1 ? 'משפחה שרה' : 'משפחות שרו') + ' מתוך ' + tot + ' שנרשמו'),
       el('div', { cls: 'ws-bar', role: 'progressbar', 'aria-valuenow': String(pct), 'aria-valuemin': '0', 'aria-valuemax': '100' }, el('i', { style: 'width:' + pct + '%' })),
-      c ? el('ul', { cls: 'ws-names' }, fragOf(names.map(function (n) { return el('li', { text: n }); })))
+      c ? el('ul', { cls: 'ws-names' }, fragOf(names.map(anonLbl).map(chip)))
         : el('p', { cls: 'ws-empty' }, 'עוד אף משפחה לא סימנה. ', el('a', { href: '#tracking', text: 'שרתם? סמנו כאן' })));
     b.hidden = false;
   }

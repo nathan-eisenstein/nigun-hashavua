@@ -1,0 +1,1059 @@
+/**
+ * אתר "ניגון השבוע" – ניגוני ר' יום טוב עהרליך זצ"ל
+ * עיצוב ראשי (Styles)
+ * ========================================================
+ * עיצוב נקי, עשיר ומסורתי, מותאם מלא לעברית ולכל המכשירים.
+ */
+
+:root {
+  --wine: #5b1a2e;
+  --wine2: #431322;
+  --wine-dark: #270914;
+  --wine-light: #7b243e;
+  --gold: #e2b33c;
+  --gold-hover: #f1c453;
+  --gold-bg: #fffbeb;
+  --bg: #fdfaf7;
+  --card-bg: #ffffff;
+  --line: #ecdcd8;
+  --ink: #22141a;
+  --mute: #6e5860;
+  --shadow: 0 8px 30px rgba(91, 26, 46, 0.08);
+  --shadow-lg: 0 16px 40px rgba(91, 26, 46, 0.15);
+
+  /* צבעי דרגות השירה */
+  --lvl-minimal: #d97706;
+  --lvl-minimal-bg: #fef3c7;
+  --lvl-regular: #059669;
+  --lvl-regular-bg: #d1fae5;
+  --lvl-excellent: #7c3aed;
+  --lvl-excellent-bg: #ede9fe;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: "Rubik", "Assistant", "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+  background-color: var(--bg);
+  line-height: 1.65;
+  direction: rtl;
+  text-align: start;
+}
+
+h1, h2, h3, h4, .serif {
+  font-family: "Frank Ruhl Libre", "David Libre", "Times New Roman", serif;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.w {
+  width: min(1140px, 100% - 32px);
+  margin-inline: auto;
+}
+
+/* כפתורים כלליים */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 22px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn-gold {
+  background: var(--gold);
+  color: var(--wine-dark);
+}
+.btn-gold:hover {
+  background: var(--gold-hover);
+  box-shadow: 0 4px 15px rgba(226, 179, 60, 0.4);
+}
+
+.btn-wine {
+  background: var(--wine);
+  color: #fff;
+}
+.btn-wine:hover {
+  background: var(--wine2);
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid currentColor;
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.btn-sm {
+  min-height: 36px;
+  padding: 4px 14px;
+  font-size: 14px;
+}
+
+/* שער כניסה סגור (Family Gate) */
+.gate-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: radial-gradient(circle at center, var(--wine2), var(--wine-dark));
+  color: #fff;
+}
+
+.gate-card {
+  width: 100%;
+  max-width: 520px;
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(226, 179, 60, 0.35);
+  border-radius: 20px;
+  padding: 36px 28px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+  text-align: center;
+}
+
+.gate-logo-badge {
+  display: inline-block;
+  padding: 6px 16px;
+  background: rgba(226, 179, 60, 0.2);
+  color: var(--gold);
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.gate-card h1 {
+  font-size: 32px;
+  color: #fff;
+  margin: 0 0 8px;
+}
+
+.gate-card .gate-sub {
+  color: var(--gold);
+  font-size: 17px;
+  margin: 0 0 20px;
+}
+
+.gate-card p {
+  color: #e6d3d9;
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0 0 24px;
+}
+
+.gate-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.gate-input {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 16px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.gate-input:focus {
+  border-color: var(--gold);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.gate-input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.gate-feedback {
+  min-height: 24px;
+  font-size: 14px;
+  font-weight: 500;
+  margin-top: 10px;
+}
+
+.gate-feedback.error {
+  color: #fca5a5;
+}
+.gate-feedback.success {
+  color: #86efac;
+}
+
+/* סרגל עליון (Header) */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--wine-dark);
+  color: #fff;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  border-bottom: 1px solid rgba(226, 179, 60, 0.3);
+}
+
+header .w {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  gap: 16px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "Frank Ruhl Libre", serif;
+  font-size: 22px;
+  font-weight: 900;
+  color: #fff;
+}
+.logo span {
+  color: var(--gold);
+}
+
+.nav-links {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.nav-links a {
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 15px;
+  color: #e6d3d9;
+  transition: all 0.2s;
+}
+.nav-links a:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.user-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 179, 60, 0.2);
+}
+
+.user-badge .role-tag {
+  background: var(--gold);
+  color: var(--wine-dark);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.logout-btn {
+  background: none;
+  border: none;
+  color: #fca5a5;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 6px;
+  text-decoration: underline;
+}
+
+/* עמוד בית - Hero */
+.hero {
+  background: linear-gradient(135deg, var(--wine), var(--wine-dark));
+  color: #fff;
+  padding: 56px 0 64px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero .w {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.hero-tag {
+  display: inline-block;
+  padding: 6px 14px;
+  background: rgba(226, 179, 60, 0.2);
+  color: var(--gold);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.hero h1 {
+  font-size: clamp(34px, 5vw, 54px);
+  margin: 0 0 12px;
+  color: #fff;
+}
+
+.hero-intro {
+  font-size: 18px;
+  color: #edd9df;
+  margin: 0 0 28px;
+  line-height: 1.6;
+}
+
+/* נגן שמע שבועי */
+.player-box {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  padding: 20px;
+  backdrop-filter: blur(8px);
+}
+
+.player-inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.play-circle-btn {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--wine-dark);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.play-circle-btn:hover {
+  transform: scale(1.05);
+  background: var(--gold-hover);
+}
+
+.player-track-info {
+  flex: 1;
+}
+
+.track-title {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.track-sub {
+  display: block;
+  font-size: 14px;
+  color: #d8c2c8;
+  margin-bottom: 8px;
+}
+
+.audio-progress-bar {
+  width: 100%;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.audio-progress-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--gold);
+  transition: width 0.1s linear;
+}
+
+.player-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+/* תמונת הזיידי בהירו */
+.hero-art {
+  text-align: center;
+}
+
+.hero-art img {
+  width: 100%;
+  max-width: 380px;
+  height: auto;
+  border-radius: 20px;
+  border: 4px solid var(--gold);
+  box-shadow: var(--shadow-lg);
+}
+
+.hero-art .cap {
+  display: block;
+  margin-top: 12px;
+  color: var(--gold);
+  font-family: "Frank Ruhl Libre", serif;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* מקטע סיפור ועובדות */
+.story-section {
+  padding: 56px 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.story-section .w {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 48px;
+}
+
+.facts-card {
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--gold);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+
+.facts-card dt {
+  font-size: 13px;
+  color: var(--mute);
+  font-weight: 500;
+}
+
+.facts-card dd {
+  margin: 0 0 16px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--wine);
+}
+
+/* מקטע ארכיון */
+.archive-section {
+  padding: 64px 0;
+  background: #f7f1ee;
+}
+
+.archive-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.archive-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.filter-chip {
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--mute);
+}
+
+.filter-chip.active {
+  background: var(--wine);
+  color: #fff;
+  border-color: var(--wine);
+}
+
+.archive-search {
+  width: 100%;
+  max-width: 320px;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card-bg);
+  font-size: 15px;
+  outline: none;
+}
+
+.songs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.song-card {
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.song-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.song-card .num {
+  font-family: "Frank Ruhl Libre", serif;
+  font-size: 32px;
+  font-weight: 900;
+  color: var(--wine);
+  line-height: 1;
+}
+
+.song-card h3 {
+  font-size: 20px;
+  margin: 8px 0 4px;
+  color: var(--ink);
+}
+
+.song-card .meta {
+  font-size: 14px;
+  color: var(--mute);
+  margin-bottom: 16px;
+  flex: 1;
+}
+
+.song-card-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* מקטע על הזיידי */
+.zeide-section {
+  padding: 64px 0;
+  background: var(--bg);
+}
+
+.zeide-section .w {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-inline-start: 2px solid var(--gold);
+}
+
+.timeline li {
+  position: relative;
+  padding: 0 24px 28px;
+}
+
+.timeline li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -8px;
+  top: 6px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid #fff;
+}
+
+.timeline b {
+  display: block;
+  font-size: 18px;
+  color: var(--wine);
+  margin-bottom: 4px;
+}
+
+/* מקטע המעקב שלי (Tracking & 3 Levels) */
+.tracking-section {
+  padding: 64px 0;
+  background: linear-gradient(180deg, #f7f1ee, var(--bg));
+  border-top: 1px solid var(--line);
+}
+
+.tracking-card {
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 32px;
+  box-shadow: var(--shadow-lg);
+  margin-bottom: 32px;
+}
+
+.current-week-tracking {
+  background: var(--wine-dark);
+  color: #fff;
+  border-radius: 16px;
+  padding: 24px;
+  margin: 20px 0;
+}
+
+.current-week-tracking h3 {
+  color: var(--gold);
+  margin: 0 0 8px;
+}
+
+/* 3 דרגות שירה */
+.level-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 20px 0 12px;
+}
+
+.level-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px 12px;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.level-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.level-btn .lvl-icon {
+  font-size: 24px;
+}
+
+.level-btn .lvl-title {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.level-btn .lvl-yi {
+  font-size: 13px;
+  color: var(--gold);
+}
+
+.level-btn.selected-1 {
+  background: var(--lvl-minimal-bg);
+  color: #92400e;
+  border-color: var(--lvl-minimal);
+}
+.level-btn.selected-1 .lvl-yi {
+  color: #b45309;
+}
+
+.level-btn.selected-2 {
+  background: var(--lvl-regular-bg);
+  color: #065f46;
+  border-color: var(--lvl-regular);
+}
+.level-btn.selected-2 .lvl-yi {
+  color: #047857;
+}
+
+.level-btn.selected-3 {
+  background: var(--lvl-excellent-bg);
+  color: #5b21b6;
+  border-color: var(--lvl-excellent);
+}
+.level-btn.selected-3 .lvl-yi {
+  color: #6d28d9;
+}
+
+.btn-reset-sang {
+  margin-top: 10px;
+  background: none;
+  border: none;
+  color: #e6cfd5;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* סטטיסטיקה אישית */
+.stats-bar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 20px;
+  background: var(--bg);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  margin-top: 20px;
+}
+
+.stat-big {
+  font-family: "Frank Ruhl Libre", serif;
+  font-size: 34px;
+  font-weight: 900;
+  color: var(--wine);
+  line-height: 1;
+}
+
+/* היסטוריית שירה אישית */
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.history-card {
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card-bg);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.history-card:hover {
+  border-color: var(--wine);
+}
+
+.history-card.status-1 {
+  border-color: var(--lvl-minimal);
+  background: var(--lvl-minimal-bg);
+}
+.history-card.status-2 {
+  border-color: var(--lvl-regular);
+  background: var(--lvl-regular-bg);
+}
+.history-card.status-3 {
+  border-color: var(--lvl-excellent);
+  background: var(--lvl-excellent-bg);
+}
+
+/* העדפות דיוור */
+.prefs-box {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.pref-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+/* לוח ניהול למנהל (Admin Panel) */
+.admin-section {
+  padding: 64px 0;
+  background: #270914;
+  color: #fff;
+  border-top: 2px solid var(--gold);
+}
+
+.admin-box {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(226, 179, 60, 0.3);
+  border-radius: 16px;
+  padding: 28px;
+  margin-top: 24px;
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  padding-bottom: 12px;
+}
+
+.admin-tab-btn {
+  padding: 8px 18px;
+  border-radius: 8px;
+  background: transparent;
+  color: #edd9df;
+  border: none;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-tab-btn.active {
+  background: var(--gold);
+  color: var(--wine-dark);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+}
+
+.admin-table th, .admin-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: start;
+}
+
+.admin-table th {
+  color: var(--gold);
+  font-size: 14px;
+}
+
+/* תגיות דרגות בטבלה */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge-minimal {
+  background: var(--lvl-minimal-bg);
+  color: #92400e;
+}
+.badge-regular {
+  background: var(--lvl-regular-bg);
+  color: #065f46;
+}
+.badge-excellent {
+  background: var(--lvl-excellent-bg);
+  color: #5b21b6;
+}
+.badge-none {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ccc;
+}
+
+/* טפסים בניהול */
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.admin-input, .admin-textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+}
+
+.admin-input:focus, .admin-textarea:focus {
+  border-color: var(--gold);
+  outline: none;
+}
+
+/* חלונות מודאל (Modals) */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-overlay[hidden] {
+  display: none !important;
+}
+
+.modal-container {
+  width: 100%;
+  max-width: 720px;
+  max-height: 90vh;
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--line);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  background: var(--wine);
+  color: #fff;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 22px;
+  color: var(--gold);
+}
+
+.modal-close-btn {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-body {
+  padding: 24px;
+  overflow-y: auto;
+  font-size: 19px;
+  line-height: 1.8;
+}
+
+.lyrics-stanza {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px dashed var(--line);
+}
+
+.lyrics-stanza:last-child {
+  border-bottom: none;
+}
+
+/* קריוקי מודאל */
+.karaoke-stage {
+  background: #19050d;
+  color: #fff;
+  text-align: center;
+  padding: 40px 20px;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.karaoke-active-verse {
+  font-family: "Frank Ruhl Libre", serif;
+  font-size: clamp(24px, 4vw, 36px);
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.karaoke-next-verse {
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.karaoke-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 16px;
+  background: var(--wine-dark);
+}
+
+/* פוטר */
+footer {
+  background: var(--wine-dark);
+  color: #e6d3d9;
+  padding: 32px 0;
+  text-align: center;
+  font-size: 14px;
+  border-top: 1px solid rgba(226, 179, 60, 0.2);
+}
+
+/* רספונסיביות */
+@media (max-width: 820px) {
+  .hero .w, .story-section .w, .zeide-section .w {
+    grid-template-columns: 1fr;
+  }
+  .hero-art {
+    order: -1;
+  }
+  .hero-art img {
+    max-width: 260px;
+  }
+  .nav-links {
+    display: none; /* אפשר לפתוח בתפריט נייד או גלילה */
+  }
+}
+
+/* ביצוע יפה */
+.perf{margin-top:18px;background:linear-gradient(135deg,rgba(226,179,60,.14),rgba(255,255,255,.05));border:1px solid rgba(226,179,60,.55);border-radius:16px;padding:16px 18px;color:#fff}
+.perf[hidden]{display:none}
+.perf h3{margin:0 0 4px;font-family:"Frank Ruhl Libre",serif;font-size:22px;color:#e2b33c}
+.perf .sub{margin:0 0 12px;font-size:14px;opacity:.85}
+.perf .it{background:rgba(0,0,0,.18);border-radius:12px;padding:10px 12px;margin-top:8px}
+.perf .it b{display:block;font-size:15px;margin-bottom:6px}
+.perf audio{width:100%;height:40px}
+.perf-light{background:#fff;color:#2b1a1f;margin-top:0}
+.perf-light h3{color:#5b1a2e}
+.perf-light .it{background:#f6ede6}

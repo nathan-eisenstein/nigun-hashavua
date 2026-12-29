@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ניגון השבוע – ניגוני ר' יום טוב עהרליך זצ"ל</title>
+  <meta name="description" content="אתר משפחתי לניגון השבוע מניגוני ר' יום טוב עהרליך זצ&quot;ל">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .two-picker{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+    .two-picker .level-btn{flex:1 1 180px}
+    .history-card.st-yes{background:#e2b33c;border-color:#e2b33c;color:#5b1a2e}
+    .history-card.st-no{border-style:dashed;opacity:.85}
+    .signin-box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:10px}
+    .note-small{font-size:13px;color:var(--mute)}
+    .karaoke-active-verse{white-space:normal}
+    .song-card .meta span{display:block}
+    .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  </style>
+</head>
+<body>
+<div id="appContainer">
+  <header>
+    <div class="w">
+      <a href="#hero" class="logo"><span>🎵</span> ניגון השבוע</a>
+      <nav class="nav-links">
+        <a href="#hero">ניגון השבוע</a>
+        <a href="#archive">ארכיון הניגונים</a>
+        <a href="#tracking">המעקב שלי</a>
+        <a href="#zeide">על זיידי</a>
+      </nav>
+      <div id="userBadgeContainer" class="user-badge" style="display:none;">
+        <span id="userNameDisplay"></span>
+        <span id="userRoleTag" class="role-tag" style="display:none;">מנהל</span>
+        <button id="logoutBtn" class="logout-btn">יציאה</button>
+      </div>
+    </div>
+  </header>
+  <a id="trackNudge" href="#tracking" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:60;box-shadow:0 -4px 14px rgba(0,0,0,.2);background:#e2b33c;color:#5b1a2e;text-align:center;padding:10px 14px;font-weight:bold;text-decoration:none">
+    ⚠ אושרתם לאתר, אבל עוד לא נרשמתם למעקב! לחצו כאן להרשמה (שלב 2) ←
+  </a>
+
+  <!-- ניגון השבוע -->
+  <section id="hero" class="hero">
+    <div class="w">
+      <div>
+        <p class="serif" style="font-size:clamp(18px,2.2vw,22px);line-height:1.5;color:#fff;margin:0 0 18px;max-width:46ch">כל שבוע אנחנו, צאצאי ר' יום טוב עהרליך זצ"ל, שרים ניגון אחד מניגוני זיידי סביב שולחן השבת, לפי הסדר של הקלטות.</p>
+        <span class="hero-tag" id="heroTag">ניגון השבוע</span>
+        <h1 class="serif" id="heroTitle">…</h1>
+        <p class="hero-intro" id="heroIntro"></p>
+        <div class="player-box">
+          <div class="player-inner">
+            <button id="playBtn" class="play-circle-btn" aria-label="ניגון">▶</button>
+            <div class="player-track-info">
+              <span class="track-title" id="trackTitle"></span>
+              <span class="track-sub" id="trackSub">ר' יום טוב עהרליך זצ"ל · הקלטה מקורית</span>
+              <div id="progressBar" class="audio-progress-bar"><span id="progressFill" class="audio-progress-fill"></span></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:#d8c2c8;margin-top:4px;">
+                <span id="timeCurrent">0:00</span><span id="timeDuration"></span>
+              </div>
+            </div>
+          </div>
+          <div class="player-actions">
+            <button class="btn btn-gold btn-sm" id="heroLyricsBtn">📖 המילים</button>
+            <button class="btn btn-ghost btn-sm" id="heroKaraokeBtn">🎬 וידאו עם מילים</button>
+            <a href="#tracking" class="btn btn-ghost btn-sm">✓ לעדכן שרנו</a>
+          </div>
+        </div>
+        <div class="perf" id="heroPerf" hidden></div>
+      </div>
+      <div class="hero-art">
+        <img src="zeide.jpg" alt="ר' יום טוב עהרליך זצ&quot;ל">
+        <span class="cap">ר' יום טוב עהרליך זצ"ל</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- איך זה עובד -->
+  <section class="story-section">
+    <div class="w">
+      <div>
+        <h2 class="serif" style="color:var(--wine);font-size:32px;margin-top:0;">איך זה עובד</h2>
+        <p style="font-size:17px;color:var(--mute);">
+          מעכשיו הכול באתר: בכל מוצאי שבת עולה כאן ניגון השבוע הבא, עם ההקלטה של זיידי, המילים, מספר הניגון בקלטת והעמוד בספר "אוצרות הניגונים".
+        </p>
+        <p style="font-size:17px;color:var(--mute);">
+          נרשמים פעם אחת עם חשבון Google, ואחרי שבת מסמנים "שרנו" או "עדיין לא". כל אחד רואה את ההיסטוריה שלו,
+          ומי שרוצה מקבל מייל ביום חמישי עם הניגון והמילים, ותזכורת במוצאי שבת.
+        </p>
+        <p style="font-size:15px;color:var(--mute);background:#f4ecea;padding:12px 16px;border-radius:8px;">
+          האתר מיועד לבני המשפחה בלבד. אין להעביר את הקישור, את המילים או את ההקלטות מחוץ למשפחה.
+        </p>
+      </div>
+      <div>
+        <dl class="facts-card">
+          <dt>ניגונים ששרנו עד היום</dt><dd id="factCount">–</dd>
+          <dt>הקלטת הנוכחית</dt><dd id="factTape">–</dd>
+          <dt>התחלנו</dt><dd>פרשת דברים, ד' אב תשפ"ו</dd>
+          <dt>הספר</dt><dd>אוצרות הניגונים</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- המעקב שלי -->
+  <section id="tracking" class="tracking-section">
+    <div class="w">
+      <h2 class="serif" style="color:var(--wine);font-size:36px;margin:0 0 10px;">המעקב שלי</h2>
+      <p style="color:var(--mute);margin:0 0 24px;font-size:17px;">
+        <strong>ההצטרפות בשני שלבים נפרדים:</strong> (1) בקשת כניסה לאתר ואישור מנהל, (2) הרשמה למעקב. רק אחרי שלב 2 מסמנים מדי שבוע אם שרתם את ניגון השבוע. כאן רואים את כל ההיסטוריה: מה שרתם ומה עוד לא.
+        מה שאתם מסמנים גלוי רק לכם ולמנהלי האתר.
+      </p>
+      <div class="tracking-card" id="trackBox">
+        <p>טוען…</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ארכיון -->
+  <section id="archive" class="archive-section">
+    <div class="w">
+      <div class="archive-header">
+        <div>
+          <h2 class="serif" style="color:var(--wine);font-size:36px;margin:0 0 6px;">ארכיון הניגונים</h2>
+          <p style="color:var(--mute);margin:0;">כל הניגונים ששרנו, לפי הקלטות</p>
+        </div>
+        <div class="archive-filters" id="tapeFilters"></div>
+      </div>
+      <div style="margin-bottom:24px;">
+        <label for="archiveSearchInput" class="sr">חיפוש</label>
+        <input type="search" id="archiveSearchInput" class="archive-search" placeholder="חיפוש לפי שם ניגון, פרשה או קלטת">
+      </div>
+      <div id="songsWrap"></div>
+    </div>
+  </section>
+
+  <!-- על זיידי -->
+  <section id="zeide" class="zeide-section">
+    <div class="w">
+      <div>
+        <h2 class="serif" style="color:var(--wine);font-size:36px;margin-top:0;">ר' יום טוב עהרליך זצ"ל</h2>
+        <p style="font-size:17px;line-height:1.7;color:var(--mute);">
+          זיידי היה משורר, מלחין ומנגן חסידי, שהביא לבתים יהודיים שירה חמה באידיש. את המילים לכל שיריו כתב בעצמו;
+          חלק מהלחנים חיבר בעצמו, ואת חלקם לקח מלחנים מוכרים והתאים להם מילים יהודיות.
+        </p>
+        <ul class="timeline">
+          <li><b>1914</b> נולד בקוז'אן־הורודוק, וגדל בדוד־הורודוק הסמוכה, במשפחה של חסידי קרלין־סטולין.</li>
+          <li><b>שנות המלחמה</b> שרד את השואה בסמרקנד שבברית המועצות.</li>
+          <li><b>1946 ואילך</b> יצא מברית המועצות, ולבסוף השתקע בוויליאמסבורג שבברוקלין.</li>
+          <li><b>36 אלבומים</b> כולם באידיש, מלבד אחד בעברית.</li>
+          <li><b>כ"ז תמוז תש"ן</b> נפטר. ניגוניו מושרים עד היום.</li>
+        </ul>
+      </div>
+      <div style="text-align:center;">
+        <img src="zeide.jpg" alt="ר' יום טוב עהרליך זצ&quot;ל" style="width:100%;max-width:440px;border-radius:20px;border:3px solid var(--line);box-shadow:var(--shadow-lg);">
+      </div>
+    </div>
+  </section>
+
+  <!-- לוח מנהלים -->
+  <section id="adminSection" class="admin-section" style="display:none;">
+    <div class="w">
+      <h2 class="serif" style="color:var(--gold);margin:0;font-size:32px;">לוח מנהלים</h2>
+      <p style="margin:4px 0 0;color:#e6d3d9;font-size:15px;">רק מנהלי האתר רואים את החלק הזה.</p>
+      <div class="admin-box">
+        <div class="admin-tabs">
+          <button class="admin-tab-btn active" data-tab="family">לוח המשפחה</button>
+          <button class="admin-tab-btn" data-tab="approved">מורשים לכניסה<span id="pendingCount"></span></button>
+          <button class="admin-tab-btn" data-tab="add-week">ניגון השבוע הבא</button>
+        </div>
+        <div id="tab-family" class="admin-tab-content">
+          <h3 style="margin-top:0;color:var(--gold);" id="boardTitle">לוח המשפחה</h3>
+          <div style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead><tr><th>שם</th><th id="boardWeekHead">השבוע</th><th>סה"כ שרו</th></tr></thead>
+              <tbody id="familyBoardTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="tab-approved" class="admin-tab-content" style="display:none;">
+          <h3 style="margin-top:0;color:var(--gold);">מורשים לכניסה</h3>
+          <p class="note-small" style="color:#e6d3d9">מי שנכנס עם Google ולא ברשימה יכול לשלוח בקשת הצטרפות, והיא תופיע כאן לאישור (וגם תגיע אליכם במייל). אפשר גם להוסיף כתובת ידנית. מי שמשויך לשורה בטבלת ההיסטוריה יקבל אוטומטית את כל מה ששר עד היום, ברגע שיתחבר.</p>
+          <div id="pendingWrap" style="display:none;margin-bottom:22px;background:rgba(226,179,60,0.12);padding:14px;border-radius:12px;">
+            <h4 style="margin:0 0 8px;color:var(--gold);">בקשות הצטרפות ממתינות</h4>
+            <div style="overflow-x:auto;"><table class="admin-table"><thead><tr><th>אימייל</th><th>שם</th><th>שיוך להיסטוריה</th><th></th></tr></thead><tbody id="pendingTableBody"></tbody></table></div>
+          </div>
+          <form id="addApprovedForm" style="margin-bottom:20px;background:rgba(255,255,255,0.06);padding:16px;border-radius:12px;">
+            <div class="admin-form-grid">
+              <input type="email" id="newApprovedEmail" class="admin-input" placeholder="כתובת Gmail" required dir="ltr">
+              <input type="text" id="newApprovedName" class="admin-input" placeholder="שם">
+              <select id="newApprovedHist" class="admin-input"><option value="">שורה בטבלת ההיסטוריה (לא חובה)</option></select>
+              <label style="display:flex;gap:6px;align-items:center;color:#fff"><input type="checkbox" id="newApprovedAdmin"> מנהל</label>
+            </div>
+            <button type="submit" class="btn btn-gold btn-sm" style="margin-top:8px;">+ הוספה</button>
+            <span id="approvedMsg" class="note-small" style="color:#e2b33c;margin-inline-start:10px"></span>
+          </form>
+          <div style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead><tr><th>אימייל</th><th>שם</th><th>תפקיד</th><th></th></tr></thead>
+              <tbody id="approvedTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="tab-add-week" class="admin-tab-content" style="display:none;">
+          <h3 style="margin-top:0;color:var(--gold);">פרסום ניגון השבוע הבא</h3>
+          <form id="addWeekForm">
+            <div class="admin-form-grid">
+              <input class="admin-input" id="wN" placeholder="מספר" required>
+              <input class="admin-input" id="wTitle" placeholder="שם הניגון" required>
+              <input class="admin-input" id="wParsha" placeholder="פרשה (בלי המילה 'פרשת')" required>
+              <input class="admin-input" id="wDate" placeholder="תאריך עברי">
+              <input class="admin-input" id="wTape" placeholder="קלטת" required>
+              <input class="admin-input" id="wI" placeholder="מספר בקלטת">
+              <input class="admin-input" id="wOf" placeholder="ניגונים בקלטת">
+              <input class="admin-input" id="wPart" placeholder="חלק בספר (א/ב/ג)">
+              <input class="admin-input" id="wPage" placeholder="עמוד בספר">
+              <input class="admin-input" id="wAudio" placeholder="קובץ הקלטה, למשל audio/w16.mp3" dir="ltr">
+            </div>
+            <textarea class="admin-textarea" id="wLyrics" rows="5" placeholder="מילים (לא חובה: אם השם תואם לשיר מהספר, המילים מופיעות לבד)" style="width:100%;margin-top:8px"></textarea>
+            <button type="submit" class="btn btn-gold btn-sm" style="margin-top:12px;">פרסום</button>
+            <span id="weekMsg" class="note-small" style="color:#e2b33c;margin-inline-start:10px"></span>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="w">
+      <p style="margin:0 0 6px;">ניגון השבוע · מיוזמת נכדי ר' יום טוב עהרליך זצ"ל · לעילוי נשמתו</p>
+      <p style="margin:0;font-size:12px;opacity:0.7;">המילים וההקלטות מתוך "אוצרות הניגונים" וקלטות "יידיש נחת", לשימוש פנימי של המשפחה בלבד.</p>
+    </div>
+  </footer>
+
+  <!-- דף מילים -->
+  <div id="nudgeModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="nudgeTitle">
+    <div class="modal-container" style="max-width:520px">
+      <div class="modal-header">
+        <h3 id="nudgeTitle" class="serif">עדיין לא נרשמת למעקב</h3>
+        <button class="modal-close-btn" data-close="nudgeModal" aria-label="סגירה">✕</button>
+      </div>
+      <div class="modal-body" style="font-size:17px;line-height:1.7">
+        <p style="margin-top:0">אושרת לכניסה לאתר ✓, אבל <strong>ההרשמה למעקב היא שלב נפרד</strong> ועוד לא עשית אותו.</p>
+        <p>בלי ההרשמה למעקב לא נספר מה שרת, ולא תופיע ההיסטוריה שלך. זה לוקח 5 שניות.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 12px">
+          <button id="nudgeGo" class="btn btn-gold">להרשמה למעקב עכשיו</button>
+          <button class="btn btn-outline" data-close="nudgeModal">אחר כך</button>
+        </div>
+        <button id="nudgeNever" class="btn btn-ghost btn-sm" style="color:var(--mute)">אל תקפיץ את זה שוב</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="readerModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 id="readerTitle" class="serif">המילים</h3>
+        <button class="modal-close-btn" data-close="readerModal" aria-label="סגירה">✕</button>
+      </div>
+      <div id="readerBody" class="modal-body" style="user-select:none;-webkit-user-select:none"></div>
+    </div>
+  </div>
+
+  <!-- לשיר עם המילים -->
+  <div id="perfModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="perfTitle">
+    <div class="modal-container" style="max-width:620px">
+      <div class="modal-header">
+        <h3 id="perfTitle" class="serif">ביצוע יפה</h3>
+        <button class="modal-close-btn" data-close="perfModal" aria-label="סגירה">✕</button>
+      </div>
+      <div class="modal-body"><div class="perf perf-light" id="perfBody"></div></div>
+    </div>
+  </div>
+
+  <div id="karaokeModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="karaokeTitle">
+    <div class="modal-container" style="max-width:840px;">
+      <div class="modal-header">
+        <h3 class="serif" id="karaokeTitle">לשיר עם המילים</h3>
+        <button class="modal-close-btn" data-close="karaokeModal" aria-label="סגירה">✕</button>
+      </div>
+      <div class="karaoke-stage" style="user-select:none;-webkit-user-select:none">
+        <div class="karaoke-active-verse" id="kNow"></div>
+        <div class="karaoke-next-verse" id="kNext"></div>
+      </div>
+      <div class="audio-progress-bar" id="kBar" style="margin:0 20px"><span id="kFill" class="audio-progress-fill"></span></div>
+      <div class="karaoke-controls">
+        <button class="btn btn-ghost btn-sm" id="kPrev" aria-label="הבית הקודם">→ הקודם</button>
+        <button class="btn btn-gold btn-sm" id="kPlay">▶ נגן</button>
+        <button class="btn btn-ghost btn-sm" id="kNextBtn" aria-label="הבית הבא">הבא ←</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script src="js/config.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

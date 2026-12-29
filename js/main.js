@@ -363,7 +363,7 @@
     var savePrefs = function () { call('prefs', { weekly: cb1.checked, remind: cb2.checked, anon: cb3.checked }).then(function (j) { if (j) me = j.me; }); };
     cb1.addEventListener('change', savePrefs); cb2.addEventListener('change', savePrefs);
     var tapes = []; weeks.forEach(function (w) { var k = w.tape || 'אחר', t = tapes.filter(function (x) { return x.k === k; })[0]; if (!t) { t = { k: k, ws: [] }; tapes.push(t); } t.ws.push(w); });
-    tapes.forEach(function (t) { var cw = t.ws.filter(function (w) { return w.n !== W || sang[w.n] === true; }); t.yes = cw.filter(function (w) { return sang[w.n] === true; }).length; t.of = cw.length; t.score = cw.length ? Math.round(t.yes * 100 / cw.length) : null; });
+    tapes.forEach(function (t) { var isS = function (v) { return v === true || v === 1 || v === 2; }; var cw = t.ws.filter(function (w) { return w.n !== W || isS(sang[w.n]); }); t.yes = cw.filter(function (w) { return isS(sang[w.n]); }).length; t.of = cw.length; t.score = cw.length ? Math.round(t.yes * 100 / cw.length) : null; });
     var sc = tapes.filter(function (t) { return t.score !== null; }), avg = sc.length ? Math.round(sc.reduce(function (a, t) { return a + t.score; }, 0) / sc.length) : 0;
     var card = function (w) {
       var v = sang[w.n];

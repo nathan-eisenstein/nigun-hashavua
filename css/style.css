@@ -1154,3 +1154,12 @@ body.editing:not(.locked) .gate::before{content:"מסך הכניסה (מה שר�
 @keyframes cheerPop { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes cheerFlame { 0%,100% { transform: scale(1) rotate(-3deg); } 50% { transform: scale(1.12) rotate(3deg); } }
 .streak-chip { display: inline-block; background: #fff1e0; color: #b45309; border: 1px solid #fdba74; border-radius: 999px; padding: 2px 12px; font-weight: 700; font-size: 15px; }
+
+/* ללמוד את המנגינה */
+.learn-box { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 18px 0 0; padding: 18px 20px; border-radius: 16px;
+  background: linear-gradient(135deg, rgba(226,179,60,.28), rgba(226,179,60,.1)); border: 2px solid var(--gold); box-shadow: 0 0 0 4px rgba(226,179,60,.12); }
+.learn-box h3 { margin: 0 0 4px; font-size: 22px; color: #fff; }
+.learn-box p { margin: 0; color: #f6e7c4; font-size: 16px; }
+.learn-btn { font-size: 17px; padding: 12px 22px; white-space: nowrap; }
+.learn-btn.on { background: #fff; color: var(--wine); animation: learnPulse 1.6s ease-in-out infinite; }
+@keyframes learnPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(226,179,60,.6); } 50% { box-shadow: 0 0 0 10px rgba(226,179,60,0); } }

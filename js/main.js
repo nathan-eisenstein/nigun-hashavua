@@ -82,7 +82,14 @@
     if (has && audio.getAttribute('src') !== w.audio) { audio.setAttribute('src', w.audio); }
     if (!has) { audio.removeAttribute('src'); $('timeDuration').textContent = ''; }
     perfBox(w, $('heroPerf'));
+    var P = perfOf(w), la = $('learnAudio');
+    $('learnBox').hidden = !P;
+    if (P && la.getAttribute('src') !== P[0][1]) { la.pause(); la.setAttribute('src', P[0][1]); learnUi(); }
   }
+  function learnUi() { var la = $('learnAudio'), b = $('learnBtn'), on = !la.paused; b.classList.toggle('on', on); b.textContent = on ? '⏸ עצירה' : '🔁 לשמוע שוב ושוב'; }
+  $('learnBtn').addEventListener('click', function () { var la = $('learnAudio'); if (la.paused) { stopOthers(la); la.play().catch(function () {}); } else la.pause(); });
+  ['play', 'pause'].forEach(function (ev) { $('learnAudio').addEventListener(ev, learnUi); });
+  $('learnAudio').addEventListener('play', function () { stopOthers($('learnAudio')); });
   $('playBtn').addEventListener('click', function () {
     if (!audio.getAttribute('src')) { $('trackSub').textContent = 'ההקלטה של הניגון הזה תעלה בקרוב'; return; }
     if (audio.paused) audio.play().catch(function () {}); else audio.pause();

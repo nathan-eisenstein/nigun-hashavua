@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=17">
+  <link rel="stylesheet" href="css/style.css?v=18">
   <style>
     .two-picker{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
     .two-picker .level-btn{flex:1 1 180px}
@@ -100,6 +100,14 @@
             <button class="btn btn-ghost btn-sm" id="heroKaraokeBtn">🎬 וידאו עם מילים</button>
             <a href="#tracking" class="btn btn-ghost btn-sm">✓ לעדכן שרנו</a>
           </div>
+        </div>
+        <div class="learn-box" id="learnBox" hidden>
+          <div class="learn-txt">
+            <h3 class="serif" data-edit="learnTitle">🎧 רוצים דבר ראשון להכיר את המנגינה?</h3>
+            <p data-edit="learnText">כאן תוכלו לשמוע שוב ושוב את המנגינה</p>
+          </div>
+          <button type="button" class="btn btn-gold learn-btn" id="learnBtn">🔁 לשמוע שוב ושוב</button>
+          <audio id="learnAudio" preload="none" loop></audio>
         </div>
         <div class="perf" id="heroPerf" hidden></div>
       </div>
@@ -356,6 +364,6 @@
 
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="js/config.js?v=7"></script>
-<script src="js/main.js?v=17"></script>
+<script src="js/main.js?v=18"></script>
 </body>
 </html>

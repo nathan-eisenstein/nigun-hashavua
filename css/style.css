@@ -1248,3 +1248,6 @@ body.needreg #joinForm, body.needreg .gate-signin { display: none; }
 .gate-reg-pick { display: flex; flex-direction: column; gap: 6px; text-align: right; }
 .gate-reg-pick label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
 .gate-reg-pick input { width: auto; padding: 0; margin: 0; }
+#karaokeModal .karaoke-stage { height: min(68vh, 600px); padding: 26px 14px 18px; }
+#karaokeModal .karaoke-active-verse { line-height: 1.45; }
+@media (max-width: 600px) { #karaokeModal .karaoke-stage { height: min(61vh, 520px); } }

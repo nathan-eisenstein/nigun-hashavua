@@ -181,8 +181,9 @@
   }
   function fitK() {
     var st = document.querySelector('#karaokeModal .karaoke-stage'), now = $('kNow'); if (!st || $('karaokeModal').classList.contains('marking')) { now.style.fontSize = ''; return; }
-    var f = 36; now.style.fontSize = f + 'px';
-    while (f > 15 && st.scrollHeight > st.clientHeight + 1) { f -= 1; now.style.fontSize = f + 'px'; }
+    var nx = $('kNext'); nx.style.display = ''; var mob = window.innerWidth < 600, f = mob ? 34 : 44, lo = mob ? 22 : 28; now.style.fontSize = f + 'px';
+    while (f > lo && st.scrollHeight > st.clientHeight + 1) { f -= 1; now.style.fontSize = f + 'px'; }
+    if (st.scrollHeight > st.clientHeight + 1) { nx.style.display = 'none'; f = mob ? 34 : 44; now.style.fontSize = f + 'px'; while (f > 15 && st.scrollHeight > st.clientHeight + 1) { f -= 1; now.style.fontSize = f + 'px'; } }
   }
   window.addEventListener('resize', function () { if (!$('karaokeModal').hidden) fitK(); });
   kAudio.addEventListener('timeupdate', function () {

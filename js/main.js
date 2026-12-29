@@ -233,10 +233,10 @@
   }
   function signOut(silent) {
     tok = null; me = null; admin = false; approved = false; pending = false; loaded = false; lock(true);
-    try { sessionStorage.removeItem('nigun_tok'); localStorage.removeItem('nigun_sess'); localStorage.removeItem('nigun_ok'); } catch (e) {}
-    setEditing(false); $('editToggle').style.display = 'none';
+    try { sessionStorage.removeItem('nigun_tok'); localStorage.removeItem('nigun_sess'); localStorage.removeItem('nigun_ok'); if (!silent) localStorage.removeItem('nigun_known'); } catch (e) {}
+    document.body.classList.remove('connecting'); setEditing(false); $('editToggle').style.display = 'none';
     $('userBadgeContainer').style.display = 'none'; $('adminSection').style.display = 'none';
-    if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
+    if (!silent && window.google && google.accounts) google.accounts.id.disableAutoSelect();
     drawTrack();
   }
   $('logoutBtn').addEventListener('click', function () { signOut(); });
@@ -276,7 +276,7 @@
     box.replaceChildren(el('p', { text: 'טוען…' }));
     api('me').then(function (j) {
       if (!j.ok) { box.replaceChildren(el('p', { text: 'אין חיבור לשרת. נסו לרענן.' })); return; }
-      me = j.me; admin = !!j.admin; approved = !!j.approved; pending = !!j.pending; email = j.email || ''; loaded = true; lock(!(approved || admin));
+      me = j.me; admin = !!j.admin; approved = !!j.approved; pending = !!j.pending; email = j.email || ''; loaded = true; lock(!(approved || admin)); document.body.classList.remove('connecting'); try { if (email) localStorage.setItem('nigun_known', '1'); } catch (e) {}
       try { if (j.sess) { tok = j.sess; localStorage.setItem('nigun_sess', j.sess); localStorage.setItem('nigun_ok', '1'); } else { localStorage.removeItem('nigun_sess'); localStorage.removeItem('nigun_ok'); } } catch (e) {}
       EDITS = j.edits || {}; applyEdits(); WHO = j.who || null; drawWho(); STORIES = j.stories || []; drawStories(); $('editToggle').style.display = admin ? '' : 'none';
 
@@ -694,6 +694,7 @@
   if (READY) {
     fetch(CFG.API_URL + '?action=weeks').then(function (r) { return r.json(); }).then(function (j) { if (j.ok && j.weeks && j.weeks.length) setWeeks(j.weeks); if (j.texts) { Object.keys(j.texts).forEach(function (k) { if (EDITS[k] == null) EDITS[k] = j.texts[k]; }); applyEdits(); } }).catch(function () {});
     try { tok = localStorage.getItem('nigun_sess') || sessionStorage.getItem('nigun_tok'); if (tok && localStorage.getItem('nigun_ok') === '1') lock(false); } catch (e) {}
+    try { if (!(tok && localStorage.getItem('nigun_ok') === '1') && localStorage.getItem('nigun_known') === '1') { document.body.classList.add('connecting'); setTimeout(function () { document.body.classList.remove('connecting'); }, tok ? 8000 : 5000); } } catch (e) {}
     if (tok) load(); else drawTrack();
   }
 })();

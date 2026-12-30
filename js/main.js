@@ -42,7 +42,7 @@
   function blocksToTxt(b) { return (b || []).map(function (x) { return x[0] === 'l' ? '## ' + x[1] : x[0] === 'p' ? '> ' + x[1] : x[1].join('\n'); }).join('\n\n'); }
   function txtToBlocks(t) { return String(t).split(/\n\s*\n/).map(function (p) { p = p.trim(); if (!p) return null; if (p.indexOf('## ') === 0) return ['l', p.slice(3).trim()]; if (p.indexOf('> ') === 0) return ['p', p.slice(2).trim()]; return ['s', p.split('\n').map(function (x) { return x.trim(); }).filter(Boolean)]; }).filter(Boolean); }
   /* ---------- hero + audio ---------- */
-  var audio = new Audio(); audio.preload = 'metadata';
+  var audio = new Audio(); audio.preload = 'none';
   var fmt = function (s) { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   /* ביצועים יפים (מתיקיית הדרייב) לפי שם הניגון */
   var PERF = {
@@ -61,7 +61,8 @@
     "סור מרע ועשה טוב": [["ביצוע מוקלט", "audio/perf/pm9.mp3"]]
   };
   function perfOf(w) { return w && (PERF[w.title] || (w.perf ? [['ביצוע יפה', w.perf]] : null)); }
-  function stopOthers(keep) { document.querySelectorAll('audio').forEach(function (a) { if (a !== keep && !a.paused) a.pause(); }); }
+  function stopOthers(keep) { Array.prototype.slice.call(document.querySelectorAll('audio')).concat(window.__nigunAudios || []).forEach(function (a) { if (a && a !== keep && !a.paused) a.pause(); }); }
+  document.addEventListener('play', function (e) { if (e.target && e.target.tagName === 'AUDIO') stopOthers(e.target); }, true);
   function perfBox(w, box) {
     var P = perfOf(w); if (!P) { box.hidden = true; box.replaceChildren(); return; }
     box.replaceChildren(el('h3', { text: '🎻 לשמיעת המנגינה בביצוע יפה' }), el('p', { cls: 'sub', text: 'אותו ניגון של זיידי, בביצוע מוזיקלי מלא' + (P.length > 1 ? ' · ' + P.length + ' ביצועים' : '') }));
@@ -104,6 +105,7 @@
     if (audio.paused) audio.play().catch(function () {}); else audio.pause();
   });
   window.__nigunAudios = [audio];
+  audio.addEventListener('play', function () { stopOthers(audio); });
   function playState() { var on = audio && !audio.paused; document.querySelector('.player-box').classList.toggle('spinning', on); if (window.__nigunPlaying) window.__nigunPlaying(); }
   ['play', 'pause', 'ended'].forEach(function (ev) { audio.addEventListener(ev, playState); });
   $('vinyl').addEventListener('click', function () { $('playBtn').click(); });
@@ -137,6 +139,15 @@
     $('progressFill').style.width = (audio.currentTime / audio.duration * 100) + '%';
     $('timeCurrent').textContent = fmt(audio.currentTime);
   });
+  function sliderKeys(bar, getA, label) {
+    bar.setAttribute('role', 'slider'); bar.setAttribute('tabindex', '0'); bar.setAttribute('aria-label', label); bar.setAttribute('aria-valuemin', '0');
+    bar.addEventListener('keydown', function (e) { var a = getA(); if (!a || !a.duration) return; var st = { ArrowLeft: 5, ArrowRight: -5, ArrowUp: 5, ArrowDown: -5, PageUp: 30, PageDown: -30 }[e.key];
+      if (e.key === 'Home') a.currentTime = 0; else if (e.key === 'End') a.currentTime = a.duration - 1; else if (st) a.currentTime = Math.max(0, Math.min(a.duration, a.currentTime + st)); else return; e.preventDefault(); });
+    var upd = function () { var a = getA(); if (!a || !a.duration) return; bar.setAttribute('aria-valuemax', String(Math.round(a.duration))); bar.setAttribute('aria-valuenow', String(Math.round(a.currentTime))); bar.setAttribute('aria-valuetext', fmt(a.currentTime) + ' מתוך ' + fmt(a.duration)); };
+    var a0 = getA(); if (a0) a0.addEventListener('timeupdate', upd);
+  }
+  sliderKeys($('progressBar'), function () { return audio; }, 'מיקום בהקלטה');
+  sliderKeys($('learnBar'), function () { return $('learnAudio'); }, 'מיקום בהשמעה החוזרת');
   $('progressBar').addEventListener('click', function (e) {
     if (!audio.duration) return;
     var r = e.currentTarget.getBoundingClientRect();
@@ -195,13 +206,14 @@
       body = [body[0], el('p', { cls: 'ly-help', text: 'מצב עריכה: כל שורה בנפרד, שורה ריקה בין בתים. שורה שמתחילה ב-## היא כותרת (למשל ## א.), ושורה שמתחילה ב-> היא פסקת הקדמה.' }), ta,
         el('div', { style: 'margin-top:10px;display:flex;gap:10px;align-items:center' },
           el('button', { cls: 'btn btn-gold btn-sm', on: function () { st.textContent = 'שומר…'; saveEdit('ly:' + w.title, ta.value).then(function (ok) { st.textContent = ok ? 'נשמר ✓ כולם יראו את התיקון' : 'השמירה נכשלה'; }); } }, '💾 שמירת המילים'), st)];
-    } else if (w.audio) body.push(el('button', { cls: 'btn btn-gold btn-sm', on: function () { closeM('readerModal'); openKaraoke(n); } }, '🎬 וידאו עם מילים'));
+    } else if (w.audio) body.push(el('button', { cls: 'btn btn-gold btn-sm', on: function () { closeM('readerModal'); openKaraoke(n); } }, '🎤 לשיר עם המילים'));
     $('readerBody').replaceChildren.apply($('readerBody'), body);
     openM('readerModal'); $('readerBody').scrollTop = 0;
   }
 
   /* ---------- karaoke ---------- */
   var kAudio = new Audio(), VS = [], kCur = -1, kW = null, kMark = null;
+  window.__nigunAudios.push(kAudio); kAudio.addEventListener('play', function () { stopOthers(kAudio); if (window.__nigunPlaying) window.__nigunPlaying(); }); ['pause', 'ended'].forEach(function (ev) { kAudio.addEventListener(ev, function () { if (window.__nigunPlaying) window.__nigunPlaying(); }); });
   function openKaraoke(n) {
     var w = byN(n); if (!w) return;
     if (!w.audio) { openReader(n); return; }
@@ -277,15 +289,16 @@
   document.addEventListener('keydown', function (e) { if (kMark && !$('karaokeModal').hidden && (e.code === 'Space' || e.key === ' ') && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'BUTTON') { e.preventDefault(); markTap(); } });
   $('kPrev').addEventListener('click', function () { seekK(-1); });
   $('kNextBtn').addEventListener('click', function () { seekK(1); });
+  sliderKeys($('kBar'), function () { return kAudio; }, 'מיקום בשירה עם המילים');
   $('kBar').addEventListener('click', function (e) { if (!kAudio.duration) return; var r = e.currentTarget.getBoundingClientRect(); kAudio.currentTime = ((r.right - e.clientX) / r.width) * kAudio.duration; });
 
   /* ---------- archive ---------- */
   var tapeFilter = 'all';
   var COVERS = [['אידיש נחת','01'],['יידיש נחת','01'],['תורה','02'],['תשובה','03'],['שמע בני','04'],['אמעריטשקע','05'],['אמריטשקע','05'],['אמונה','06'],['שבת','07'],['לוקסוס','08'],['חבלי משיח','10'],['שבחי ירושלים','12'],['מדות','13'],['די','14'],['למנצח בנגינות','16'],['קול מבשר','17']];
   function coverOf(t) { var n = String(t || '').replace(/מידות/g, 'מדות').replace(/["'״׳]/g, '').trim(); for (var i = 0; i < COVERS.length; i++) { var k = COVERS[i][0]; if (k === 'די' ? n === 'די' : n.indexOf(k) >= 0) return 'img/covers/' + COVERS[i][1] + '.jpg?v=2'; } return ''; }
-  function coverImg(t, cls) { var c = coverOf(t); if (!c) return null; var im = el('img', { cls: 'cover ' + (cls || ''), src: c, alt: 'עטיפת קלטת ' + t, loading: 'lazy', title: 'לחצו להגדלה' }); im.addEventListener('click', function (e) { e.stopPropagation(); showCover(c, t); }); return im; }
-  function showCover(c, t) { var o = el('div', { cls: 'cover-lb', role: 'dialog' }, el('img', { src: c, alt: 'עטיפת קלטת ' + t }), el('div', { cls: 'cover-lb-cap', text: 'קלטת ' + t })); o.addEventListener('click', function () { o.remove(); }); document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { o.remove(); document.removeEventListener('keydown', k); } }); document.body.append(o); }
-  function fitCover() { var c = $('heroCover'), t = document.querySelector('.hero-head-txt'); if (!c || !t || c.style.display === 'none') return; var row = c.parentNode.offsetWidth, cap = row * (row < 560 ? 0.4 : 0.42), w = 120; for (var k = 0; k < 4; k++) { c.style.width = c.style.height = Math.round(w) + 'px'; w = Math.min(t.offsetHeight, cap); } c.style.width = c.style.height = Math.round(w) + 'px'; }
+  function coverImg(t, cls) { var c = coverOf(t); if (!c) return null; var im = el('img', { cls: 'cover ' + (cls || ''), src: c, alt: 'עטיפת קלטת ' + t + ' (לחצו להגדלה)', loading: 'lazy', title: 'לחצו להגדלה', role: 'button', tabindex: '0' }); im.addEventListener('click', function (e) { e.stopPropagation(); showCover(c, t); }); im.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showCover(c, t); } }); return im; }
+  function showCover(c, t) { if (window.nigunLightbox) window.nigunLightbox(c, 'קלטת ' + t); }
+  function fitCover() { var c = $('heroCover'), t = document.querySelector('.hero-head-txt'); if (!c || !t || c.style.display === 'none') return; var row = c.parentNode.offsetWidth; if (!row) return; var cap = row * (row < 560 ? 0.4 : 0.42), w = 120; for (var k = 0; k < 4; k++) { c.style.width = c.style.height = Math.round(w) + 'px'; w = Math.min(t.offsetHeight, cap); } c.style.width = c.style.height = Math.max(90, Math.round(w)) + 'px'; }
   window.addEventListener('resize', function () { fitCover(); });
   function drawArchive() {
     var q = $('archiveSearchInput').value.trim();
@@ -314,9 +327,9 @@
       el('h3', { text: w.title }),
       el('div', { cls: 'meta' }, el('span', { text: 'פרשת ' + w.parsha + (w.date ? ' · ' + w.date : '') }), el('span', { text: 'ניגון ' + w.i + ' מתוך ' + w.of + (w.page ? ' · ' + pageTxt(w) : '') })),
       el('div', { cls: 'song-card-actions' },
-        w.audio ? el('button', { cls: 'btn btn-outline btn-sm', on: function () { playWeek(w); } }, '🔊 לשמוע') : null,
+        w.audio ? el('button', { cls: 'btn btn-outline btn-sm', on: function () { playWeek(w); } }, '🔊 לשמוע') : el('span', { cls: 'soon', text: '🎙️ ההקלטה של זיידי תעלה בקרוב' }),
         el('button', { cls: 'btn btn-wine btn-sm', on: function () { openReader(w.n); } }, '📖 מילים'),
-        w.audio ? el('button', { cls: 'btn btn-gold btn-sm', on: function () { openKaraoke(w.n); } }, '🎬 וידאו עם מילים') : null,
+        w.audio ? el('button', { cls: 'btn btn-gold btn-sm', on: function () { openKaraoke(w.n); } }, '🎤 לשיר עם המילים') : null,
         perfOf(w) ? el('button', { cls: 'btn btn-outline btn-sm', on: function () { openPerf(w.n); } }, '🎻 ביצוע יפה') : null));
   }
   $('archiveSearchInput').addEventListener('input', drawArchive);
@@ -324,7 +337,7 @@
   /* ---------- auth + tracking ---------- */
   var tok = null, me = null, admin = false, approved = false, pending = false, loaded = false, busy = false, email = '';
   var box = $('trackBox');
-  function lock(on) { document.body.classList.toggle('locked', !!on); if (!on) loadLyrics(); }
+  function lock(on) { document.body.classList.toggle('locked', !!on); if (!on) { loadLyrics(); requestAnimationFrame(fitCover); setTimeout(fitCover, 400); document.dispatchEvent(new Event('nigun-unlocked')); } }
   function msg(t) { var m = box.querySelector('.tmsg'); if (m) m.textContent = t; }
   function api(action, data) {
     return fetch(CFG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: action, idToken: tok }, data || {})) })
@@ -371,9 +384,8 @@
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (!j.ok) { $('joinMsg').textContent = 'השליחה נכשלה. בדקו את הפרטים ונסו שוב.'; return; }
-        if (j.approved) { $('joinMsg').textContent = 'הכתובת הזו כבר מאושרת ✓ היכנסו עם Google למטה.'; return; }
         $('joinForm').reset();
-        $('joinMsg').textContent = 'הבקשה נשלחה ✓ כשמנהל האתר יאשר, יגיע אליכם מייל. אחר כך נכנסים כאן עם חשבון Google של אותה כתובת.';
+        $('joinMsg').textContent = 'קיבלנו ✓ אם הכתובת שייכת למשפחה, יגיע אליכם מייל. אם כבר קיבלתם אישור, היכנסו עם Google למטה.';
       })
       .catch(function () { $('joinMsg').textContent = 'אין חיבור. נסו שוב.'; });
   });
@@ -512,7 +524,7 @@
         })(),
         el('span', { cls: 'note-small', text: 'ניגון ' + W + ': "' + cur().title + '" · פרשת ' + cur().parsha })),
       el('p', { style: 'margin:12px 0 6px', text: 'שרתם השבוע את ניגון השבוע?' }),
-      markLocked(W) ? el('div', { cls: 'lock-note', text: LOCK_TXT + ' – אחרי ששרים בשבת סביב השולחן 🕯️' }) : '',
+      markLocked(W) ? el('div', { cls: 'lock-note', text: lockTxt() + ' – אחרי ששרים בשבת סביב השולחן 🕯️' }) : '',
       el('div', { cls: 'level-picker' + (markLocked(W) ? ' is-locked' : ''), style: 'grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 14px 0;' },
         el('button', {
           cls: 'level-btn' + (c === false ? ' selected-no' : ''),
@@ -534,7 +546,7 @@
         }, el('span', { cls: 'lvl-icon', style: 'font-size:24px', text: '🌳' }), el('span', { cls: 'lvl-title', style: 'font-size:15px;font-weight:bold', text: 'שרנו – אזוי ווי ס\'דארף צו זיין' }))),
       el('p', { cls: 'tmsg note-small', style: 'min-height:1.4em' }),
       el('div', { cls: 'stats-bar' },
-        el('div', {}, el('div', { cls: 'stat-big', text: cnt + ' / ' + weeks.length }), el('div', { cls: 'note-small', text: 'ניגונים ששרתם' })),
+        el('div', {}, el('div', { cls: 'stat-big', text: cnt + ' מתוך ' + weeks.length }), el('div', { cls: 'note-small', text: 'ניגונים ששרתם' })),
         el('div', {}, el('div', { cls: 'stat-big', text: String(avg) }), el('div', { cls: 'note-small', text: 'הציון הממוצע שלכם (ממוצע ציוני הקלטות)' })),
         el('div', {}, el('div', { cls: 'stat-big', text: '🔥 ' + streakOf(sang) }), el('div', { cls: 'note-small', text: 'שבתות ברצף' }))),
       el('h4', { style: 'margin:28px 0 10px;font-size:18px', text: 'ההיסטוריה שלי' }),
@@ -668,11 +680,26 @@
   }
   function nowIL() { var p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
     return { d: p.year + '-' + p.month + '-' + p.day, h: parseInt(p.hour, 10) }; }
-  function markLocked(num) { var w = weeks.filter(function (x) { return x.n === num; })[0]; if (!w) return false; var d = hebDate(w.date); if (!d) return false; var n = nowIL(); return n.d < d || (n.d === d && n.h < 18); }
+  /* צאת השבת לפי מקום המגורים (לפי אזור הזמן במכשיר) – שקיעה + 40 דקות */
+  var PLACES = { 'Asia/Jerusalem': [31.78, 35.22], 'Asia/Tel_Aviv': [32.08, 34.78], 'America/New_York': [40.68, -73.94], 'America/Toronto': [43.7, -79.42], 'America/Montreal': [45.5, -73.57], 'America/Chicago': [41.88, -87.63], 'America/Los_Angeles': [34.05, -118.24], 'Europe/London': [51.57, -0.07], 'Europe/Brussels': [51.22, 4.40], 'Europe/Paris': [48.86, 2.35], 'Europe/Zurich': [47.37, 8.54], 'Europe/Vienna': [48.21, 16.37], 'Australia/Melbourne': [-37.87, 145.0] };
+  var TZ = (function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Jerusalem'; } catch (e) { return 'Asia/Jerusalem'; } })();
+  var NIGHT_MIN = 40;
+  function sunsetMs(iso, lat, lon) {
+    var p = iso.split('-').map(Number), rad = Math.PI / 180, J = Date.UTC(p[0], p[1] - 1, p[2], 12) / 864e5 + 2440587.5;
+    var n = Math.round(J - 2451545.0 + 0.0008), Js = n - lon / 360, M = (357.5291 + 0.98560028 * Js) % 360;
+    var C = 1.9148 * Math.sin(M * rad) + 0.02 * Math.sin(2 * M * rad) + 0.0003 * Math.sin(3 * M * rad), L = (M + C + 180 + 102.9372) % 360;
+    var Jt = 2451545 + Js + 0.0053 * Math.sin(M * rad) - 0.0069 * Math.sin(2 * L * rad), dec = Math.asin(Math.sin(L * rad) * Math.sin(23.4397 * rad));
+    var cw = (Math.sin(-0.833 * rad) - Math.sin(lat * rad) * Math.sin(dec)) / (Math.cos(lat * rad) * Math.cos(dec));
+    var w = Math.acos(Math.max(-1, Math.min(1, cw))) / rad; return (Jt + w / 360 - 2440587.5) * 864e5;
+  }
+  function motzashMs(iso) { var pl = PLACES[TZ] || PLACES['Asia/Jerusalem']; return sunsetMs(iso, pl[0], pl[1]) + NIGHT_MIN * 60000; }
+  function motzashTxt(iso) { try { return new Intl.DateTimeFormat('he-IL', { hour: '2-digit', minute: '2-digit', timeZone: PLACES[TZ] ? TZ : 'Asia/Jerusalem' }).format(new Date(motzashMs(iso))); } catch (e) { return ''; } }
+  function markLocked(num) { var w = weeks.filter(function (x) { return x.n === num; })[0]; if (!w) return false; var d = hebDate(w.date); if (!d) return false; return Date.now() < motzashMs(d); }
   var LOCK_TXT = '🔒 אפשר לסמן את ניגון השבוע רק ממוצאי שבת';
-  function shownWeek() { // השבת האחרונה שכבר יצאה (מוצ"ש 19:00)
-    var n = nowIL(), best = null;
-    weeks.forEach(function (w) { var d = hebDate(w.date); if (!d) return; if (d < n.d || (d === n.d && n.h >= 19)) best = w; });
+  function lockTxt() { var w = cur(), d = w && hebDate(w.date), t = d && motzashTxt(d); return LOCK_TXT + (t ? ' (בערך ' + t + ')' : ''); }
+  function shownWeek() { // השבת האחרונה שכבר יצאה
+    var best = null, now = Date.now();
+    weeks.forEach(function (w) { var d = hebDate(w.date); if (!d) return; if (now >= motzashMs(d)) best = w; });
     return best || (weeks.length > 1 ? weeks[weeks.length - 2] : cur());
   }
   function anonLbl(n) { return String(n).replace(/^משפחה (\d+)$/, 'ללא שם $1'); }
@@ -746,15 +773,15 @@
   function drawBoard() {
     var W = cur().n;
     var rows = members.filter(function (m) { return m && m.name; }).sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'he'); });
-    var yes = rows.filter(function (r) { return (r.sang || {})[W] === true; }).length;
+    var isS = function (v) { return v === true || v === 1 || v === 2; }; var yes = rows.filter(function (r) { return isS((r.sang || {})[W]); }).length;
     $('boardTitle').textContent = 'לוח המשפחה · ' + rows.length + ' נרשמים · ' + yes + ' שרו השבוע';
     $('boardWeekHead').textContent = 'ניגון ' + W + ': ' + cur().title;
     var tb = $('familyBoardTableBody');
     if (!rows.length) { tb.replaceChildren(el('tr', {}, el('td', { colspan: '3', text: 'עדיין אין נרשמים' }))); return; }
     tb.replaceChildren(fragOf(rows.map(function (r) {
       var v = (r.sang || {})[W];
-      return el('tr', {}, el('td', { text: String(r.name) }), el('td', { text: v === true ? '✓ שרו' : v === false ? 'עדיין לא' : '—' }),
-        el('td', { text: String(weeks.filter(function (w) { return (r.sang || {})[w.n] === true; }).length) }));
+      return el('tr', {}, el('td', { text: String(r.name) }), el('td', { text: (v === true || v === 2) ? '✓ אזוי ווי ס\'דארף צו זיין' : v === 1 ? '✓ צו יוצא זיין' : v === false ? 'עדיין לא' : '—' }),
+        el('td', { text: String(weeks.filter(function (w) { return isS((r.sang || {})[w.n]); }).length) }));
     })));
   }
   function loadApproved() {
@@ -890,7 +917,8 @@
   function drawAll() { drawHero(); drawArchive(); drawTrack(); if (admin) drawBoard(); }
   drawAll();
   if (READY) {
-    fetch(CFG.API_URL + '?action=weeks').then(function (r) { return r.json(); }).then(function (j) { if (j.ok && j.weeks && j.weeks.length) setWeeks(j.weeks); if (j.texts) { Object.keys(j.texts).forEach(function (k) { if (EDITS[k] == null) EDITS[k] = j.texts[k]; }); applyEdits(); } }).catch(function () {});
+    try { var cw = JSON.parse(localStorage.getItem('nigun_weeks') || 'null'); if (cw && cw.weeks && cw.weeks.length) { setWeeks(cw.weeks); if (cw.texts) { Object.keys(cw.texts).forEach(function (k) { if (EDITS[k] == null) EDITS[k] = cw.texts[k]; }); applyEdits(); } } } catch (e) {}
+    fetch(CFG.API_URL + '?action=weeks').then(function (r) { return r.json(); }).then(function (j) { if (j.ok && j.weeks && j.weeks.length) { setWeeks(j.weeks); try { localStorage.setItem('nigun_weeks', JSON.stringify({ weeks: j.weeks, texts: j.texts || {} })); } catch (e) {} } if (j.texts) { Object.keys(j.texts).forEach(function (k) { if (EDITS[k] == null) EDITS[k] = j.texts[k]; }); applyEdits(); } }).catch(function () {});
     try { tok = localStorage.getItem('nigun_sess') || sessionStorage.getItem('nigun_tok'); if (tok && localStorage.getItem('nigun_ok') === '1') lock(false); } catch (e) {}
     try { if (!(tok && localStorage.getItem('nigun_ok') === '1') && localStorage.getItem('nigun_known') === '1') { document.body.classList.add('connecting'); setTimeout(function () { document.body.classList.remove('connecting'); }, tok ? 8000 : 5000); } } catch (e) {}
     if (tok) load(); else drawTrack();

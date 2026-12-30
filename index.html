@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <title>ניגון השבוע – ניגוני ר' יום טוב עהרליך זצ"ל</title>
   <meta name="description" content="אתר משפחתי לניגון השבוע מניגוני ר' יום טוב עהרליך זצ&quot;ל">
   <meta name="robots" content="noindex, nofollow">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=39">
+  <link rel="stylesheet" href="css/style.css?v=40">
   <style>
     .two-picker{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
     .two-picker .level-btn{flex:1 1 180px}
@@ -24,6 +25,7 @@
   </style>
 </head>
 <body class="locked">
+  <a class="skip-link" href="#main">דילוג לתוכן</a>
 <div id="appContainer">
   <div id="editBar">מצב עריכה: לחצו על טקסט מסומן כדי לתקן. מילים מתקנים בחלון המילים (📖).</div>
   <header>
@@ -51,7 +53,7 @@
   <!-- מסך כניסה למי שעוד לא אושר -->
   <section id="gate" class="gate">
     <div class="gate-in">
-      <h1 class="serif" data-edit="gateTitle">🎵 ניגון השבוע</h1>
+      <div class="serif gate-h1" data-edit="gateTitle">🎵 ניגון השבוע</div>
       <p class="serif gate-sub" data-edit="gateSub">ניגוני ר' יום טוב עהרליך זצ"ל</p>
       <div class="gate-connecting" aria-live="polite"><span class="gc-spin"></span>מתחברים לאתר…</div>
       <p class="gate-desc" data-edit="gateDesc">כל שבוע אנחנו, צאצאי ר' יום טוב עהרליך זצ"ל, שרים ניגון אחד מניגוני זיידי סביב שולחן השבת, לפי הסדר של הקלטות. האתר מיועד לבני המשפחה בלבד.</p>
@@ -79,11 +81,13 @@
         <p data-edit="gateSignin">כבר אושרתם? היכנסו עם חשבון Google של אותה כתובת:</p>
         <div id="gateSignin"></div>
         <p id="gateMsg" class="gate-msg" role="status"></p>
+        <p class="gate-privacy"><a href="privacy.html">מה נשמר באתר? פרטיות ונגישות</a></p>
       </div>
     </div>
   </section>
 
   <!-- ניגון השבוע -->
+  <main id="main" tabindex="-1">
   <section id="hero" class="hero">
     <div class="masthead">
       <div class="mh-orn" aria-hidden="true"><span></span>♪<span></span></div>
@@ -96,7 +100,7 @@
         <p data-edit="heroLead" class="serif" style="font-size:clamp(18px,2.2vw,22px);line-height:1.5;color:#fff;margin:0 0 18px;max-width:46ch">כל שבוע אנחנו, צאצאי ר' יום טוב עהרליך זצ"ל, שרים ניגון אחד מניגוני זיידי סביב שולחן השבת, לפי הסדר של הקלטות.</p>
         <div class="hero-head"><div id="heroCover" class="hero-cover"></div><div class="hero-head-txt">
         <span class="hero-tag" id="heroTag">ניגון השבוע</span>
-        <h1 class="serif" id="heroTitle">…</h1>
+        <h2 class="serif" id="heroTitle">…</h2>
         <p class="hero-intro" id="heroIntro"></p>
         </div></div>
         <div class="player-box">
@@ -115,7 +119,7 @@
           </div>
           <div class="player-actions">
             <button class="btn btn-gold btn-sm" id="heroLyricsBtn">📖 המילים</button>
-            <button class="btn btn-ghost btn-sm" id="heroKaraokeBtn">🎬 וידאו עם מילים</button>
+            <button class="btn btn-ghost btn-sm" id="heroKaraokeBtn">🎤 לשיר עם המילים</button>
             <button class="btn btn-ghost btn-sm" id="heroPerfBtn" style="display:none">🎻 ביצוע יפה</button>
             <button class="btn btn-ghost btn-sm" id="heroPrintBtn">🖨️ דף להדפסה לשבת</button>
             <a href="#tracking" class="btn btn-ghost btn-sm">✓ לעדכן שרנו</a>
@@ -128,7 +132,7 @@
           </div>
           <button type="button" class="btn btn-gold learn-btn" id="learnBtn">🔁 לשמוע שוב ושוב</button>
           <div class="learn-prog"><span id="learnCur">0:00</span><div class="learn-bar" id="learnBar"><i id="learnFill"></i></div><span id="learnDur"></span></div>
-          <audio id="learnAudio" preload="metadata" loop></audio>
+          <audio id="learnAudio" preload="none" loop></audio>
         </div>
         <div class="perf" id="heroPerf" hidden></div>
         <div class="behind" id="behindBox" hidden><h3 class="serif">📜 מאחורי הניגון</h3><div class="behind-txt" id="behindText" data-edit="behind" data-ph="מצב עריכה: כאן כותבים את הסיפור והרקע של הניגון הזה (רק אתה רואה את השורה הזו כשהיא ריקה)"></div></div>
@@ -188,7 +192,7 @@
   <section id="stories" class="stories-section">
     <div class="w">
       <h2 class="serif" data-edit="storiesTitle" style="color:var(--wine);font-size:36px;margin:0 0 10px;">הארות על הניגון של השבוע</h2>
-      <p data-edit="storiesIntro" style="color:var(--mute);margin:0 0 20px;font-size:17px;">יש לך סיפור יפה או נקודה מעניינת לגבי הניגון של השבוע?<br>נשמח שתשתף את כולם!</p>
+      <p data-edit="storiesIntro" style="color:var(--mute);margin:0 0 20px;font-size:17px;">יש לכם סיפור יפה או נקודה מעניינת על הניגון של השבוע?<br>נשמח שתשתפו את כולם!</p>
       <div id="storiesBox" class="tracking-card"><p>טוען…</p></div>
     </div>
   </section>
@@ -315,10 +319,29 @@
     </div>
   </section>
 
+  </main>
+  <nav class="bottom-nav" aria-label="ניווט מהיר">
+    <a href="#hero"><span>🎵</span>הניגון</a>
+    <a href="#tracking"><span>✓</span>המעקב</a>
+    <a href="#stories"><span>💡</span>הארות</a>
+    <a href="#archive"><span>📚</span>ארכיון</a>
+  </nav>
+  <div class="a11y" id="a11y">
+    <button type="button" class="a11y-btn" id="a11yBtn" aria-expanded="false" aria-controls="a11yMenu" aria-label="תפריט נגישות">♿</button>
+    <div class="a11y-menu" id="a11yMenu" hidden>
+      <b>נגישות</b>
+      <button type="button" data-a11y="big">🔠 הגדלת טקסט</button>
+      <button type="button" data-a11y="contrast">◐ ניגודיות גבוהה</button>
+      <button type="button" data-a11y="calm">⏸ עצירת תנועה</button>
+      <button type="button" data-a11y="reset">↺ איפוס</button>
+      <a href="privacy.html#a11y">הצהרת נגישות</a>
+    </div>
+  </div>
   <footer>
     <div class="w">
       <p data-edit="foot1" style="margin:0 0 6px;">ניגון השבוע · מיוזמת נכדי ר' יום טוב עהרליך זצ"ל · לעילוי נשמתו</p>
-      <p data-edit="foot2" style="margin:0;font-size:12px;opacity:0.7;">המילים וההקלטות מתוך "אוצרות הניגונים" וקלטות "יידיש נחת", לשימוש פנימי של המשפחה בלבד.</p>
+      <p data-edit="foot2" style="margin:0;font-size:14px;opacity:0.8;">המילים וההקלטות מתוך "אוצרות הניגונים" וקלטות "יידיש נחת", לשימוש פנימי של המשפחה בלבד.</p>
+      <p style="margin:8px 0 0;font-size:14px;"><a href="privacy.html" style="color:#f3cf6a">פרטיות ונגישות</a></p>
     </div>
   </footer>
 
@@ -427,7 +450,7 @@
 
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="js/config.js?v=9"></script>
-<script src="js/main.js?v=39"></script>
-<script src="js/fx.js?v=2"></script>
+<script src="js/main.js?v=40"></script>
+<script src="js/fx.js?v=3"></script>
 </body>
 </html>

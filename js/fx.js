@@ -41,13 +41,20 @@
   /* 3. עטיפות הקלטות מתחלפות במסגרת */
   var CV = [['01', 'אידיש נחת'], ['02', 'תורה'], ['03', 'תשובה'], ['04', 'שמע בני'], ['05', 'אמעריטשקע'], ['06', 'אמונה'], ['07', 'שבת'], ['08', 'לוקסוס'], ['10', 'חבלי משיח'], ['12', 'שבחי ירושלים'], ['13', 'מדות'], ['14', 'די'], ['16', 'למנצח בנגינות'], ['17', 'קול מבשר']];
   function src(c) { return 'img/covers/' + c + '.jpg?v=2'; }
-  function lightbox(c, name) {
-    var o = document.createElement('div'); o.className = 'cover-lb';
-    var im = document.createElement('img'); im.src = src(c); im.alt = 'עטיפת קלטת ' + name;
-    var cap = document.createElement('div'); cap.className = 'cover-lb-cap'; cap.textContent = 'קלטת ' + name;
-    o.append(im, cap); o.addEventListener('click', function () { o.remove(); }); document.body.append(o);
+  function lightbox(url, label) {
+    var last = document.activeElement;
+    var o = document.createElement('div'); o.className = 'cover-lb'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', label);
+    var x = document.createElement('button'); x.type = 'button'; x.className = 'cover-lb-x'; x.setAttribute('aria-label', 'סגירה'); x.textContent = '✕';
+    var im = document.createElement('img'); im.src = url; im.alt = 'עטיפת ' + label;
+    var cap = document.createElement('div'); cap.className = 'cover-lb-cap'; cap.textContent = label;
+    o.append(x, im, cap);
+    function close() { o.remove(); document.removeEventListener('keydown', key, true); if (last && last.focus) last.focus(); }
+    function key(e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } else if (e.key === 'Tab') { e.preventDefault(); x.focus(); } }
+    o.addEventListener('click', function (e) { if (e.target !== im) close(); });
+    document.addEventListener('keydown', key, true); document.body.append(o); x.focus();
   }
-  document.querySelectorAll('.cover-show').forEach(function (box, bi) {
+  window.nigunLightbox = lightbox;
+  function initShows() { if (initShows.done) return; initShows.done = true; document.querySelectorAll('.cover-show').forEach(function (box, bi) {
     var order = CV.slice(); var cur = (bi * 5) % order.length;
     var title = document.createElement('div'); title.className = 'cs-title'; title.textContent = 'מעטיפות התקליטים של זיידי';
     var frame = document.createElement('div'); frame.className = 'cs-frame';
@@ -66,10 +73,12 @@
     }
     function go(j) { cur = (j + order.length) % order.length; show(cur); }
     function restart() { clearInterval(timer); if (!calm) timer = setInterval(function () { go(cur + 1); }, 4500); }
-    frame.addEventListener('click', function () { lightbox(order[cur][0], order[cur][1]); });
-    frame.title = 'לחצו להגדלה';
+    frame.addEventListener('click', function () { lightbox(src(order[cur][0]), 'קלטת ' + order[cur][1]); });
+    frame.title = 'לחצו להגדלה'; frame.setAttribute('role', 'button'); frame.setAttribute('tabindex', '0'); frame.setAttribute('aria-label', 'הגדלת העטיפה');
+    frame.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); frame.click(); } });
     show(cur, true); restart();
-  });
+  }); }
+  if (!document.body.classList.contains('locked')) initShows(); else document.addEventListener('nigun-unlocked', initShows);
 
   /* 4. ניצוצות קטנים בלחיצה על כפתורים */
   if (!calm) document.addEventListener('click', function (e) {
@@ -108,4 +117,15 @@
     hero.addEventListener('mouseleave', function () { art.style.translate = '0 0'; });
   }
 
+  /* 8. תפריט נגישות */
+  var A11Y = {}; try { A11Y = JSON.parse(localStorage.getItem('nigun_a11y') || '{}'); } catch (e) {}
+  function a11yApply() { ['big', 'contrast', 'calm'].forEach(function (k) { document.documentElement.classList.toggle('a11y-' + k, !!A11Y[k]); var b = document.querySelector('[data-a11y="' + k + '"]'); if (b) b.setAttribute('aria-pressed', A11Y[k] ? 'true' : 'false'); }); try { localStorage.setItem('nigun_a11y', JSON.stringify(A11Y)); } catch (e) {} }
+  var ab = document.getElementById('a11yBtn'), am = document.getElementById('a11yMenu');
+  if (ab) {
+    ab.addEventListener('click', function () { am.hidden = !am.hidden; ab.setAttribute('aria-expanded', String(!am.hidden)); if (!am.hidden) am.querySelector('button').focus(); });
+    am.addEventListener('click', function (e) { var b = e.target.closest('[data-a11y]'); if (!b) return; var k = b.getAttribute('data-a11y'); if (k === 'reset') A11Y = {}; else A11Y[k] = !A11Y[k]; a11yApply(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !am.hidden) { am.hidden = true; ab.setAttribute('aria-expanded', 'false'); ab.focus(); } });
+    document.addEventListener('click', function (e) { if (!am.hidden && !e.target.closest('#a11y')) { am.hidden = true; ab.setAttribute('aria-expanded', 'false'); } });
+  }
+  a11yApply();
 })();

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=41">
+  <link rel="stylesheet" href="css/style.css?v=42">
   <style>
     .two-picker{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
     .two-picker .level-btn{flex:1 1 180px}
@@ -37,6 +37,7 @@
         <a href="#tracking">המעקב שלי</a>
         <a href="#stories">הארות</a>
         <a href="#zeide">על זיידי</a>
+        <a href="#recArchive" id="navRec" hidden>🎞️ כל ההקלטות</a>
       </nav>
       <div id="userBadgeContainer" class="user-badge" style="display:none;">
         <span id="userNameDisplay"></span>
@@ -235,6 +236,46 @@
       <div style="text-align:center;">
         <img src="zeide.jpg" alt="ר' יום טוב עהרליך זצ&quot;ל" style="width:100%;max-width:440px;border-radius:20px;border:3px solid var(--line);box-shadow:var(--shadow-lg);">
       </div>
+    </div>
+  </section>
+
+  <!-- ארכיון כל ההקלטות (כרגע רק למנהל) -->
+  <section id="recArchive" class="hero rec-archive" hidden>
+    <div class="w">
+      <div class="rec-head">
+        <span class="rec-lock">🔒 מוסתר · רק המנהל רואה את זה כרגע</span>
+        <h2 class="serif mh-title rec-big">כל ההקלטות</h2>
+        <p class="serif mh-sub">ניגוני ר' יום טוב עהרליך זצ"ל · <span id="recCount"></span></p>
+      </div>
+      <div class="rec-now">
+        <div class="hero-head"><div id="recCover" class="hero-cover"></div><div class="hero-head-txt">
+          <span class="hero-tag" id="recTag">טוען…</span>
+          <h2 class="serif" id="recTitle">…</h2>
+          <p class="hero-intro" id="recIntro"></p>
+        </div></div>
+        <div class="player-box" id="recBox">
+          <div class="player-inner">
+            <div class="vinyl-wrap" id="recVinyl" title="לחצו לנגן"><div class="vinyl"><div class="vinyl-label" id="recLabel"></div><div class="vinyl-hole"></div></div><div class="tonearm"><span class="ta-head"></span></div></div>
+            <button id="recPrev" class="rec-skip" type="button" aria-label="הניגון הקודם">⏭</button>
+            <button id="recPlay" class="play-circle-btn" type="button" aria-label="ניגון">▶</button>
+            <button id="recNext" class="rec-skip" type="button" aria-label="הניגון הבא">⏮</button>
+            <div class="player-track-info">
+              <span class="track-title" id="recTrack"></span>
+              <span class="track-sub">ר' יום טוב עהרליך זצ"ל · הקלטה מקורית</span>
+              <div id="recBar" class="audio-progress-bar" role="slider" tabindex="0" aria-label="מיקום בהקלטה"><span id="recFill" class="audio-progress-fill"></span></div>
+              <div class="rec-times"><span id="recCur">0:00</span><span id="recDur"></span></div>
+            </div>
+          </div>
+          <div class="player-actions">
+            <button class="btn btn-ghost btn-sm rec-tog on" id="recAuto" type="button" aria-pressed="true">🔁 להמשיך לניגון הבא</button>
+            <button class="btn btn-ghost btn-sm rec-tog" id="recShuffle" type="button" aria-pressed="false">🔀 סדר אקראי</button>
+          </div>
+        </div>
+      </div>
+      <label for="recSearch" class="sr">חיפוש בהקלטות</label>
+      <input type="search" id="recSearch" class="archive-search rec-search" placeholder="🔍 חיפוש ניגון או קלטת">
+      <div id="recList" class="rec-list"></div>
+      <div id="recShelf" class="rec-shelf"></div>
     </div>
   </section>
 
@@ -450,7 +491,8 @@
 
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="js/config.js?v=9"></script>
-<script src="js/main.js?v=41"></script>
+<script src="js/main.js?v=42"></script>
+<script src="js/recs.js?v=1"></script>
 <script src="js/fx.js?v=3"></script>
 </body>
 </html>

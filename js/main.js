@@ -340,7 +340,7 @@
     document.body.classList.remove('needreg'); tok = null; me = null; admin = false; approved = false; pending = false; loaded = false; lock(true);
     try { sessionStorage.removeItem('nigun_tok'); localStorage.removeItem('nigun_sess'); localStorage.removeItem('nigun_ok'); if (!silent) localStorage.removeItem('nigun_known'); } catch (e) {}
     document.body.classList.remove('connecting'); setEditing(false); $('editToggle').style.display = 'none';
-    $('userBadgeContainer').style.display = 'none'; $('adminSection').style.display = 'none';
+    $('userBadgeContainer').style.display = 'none'; $('adminSection').style.display = 'none'; if (window.nigunRecs) window.nigunRecs.init(null);
     if (!silent && window.google && google.accounts) google.accounts.id.disableAutoSelect();
     drawTrack();
   }
@@ -400,7 +400,7 @@
       $('userNameDisplay').textContent = (me && me.name) || email;
       $('userRoleTag').style.display = admin ? '' : 'none';
       drawTrack(); nudge();
-      if (admin) { $('adminSection').style.display = ''; loadBoard(); loadApproved(); prefillWeek(); }
+      if (admin) { $('adminSection').style.display = ''; loadBoard(); loadApproved(); prefillWeek(); } if (window.nigunRecs) window.nigunRecs.init(admin ? api : null);
       if (approved || admin) startPing();
     }).catch(function (e) { if (e.message !== 'auth') box.replaceChildren(el('p', { text: 'אין חיבור לשרת. נסו לרענן.' })); });
   }

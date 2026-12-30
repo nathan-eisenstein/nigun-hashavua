@@ -117,6 +117,7 @@
   $('recKar').addEventListener('click', function () { var r = ALL[cur]; if (r && T()) { a.pause(); T().karaoke(item(r)); } });
   $('recPerf').addEventListener('click', function () { var r = ALL[cur]; if (r && T()) T().perf(item(r)); });
   $('recPrint').addEventListener('click', function () { var r = ALL[cur]; if (r && T()) T().print(item(r)); });
+  $('recSp').addEventListener('click', function () { var r = ALL[cur]; if (r && window.nigunSpecial) { var t = TAPES[r.ti]; window.nigunSpecial.add({ id: r.id, title: r.title, tape: t.name, i: r.i, of: r.of }).then(function (ok) { if (ok) alert('נוסף לעניינא דיומא ✓'); }); } });
   $('recPlay').addEventListener('click', toggle);
   $('recVinyl').addEventListener('click', toggle);
   $('recPrev').addEventListener('click', function () { if (a.currentTime > 4) a.currentTime = 0; else step(-1); });

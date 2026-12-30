@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=45">
+  <link rel="stylesheet" href="css/style.css?v=48">
   <style>
     .two-picker{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
     .two-picker .level-btn{flex:1 1 180px}
@@ -37,7 +37,8 @@
         <a href="#tracking">המעקב שלי</a>
         <a href="#stories">הארות</a>
         <a href="#zeide">על זיידי</a>
-        <a href="#recArchive" id="navRec" hidden>🎞️ כל ההקלטות</a>
+        <a href="#special" id="navSp" hidden>🕯️ עניינא דיומא</a>
+      <a href="#recArchive" id="navRec" hidden>🎞️ כל ההקלטות</a>
       </nav>
       <div id="userBadgeContainer" class="user-badge" style="display:none;">
         <span id="userNameDisplay"></span>
@@ -168,7 +169,7 @@
         <dl class="facts-card">
           <dt>ניגונים ששרנו עד היום</dt><dd id="factCount">–</dd>
           <dt>הקלטת הנוכחית</dt><dd id="factTape">–</dd>
-          <dt>התחלנו</dt><dd data-edit="factStart">פרשת דברים, ד' אב תשפ"ו</dd>
+          <dt>התחלנו</dt><dd data-edit="factStart2">פרשת שמות, כ"ג טבת תשפ"ז</dd>
           <dt>הספר</dt><dd data-edit="factBook">אוצרות הניגונים</dd>
         </dl>
       </div>
@@ -239,6 +240,20 @@
     </div>
   </section>
 
+  <!-- עניינא דיומא -->
+  <section id="special" class="sp-section" hidden>
+    <div class="w">
+      <div class="section-head"><h2 class="serif">🕯️ עניינא דיומא</h2><p class="note-small" id="spCount"></p></div>
+      <p class="note-small" data-edit="spIntro">ניגונים מיוחדים לזמנים של השנה – לשמוע, ללמוד את המילים ולשיר יחד. הסימונים כאן נשמרים בנפרד ולא נכנסים לציון ולממוצע של ניגון השבוע.</p>
+      <div id="spEd"></div>
+      <div class="sp-bar" id="spBar" hidden>
+        <button class="play-btn sp-pbtn" id="spPlay" type="button" aria-label="נגן/השהה">▶</button>
+        <div class="sp-now"><b id="spNowT"></b><div class="rec-bar" id="spProg"><div class="rec-fill" id="spFill"></div></div><small id="spTime"></small></div>
+      </div>
+      <div class="songs-grid" id="spGrid"></div>
+    </div>
+  </section>
+
   <!-- ארכיון כל ההקלטות (כרגע רק למנהל) -->
   <section id="recArchive" class="hero rec-archive" hidden>
     <div class="w">
@@ -271,6 +286,7 @@
             <button class="btn btn-ghost btn-sm" id="recKar" type="button">🎤 לשיר עם המילים</button>
             <button class="btn btn-ghost btn-sm" id="recPerf" type="button">🎻 ביצוע יפה</button>
             <button class="btn btn-ghost btn-sm" id="recPrint" type="button">🖨️ דף להדפסה</button>
+            <button class="btn btn-ghost btn-sm" id="recSp" type="button">🕯️ לעניינא דיומא</button>
             <span class="rec-nolyr" id="recNoLy" hidden>📖 המילים של הניגון הזה עוד לא הועלו</span>
             <button class="btn btn-ghost btn-sm rec-tog on" id="recAuto" type="button" aria-pressed="true">🔁 להמשיך לניגון הבא</button>
             <button class="btn btn-ghost btn-sm rec-tog" id="recShuffle" type="button" aria-pressed="false">🔀 סדר אקראי</button>
@@ -496,8 +512,9 @@
 
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="js/config.js?v=9"></script>
-<script src="js/main.js?v=45"></script>
-<script src="js/recs.js?v=2"></script>
+<script src="js/main.js?v=48"></script>
+<script src="js/recs.js?v=3"></script>
+<script src="js/special.js?v=2"></script>
 <script src="js/fx.js?v=3"></script>
 </body>
 </html>

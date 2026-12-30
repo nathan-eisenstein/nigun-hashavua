@@ -1,0 +1,105 @@
+/* עניינא דיומא – ניגונים לזמנים מיוחדים, עם כל אפשרויות השמיעה ומעקב נפרד (לא נכנס לציון ולממוצע) */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var sec = $('special'); if (!sec) return;
+  var A = function () { return window.nigunApp; }, T = function () { return window.nigunTools; };
+  var a = new Audio(); a.preload = 'none'; (window.__nigunAudios = window.__nigunAudios || []).push(a);
+  var cur = null;
+  function el(t, o) { var e = document.createElement(t); o = o || {}; Object.keys(o).forEach(function (k) { if (k === 'text') e.textContent = o[k]; else if (k === 'cls') e.className = o[k]; else if (k === 'on') e.addEventListener('click', o[k]); else e.setAttribute(k, o[k]); }); for (var i = 2; i < arguments.length; i++) if (arguments[i] != null && arguments[i] !== '') e.append(arguments[i]); return e; }
+  function fmt(s) { if (!isFinite(s)) return ''; s = Math.floor(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+  function list() {
+    var ap = A(); if (!ap || !ap.approved()) return [];
+    var L = []; try { L = JSON.parse((ap.edits() || {})['sp:list'] || '[]') || []; } catch (e) {}
+    return L.map(function (x) { return { sp: true, n: x.n, occ: x.occ, title: x.title, tape: x.tape, tapeName: x.tape, i: x.i, of: x.of, date: x.date || '', why: x.why || '', cur: !!x.cur, by: x.by || '', id: x.id, audio: 'audio/x/' + x.id + '.mp3', player: a }; });
+  }
+  var ED = false, EDS = null, pick = null;
+  function save(L) { return A().api('spSave', { list: L.map(function (w) { return { n: w.n, occ: w.occ, title: w.title, tape: w.tape, i: w.i, of: w.of, date: w.date, why: w.why, cur: w.cur, by: w.by, id: w.id }; }) }).then(function (j) { if (j && j.ok) { A().setEdits(j.edits); return true; } alert('השמירה לא הצליחה, נסו שוב'); return false; }).catch(function () { alert('השמירה לא הצליחה, נסו שוב'); return false; }); }
+  function add(r) { pick = r; drawEd(); var f = $('spEdBox'); if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); } return Promise.resolve(false); }
+  function myName() { var m = A().me(); return (m && m.name) || ''; }
+  function doAdd() {
+    var occ = $('spOcc').value.trim(), why = $('spWhy').value.trim(), date = $('spDate').value.trim(), isCur = $('spCur').checked, m = $('spEdMsg');
+    if (!pick) { m.textContent = 'קודם בחרו ניגון מהחיפוש'; return; } if (!occ) { m.textContent = 'כתבו לאיזה זמן (למשל: חנוכה)'; return; }
+    var L = list(); if (L.some(function (w) { return w.id === pick.id; })) { m.textContent = 'הניגון הזה כבר נמצא כאן'; return; }
+    if (isCur) L.forEach(function (w) { w.cur = false; });
+    var n = L.reduce(function (mx, w) { return Math.max(mx, w.n); }, 1000) + 1;
+    L.push({ n: n, occ: occ.slice(0, 40), title: pick.title, tape: pick.tape, i: pick.i, of: pick.of, date: date.slice(0, 40), why: why.slice(0, 300), cur: isCur, by: myName(), id: pick.id });
+    m.textContent = 'שומר…'; save(L).then(function (ok) { if (ok) { pick = null; m.textContent = '✓ נוסף'; draw(); } else m.textContent = ''; });
+  }
+  function setCur(w) { var L = list(); L.forEach(function (x) { x.cur = x.id === w.id ? !w.cur : false; }); save(L).then(function () { draw(); }); }
+  function editWhy(w) { var t = prompt('הסיבה / ההסבר שיופיע לכולם:', w.why || ''); if (t === null) return; var L = list(); L.forEach(function (x) { if (x.id === w.id) x.why = t.trim().slice(0, 300); }); save(L).then(function () { draw(); }); }
+  var sT = null, sQ = '';
+  function search(q) { q = q.trim(); sQ = q; var R = $('spRes'); if (q.length < 2) { R.replaceChildren(); return; } R.replaceChildren(el('p', { cls: 'note-small', text: 'מחפש…' }));
+    A().api('spSearch', { q: q }).then(function (j) { if (sQ !== q) return; R.replaceChildren(); var l = (j && j.list) || []; if (!l.length) { R.append(el('p', { cls: 'note-small', text: 'לא נמצאו ניגונים בשם הזה' })); return; }
+      l.forEach(function (r) { R.append(el('button', { cls: 'sp-res' + (pick && pick.id === r.id ? ' on' : ''), type: 'button', on: function () { pick = r; drawEd(); } }, el('b', { text: r.title }), el('small', { text: 'קלטת ' + r.tape + ' · ניגון ' + r.i })) ); }); }).catch(function () { R.replaceChildren(el('p', { cls: 'note-small', text: 'החיפוש לא הצליח, נסו שוב' })); }); }
+  function drawEd() {
+    var box = $('spEd'); if (!box) return; box.replaceChildren(); if (!ED) return;
+    var keepQ = $('spQ') ? $('spQ').value : '';
+    var q = el('input', { id: 'spQ', type: 'search', placeholder: 'הקלידו שם של ניגון…', autocomplete: 'off' }); q.value = keepQ;
+    q.addEventListener('input', function () { clearTimeout(sT); sT = setTimeout(function () { search(q.value); }, 350); });
+    box.append(el('div', { cls: 'sp-ed', id: 'spEdBox' },
+      el('div', { cls: 'sp-badge', text: '✏️ אתם מנהלי עניינא דיומא' + (A().admin() ? ' (מנהל האתר)' : '') }),
+      el('h4', { text: 'הוספת ניגון לעניינא דיומא' }),
+      el('label', { cls: 'sp-l', text: '1. חיפוש ניגון בכל ההקלטות' }), q, el('div', { id: 'spRes', cls: 'sp-resl' }),
+      pick ? el('p', { cls: 'sp-pick' }, '🎵 נבחר: ', el('b', { text: pick.title }), ' · קלטת ' + pick.tape) : '',
+      el('label', { cls: 'sp-l', text: '2. לאיזה זמן?' }), el('input', { id: 'spOcc', placeholder: 'למשל: חנוכה, ט"ו בשבט, פורים' }),
+      el('label', { cls: 'sp-l', text: '3. למה הניגון מתאים (יופיע לכולם)' }), el('textarea', { id: 'spWhy', rows: '2', placeholder: 'כמה מילים על הקשר של הניגון לזמן…' }),
+      el('label', { cls: 'sp-l', text: 'תאריך (לא חובה)' }), el('input', { id: 'spDate', placeholder: 'למשל: כ"ה כסלו' }),
+      el('label', { cls: 'pref-toggle sp-curl' }, el('input', { id: 'spCur', type: 'checkbox' }), ' ⭐ זה הניגון שמתאים לשבוע הזה'),
+      el('div', { cls: 'sp-row' }, el('button', { cls: 'btn btn-gold btn-sm', type: 'button', on: doAdd }, '➕ להוסיף'), el('span', { id: 'spEdMsg', cls: 'note-small' }))));
+    $('spCur').checked = true;
+    if (keepQ.length >= 2) search(keepQ);
+    if (A().admin() && EDS) {
+      var ta = el('textarea', { id: 'spEds', rows: '3', placeholder: 'כתובת מייל בכל שורה' }); ta.value = EDS.join('\n');
+      box.append(el('div', { cls: 'sp-ed sp-adm' }, el('h4', { text: '👥 מי יכול לערוך את עניינא דיומא' }), el('p', { cls: 'note-small', text: 'מיילים של Google, אחד בכל שורה. הם יראו כאן כיתוב שהם מנהלי עניינא דיומא, יוכלו לחפש ניגון ולהוסיף – אבל לא יראו את ארכיון כל ההקלטות.' }), ta,
+        el('div', { cls: 'sp-row' }, el('button', { cls: 'btn btn-wine btn-sm', type: 'button', on: function () { var l = ta.value.split(/[\s,;]+/).filter(String); $('spEdsMsg').textContent = 'שומר…'; A().api('spEditors', { list: l }).then(function (j) { if (j && j.ok) { EDS = j.editors; ta.value = EDS.join('\n'); $('spEdsMsg').textContent = '✓ נשמר (' + EDS.length + ')'; } else $('spEdsMsg').textContent = 'לא נשמר'; }); } }, 'שמירה'), el('span', { id: 'spEdsMsg', cls: 'note-small' }))));
+    }
+  }
+  function init() { var ap = A(); ED = false; EDS = null; if (!ap || !ap.approved()) { draw(); return; } ap.api('spMe', {}).then(function (j) { ED = !!(j && j.ed); EDS = j && j.editors; draw(); }).catch(function () { draw(); }); }
+  function remove(w) { if (!confirm('להוריד את "' + w.title + '" מעניינא דיומא? הסימונים של המשפחה נשארים שמורים.')) return; save(list().filter(function (x) { return x.id !== w.id; })).then(function () { draw(); }); }
+  function mark(w) {
+    var ap = A(), me = ap.me(); if (!me) { location.hash = '#tracking'; return; }
+    var sang = me.sang || {};
+    ap.pickMark(w, sang[w.n], function (n, v) { var nv = sang[n] === v ? null : v; ap.call('mark', { n: n, v: nv }).then(function (j) { if (j) { ap.setMe(j.me); draw(); } }); });
+  }
+  function play(w) {
+    if (cur && cur.id === w.id) { if (a.paused) go(); else a.pause(); return; }
+    cur = w; a.src = w.audio; $('spNowT').textContent = w.title + ' · ' + w.occ; $('spBar').hidden = false; $('spFill').style.width = '0%'; $('spTime').textContent = ''; go(); draw();
+  }
+  function go() { Array.prototype.slice.call(document.querySelectorAll('audio')).concat(window.__nigunAudios || []).forEach(function (x) { if (x !== a && !x.paused) x.pause(); }); $('spPlay').classList.add('loading'); a.play().catch(function () { $('spPlay').classList.remove('loading'); }); }
+  function ui() { $('spPlay').textContent = a.paused ? '▶' : '❚❚'; sec.querySelectorAll('.sp-play').forEach(function (b) { b.textContent = (cur && b.dataset.id === cur.id && !a.paused) ? '❚❚ השהיה' : '▶ לשמוע'; }); }
+  a.addEventListener('playing', function () { $('spPlay').classList.remove('loading'); ui(); });
+  a.addEventListener('pause', ui); a.addEventListener('ended', ui);
+  a.addEventListener('timeupdate', function () { if (!a.duration) return; $('spFill').style.width = (a.currentTime / a.duration * 100) + '%'; $('spTime').textContent = fmt(a.currentTime) + ' / ' + fmt(a.duration); if (T()) T().sync(); });
+  a.addEventListener('error', function () { $('spPlay').classList.remove('loading'); $('spNowT').textContent = 'לא הצלחנו לטעון את ההקלטה. נסו שוב בעוד רגע.'; });
+  $('spPlay').addEventListener('click', function () { if (cur) { if (a.paused) go(); else a.pause(); } });
+  $('spProg').addEventListener('click', function (e) { if (!a.duration) return; var r = e.currentTarget.getBoundingClientRect(); a.currentTime = ((r.right - e.clientX) / r.width) * a.duration; });
+  function draw() {
+    var ap = A(), L = list(), adm = ED;
+    sec.hidden = !L.length && !adm; drawEd(); var nv = $('navSp'); if (nv) nv.hidden = sec.hidden;
+    var me = ap && ap.me(), sang = (me && me.sang) || {}, g = $('spGrid'); g.replaceChildren();
+    if (!L.length) { g.append(el('p', { cls: 'note-small', text: 'עוד אין ניגונים כאן. הוסיפו ניגון בטופס למעלה (רק מנהלי עניינא דיומא רואים את ההודעה הזאת).' })); return; }
+    var y = L.filter(function (w) { var v = sang[w.n]; return v === true || v === 1 || v === 2; }).length;
+    $('spCount').textContent = me ? 'שרתם ' + y + ' מתוך ' + L.length + ' · מעקב נפרד, לא נכנס לציון ולממוצע' : '';
+    L.slice().reverse().sort(function (x, y) { return (y.cur ? 1 : 0) - (x.cur ? 1 : 0); }).forEach(function (w) {
+      var t = T(), ly = t && t.hasLyrics(w), pf = t && t.hasPerf(w), v = sang[w.n], s = v === 2 || v === true ? '🌳 שרנו' : v === 1 ? '🌿 שרנו' : v === false ? '⏳ עדיין לא' : '✓ לסמן ששרנו';
+      var cv = ap.coverImg(w.tape, 'cover-arch');
+      g.append(el('div', { cls: 'song-card sp-card' + (cur && cur.id === w.id ? ' sp-on' : '') + (w.cur ? ' sp-cur' : '') },
+        w.cur ? el('span', { cls: 'sp-now-b', text: '⭐ מתאים לשבוע הזה' }) : '',
+        el('span', { cls: 'num sp-occ', text: '🕯️ ' + w.occ }),
+        el('div', { cls: 'sp-top' }, cv || '', el('div', {}, el('h3', { text: w.title }), el('div', { cls: 'meta' }, el('span', { text: 'קלטת ' + w.tape + ' · ניגון ' + w.i + ' מתוך ' + w.of }), w.date ? el('span', { text: w.date }) : ''))),
+        w.why ? el('p', { cls: 'sp-why', text: w.why }) : '',
+        el('div', { cls: 'song-card-actions' },
+          el('button', { cls: 'btn btn-gold btn-sm sp-play', 'data-id': w.id, on: function () { play(w); } }, cur && cur.id === w.id && !a.paused ? '❚❚ השהיה' : '▶ לשמוע'),
+          ly ? el('button', { cls: 'btn btn-wine btn-sm', on: function () { t.reader(w); } }, '📖 מילים') : '',
+          ly ? el('button', { cls: 'btn btn-outline btn-sm', on: function () { a.pause(); t.karaoke(w); } }, '🎤 לשיר עם המילים') : '',
+          pf ? el('button', { cls: 'btn btn-outline btn-sm', on: function () { t.perf(w); } }, '🎻 ביצוע יפה') : '',
+          ly ? el('button', { cls: 'btn btn-outline btn-sm', on: function () { t.print(w); } }, '🖨️ דף להדפסה') : ''),
+        el('div', { cls: 'sp-mark' }, el('button', { cls: 'btn btn-sm ' + (v === undefined || v === null ? 'btn-outline' : 'btn-outline sp-done'), on: function () { mark(w); } }, s),
+          adm ? el('span', { cls: 'sp-tools' }, el('button', { cls: 'btn btn-outline btn-sm', title: 'לסמן/לבטל כניגון לשבוע הזה', on: function () { setCur(w); } }, w.cur ? '☆' : '⭐'), el('button', { cls: 'btn btn-outline btn-sm', title: 'עריכת הסיבה', on: function () { editWhy(w); } }, '✏️'), el('button', { cls: 'btn btn-outline btn-sm sp-del', title: 'להוריד מעניינא דיומא', on: function () { remove(w); } }, '✕')) : '')));
+    });
+    if (T() && !T().lyReady() && tries++ < 20) setTimeout(draw, 1500);
+  }
+  var tries = 0;
+  window.nigunSpecial = { list: list, add: add, draw: init };
+})();

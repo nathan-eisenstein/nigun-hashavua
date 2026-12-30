@@ -495,6 +495,10 @@
     cb1.addEventListener('change', savePrefs); cb2.addEventListener('change', savePrefs);
     var tapes = [], oldT = []; weeks.forEach(function (w) { if (w.n < START) { if (hasOld()) { var ot = oldT.filter(function (x) { return x.k === (w.tape || 'אחר'); })[0]; if (!ot) { ot = { k: w.tape || 'אחר', ws: [] }; oldT.push(ot); } ot.ws.push(w); } return; } var k = w.tape || 'אחר', t = tapes.filter(function (x) { return x.k === k; })[0]; if (!t) { t = { k: k, ws: [] }; tapes.push(t); } t.ws.push(w); });
     tapes.forEach(function (t) { var isS = function (v) { return v === true || v === 1 || v === 2; }; var cw = t.ws.filter(function (w) { return w.n !== W || isS(sang[w.n]); }); t.yes = cw.filter(function (w) { return isS(sang[w.n]); }).length; t.of = cw.length; t.score = cw.length ? Math.round(t.yes * 100 / cw.length) : null; });
+    oldT.forEach(function (t) { var isS = function (v) { return v === true || v === 1 || v === 2; }; t.yes = t.ws.filter(function (w) { return isS(sang[w.n]); }).length; t.of = t.ws.length; t.score = t.of ? Math.round(t.yes * 100 / t.of) : null; });
+    var oSc = oldT.filter(function (t) { return t.score !== null; }), oAvg = oSc.length ? Math.round(oSc.reduce(function (a, t) { return a + t.score; }, 0) / oSc.length) : 0, oCnt = oldT.reduce(function (a, t) { return a + t.yes; }, 0), oAll = oldT.reduce(function (a, t) { return a + t.of; }, 0);
+    var tHead = function (t) { return el('div', { cls: 'tape-head' }, coverImg(t.k, 'cover-hist') || '', el('h5', { cls: 'serif', text: 'קלטת ' + t.k }),
+      el('span', { cls: 'tape-score' + (t.score === null ? '' : t.score >= 80 ? ' hi' : t.score >= 50 ? ' mid' : '') }, t.score === null ? 'עוד לא נספר' : t.score + '%'), t.score === null ? '' : el('span', { cls: 'tape-of', text: t.yes + ' מתוך ' + t.of + ' ניגונים' })); };
     var sc = tapes.filter(function (t) { return t.score !== null; }), avg = sc.length ? Math.round(sc.reduce(function (a, t) { return a + t.score; }, 0) / sc.length) : 0;
     var card = function (w) {
       var v = sang[w.n];
@@ -562,8 +566,11 @@
         el('span', {}, el('i', { style: 'background:#fef3c7;border:2px solid #f59e0b' }), 'שרנו – צו יוצא זיין'),
         el('span', {}, el('i', { style: 'background:#f1f5f9;border:1px dashed #94a3b8' }), 'עדיין לא')),
       fragOf(hist),
-      oldT.length ? el('details', { cls: 'old-round' }, el('summary', { text: '📜 ההיסטוריה שלי מהסבב הקודם (' + oldT.reduce(function (a, t) { return a + t.ws.filter(function (w) { var v = sang[w.n]; return v === true || v === 1 || v === 2; }).length; }, 0) + ' ניגונים ששרתם)' }),
-        fragOf(oldT.slice().reverse().map(function (t) { return el('div', { cls: 'tape-group' }, el('div', { cls: 'tape-head' }, coverImg(t.k, 'cover-hist') || '', el('h5', { cls: 'serif', text: 'קלטת ' + t.k })), el('div', { cls: 'history-grid' }, fragOf(t.ws.slice().reverse().map(card)))); }))) : '',
+      oldT.length ? el('details', { cls: 'old-round' }, el('summary', { text: '📜 ההיסטוריה שלי מהסבב הקודם · ' + oCnt + ' מתוך ' + oAll + ' ניגונים · ציון ממוצע ' + oAvg }),
+        el('div', { cls: 'stats-bar' },
+          el('div', {}, el('div', { cls: 'stat-big', text: oCnt + ' מתוך ' + oAll }), el('div', { cls: 'note-small', text: 'ניגונים ששרתם בסבב הקודם' })),
+          el('div', {}, el('div', { cls: 'stat-big', text: String(oAvg) }), el('div', { cls: 'note-small', text: 'הציון הממוצע בסבב הקודם (ממוצע ציוני הקלטות)' }))),
+        fragOf(oldT.slice().reverse().map(function (t) { return el('div', { cls: 'tape-group' }, tHead(t), el('div', { cls: 'history-grid' }, fragOf(t.ws.slice().reverse().map(card)))); }))) : '',
       (function () { var L = window.nigunSpecial ? window.nigunSpecial.list() : []; if (!L.length) return ''; var y = L.filter(function (w) { return isSung(sang[w.n]); }).length;
         return el('div', { cls: 'tape-group sp-track' }, el('div', { cls: 'tape-head' }, el('h5', { cls: 'serif', text: '🕯️ עניינא דיומא' }), el('span', { cls: 'tape-of', text: y + ' מתוך ' + L.length + ' · לא נכנס לציון ולממוצע' })), el('div', { cls: 'history-grid' }, fragOf(L.slice().reverse().map(card)))); })(),
       el('div', { cls: 'prefs-box' },

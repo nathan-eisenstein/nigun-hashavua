@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=42">
+  <link rel="stylesheet" href="css/style.css?v=43">
   <style>
     .two-picker{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
     .two-picker .level-btn{flex:1 1 180px}
@@ -267,6 +267,11 @@
             </div>
           </div>
           <div class="player-actions">
+            <button class="btn btn-gold btn-sm" id="recLy" type="button">📖 המילים</button>
+            <button class="btn btn-ghost btn-sm" id="recKar" type="button">🎤 לשיר עם המילים</button>
+            <button class="btn btn-ghost btn-sm" id="recPerf" type="button">🎻 ביצוע יפה</button>
+            <button class="btn btn-ghost btn-sm" id="recPrint" type="button">🖨️ דף להדפסה</button>
+            <span class="rec-nolyr" id="recNoLy" hidden>📖 המילים של הניגון הזה עוד לא הועלו</span>
             <button class="btn btn-ghost btn-sm rec-tog on" id="recAuto" type="button" aria-pressed="true">🔁 להמשיך לניגון הבא</button>
             <button class="btn btn-ghost btn-sm rec-tog" id="recShuffle" type="button" aria-pressed="false">🔀 סדר אקראי</button>
           </div>
@@ -491,8 +496,8 @@
 
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="js/config.js?v=9"></script>
-<script src="js/main.js?v=42"></script>
-<script src="js/recs.js?v=1"></script>
+<script src="js/main.js?v=43"></script>
+<script src="js/recs.js?v=2"></script>
 <script src="js/fx.js?v=3"></script>
 </body>
 </html>

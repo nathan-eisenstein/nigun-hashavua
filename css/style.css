@@ -1519,3 +1519,8 @@ html.a11y-calm .spark { display: none; }
 .rec-row .eq { display: none; } .rec-row.rec-on .eq { display: inline-flex; }
 @media (max-width: 600px) { #recBox .player-inner { flex-wrap: wrap; justify-content: center; } #recBox .player-track-info { flex-basis: 100%; text-align: center; } }
 #recCover { width: 150px; height: 150px; min-height: 0; align-self: center; } @media (max-width: 600px) { #recCover { width: 96px; height: 96px; } }
+.rec-pb { display: block; height: 5px; margin-top: 8px; border-radius: 999px; background: rgba(255,255,255,.18); overflow: hidden; }
+.rec-pb b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #b8862a, var(--gold)); border-radius: 999px; transition: width .3s linear; }
+.rec-h { font-size: 15px; white-space: nowrap; }
+.rec-nolyr { align-self: center; color: #d8c2c8; font-size: 14px; }
+#recBox .player-actions [hidden] { display: none !important; }

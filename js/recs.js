@@ -12,6 +12,14 @@
   function fmt(s) { if (!isFinite(s)) return ''; s = Math.floor(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
   function cover(t) { return t && COV[t.n] ? 'img/covers/' + ('0' + t.n).slice(-2) + '.jpg?v=2' : ''; }
   function stopOthers() { Array.prototype.slice.call(document.querySelectorAll('audio')).concat(window.__nigunAudios || []).forEach(function (x) { if (x && x !== a && !x.paused) x.pause(); }); }
+  var T = function () { return window.nigunTools; };
+  function item(r) { var t = TAPES[r.ti]; return { arch: true, n: 0, title: r.title, tape: t.name, tapeName: t.name, i: r.i, of: r.of, audio: 'audio/x/' + r.id + '.mp3', player: a }; }
+  function acts() {
+    var r = ALL[cur], tl = T(); if (!r || !tl) return; var w = item(r), ly = tl.hasLyrics(w), pf = tl.hasPerf(w);
+    $('recLy').hidden = !ly; $('recKar').hidden = !ly; $('recPrint').hidden = !ly; $('recPerf').hidden = !pf;
+    $('recNoLy').hidden = ly || !tl.lyReady();
+    if (!tl.lyReady()) setTimeout(acts, 1500);
+  }
   function tapeLabel(t) { return t.n === 999 ? t.name : 'קלטת ' + t.n + ' · ' + t.name; }
 
   window.nigunRecs = { init: function (api) {
@@ -22,7 +30,7 @@
     $('recShelf').replaceChildren(el('p', { cls: 'rec-msg', text: 'טוען את רשימת ההקלטות…' }));
     api('catalog').then(function (j) {
       if (!j || !j.ok) { $('recShelf').replaceChildren(el('p', { cls: 'rec-msg', text: 'אין גישה לארכיון.' })); return; }
-      TAPES = j.tapes || []; ALL = [];
+      TAPES = (j.tapes || []).filter(function (t) { return t.n !== 999; }); ALL = [];
       TAPES.forEach(function (t, ti) { t.tracks.forEach(function (r) { r.ti = ti; r.of = t.tracks.length; ALL.push(r); }); });
       $('recCount').textContent = TAPES.length + ' קלטות · ' + ALL.length + ' ניגונים';
       drawShelf();
@@ -51,8 +59,8 @@
     var b = el('button', { cls: 'rec-row' + (k === cur ? ' rec-on' : '') + (heard[r.id] ? ' heard' : ''), type: 'button' },
       el('span', { cls: 'rec-i', text: String(r.i || '') }),
       el('span', { cls: 'eq', 'aria-hidden': 'true' }, el('i'), el('i'), el('i'), el('i')),
-      el('span', { cls: 'rec-rt' }, el('b', { text: r.title }), showTape ? el('small', { text: tapeLabel(t) }) : null),
-      el('span', { cls: 'rec-h', text: heard[r.id] ? '🎧' : '' }),
+      el('span', { cls: 'rec-rt' }, el('b', { text: r.title }), showTape ? el('small', { text: tapeLabel(t) }) : null, k === cur ? el('i', { cls: 'rec-pb' }, el('b', { id: 'recRowFill' })) : null),
+      el('span', { cls: 'rec-h', text: (T() && T().hasLyrics(item(r)) ? '📖' : '') + (heard[r.id] ? ' 🎧' : '') }),
       el('span', { cls: 'rec-go', 'aria-hidden': 'true', text: k === cur && !a.paused ? '❚❚' : '▶' }));
     b.addEventListener('click', function () { if (k === cur) toggle(); else select(k, true); });
     return b;
@@ -88,7 +96,7 @@
     $('recFill').style.width = '0%'; $('recCur').textContent = '0:00'; $('recDur').textContent = '';
     a.pause(); a.src = 'audio/x/' + r.id + '.mp3';
     if (play) go(); else ui();
-    drawShelf(); drawList();
+    drawShelf(); drawList(); acts();
   }
   function go() { stopOthers(); loading = true; ui(); a.play().catch(function () { loading = false; ui(); }); }
   function toggle() { if (cur < 0) return; if (a.paused) go(); else a.pause(); }
@@ -105,6 +113,10 @@
     sec.querySelectorAll('.rec-row').forEach(function (b) { if (b.classList.contains('rec-on')) b.querySelector('.rec-go').textContent = on ? '❚❚' : '▶'; });
     if (window.__nigunPlaying) window.__nigunPlaying();
   }
+  $('recLy').addEventListener('click', function () { var r = ALL[cur]; if (r && T()) T().reader(item(r)); });
+  $('recKar').addEventListener('click', function () { var r = ALL[cur]; if (r && T()) { a.pause(); T().karaoke(item(r)); } });
+  $('recPerf').addEventListener('click', function () { var r = ALL[cur]; if (r && T()) T().perf(item(r)); });
+  $('recPrint').addEventListener('click', function () { var r = ALL[cur]; if (r && T()) T().print(item(r)); });
   $('recPlay').addEventListener('click', toggle);
   $('recVinyl').addEventListener('click', toggle);
   $('recPrev').addEventListener('click', function () { if (a.currentTime > 4) a.currentTime = 0; else step(-1); });
@@ -114,9 +126,9 @@
   a.addEventListener('playing', function () { loading = false; ui(); });
   a.addEventListener('pause', ui);
   a.addEventListener('loadedmetadata', function () { $('recDur').textContent = fmt(a.duration); });
-  a.addEventListener('timeupdate', function () {
+  a.addEventListener('timeupdate', function () { if (T()) T().sync();
     if (!a.duration) return;
-    $('recFill').style.width = (a.currentTime / a.duration * 100) + '%'; $('recCur').textContent = fmt(a.currentTime);
+    var pc = (a.currentTime / a.duration * 100) + '%'; $('recFill').style.width = pc; var rf = $('recRowFill'); if (rf) rf.style.width = pc; $('recCur').textContent = fmt(a.currentTime);
     var r = ALL[cur]; if (r && !heard[r.id] && a.currentTime > Math.min(60, a.duration * .6)) { heard[r.id] = 1; try { localStorage.setItem('nigun_rec_heard', JSON.stringify(heard)); } catch (e) {} drawShelf(); }
   });
   a.addEventListener('ended', function () { ui(); if ($('recAuto').classList.contains('on')) step(1); });

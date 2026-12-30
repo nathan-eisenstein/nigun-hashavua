@@ -20,7 +20,7 @@
   /* ---------- weeks ---------- */
   var weeks = (window.BASE_WEEKS || []).slice();
   function cur() { return weeks[weeks.length - 1]; }
-  function byN(n) { return weeks.find(function (w) { return w.n === n; }); }
+  function byN(n) { if (n && typeof n === 'object') return n; return weeks.find(function (w) { return w.n === n; }); }
   function setWeeks(list) {
     var m = {};
     weeks.forEach(function (w) { m[w.n] = w; });
@@ -36,9 +36,11 @@
   function blocksOf(w) {
     if (w.lyrics) return String(w.lyrics).split(/\n\s*\n/).map(function (p) { return ['s', p.split('\n').map(function (x) { return x.trim(); }).filter(Boolean)]; });
     if (EDITS['ly:' + w.title] != null) return txtToBlocks(EDITS['ly:' + w.title]);
-    return LY && LY[w.title] ? LY[w.title].b : null;
+    var k = lyKey(w); return k ? LY[k].b : null;
   }
 
+  function nrm(t) { return String(t || '').replace(/^דעם /, 'דער ').replace(/["'״׳\s\-–,.]/g, ''); }
+  function lyKey(w) { if (!LY) return null; if (LY[w.title]) return w.title; var nt = nrm(w.title), best = null; Object.keys(LY).forEach(function (k) { if (nrm(k) === nt && (!best || (w.tapeName && nrm(LY[k].tape).indexOf(nrm(w.tapeName)) >= 0))) best = k; }); return best; }
   function blocksToTxt(b) { return (b || []).map(function (x) { return x[0] === 'l' ? '## ' + x[1] : x[0] === 'p' ? '> ' + x[1] : x[1].join('\n'); }).join('\n\n'); }
   function txtToBlocks(t) { return String(t).split(/\n\s*\n/).map(function (p) { p = p.trim(); if (!p) return null; if (p.indexOf('## ') === 0) return ['l', p.slice(3).trim()]; if (p.indexOf('> ') === 0) return ['p', p.slice(2).trim()]; return ['s', p.split('\n').map(function (x) { return x.trim(); }).filter(Boolean)]; }).filter(Boolean); }
   /* ---------- hero + audio ---------- */
@@ -46,7 +48,7 @@
   var fmt = function (s) { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   /* ביצועים יפים (מתיקיית הדרייב) לפי שם הניגון */
   var PERF = {}; /* נטען מהשרת אחרי הכניסה */
-  function perfOf(w) { return w && (PERF[w.title] || (w.perf ? [['ביצוע יפה', w.perf]] : null)); }
+  function perfOf(w) { if (!w) return null; var pk = PERF[w.title] ? w.title : Object.keys(PERF).find(function (k) { return nrm(k) === nrm(w.title); }); return (pk && PERF[pk]) || (w.perf ? [['ביצוע יפה', w.perf]] : null); }
   function stopOthers(keep) { Array.prototype.slice.call(document.querySelectorAll('audio')).concat(window.__nigunAudios || []).forEach(function (a) { if (a && a !== keep && !a.paused) a.pause(); }); }
   document.addEventListener('play', function (e) { if (e.target && e.target.tagName === 'AUDIO') stopOthers(e.target); }, true);
   function perfBox(w, box) {
@@ -156,29 +158,30 @@
   ['contextmenu', 'copy'].forEach(function (ev) { $('readerBody').addEventListener(ev, function (e) { if (!editing) e.preventDefault(); }); });
 
   var RC = [], RW = null, RLast = -1;
+  function RA() { return (RW && RW.player) || audio; }
   function rTimes() {
     var tot = RC.reduce(function (a, c) { return a + c.querySelectorAll('br').length + 1; }, 0) || 1, acc = 0, TM = null;
     try { TM = JSON.parse(EDITS['tm:' + RW.title] || 'null'); } catch (e) {}
-    return RC.map(function (c, i) { var t = (TM && TM.length === RC.length) ? TM[i] : acc / tot * (audio.duration || 0); acc += c.querySelectorAll('br').length + 1; return t; });
+    return RC.map(function (c, i) { var t = (TM && TM.length === RC.length) ? TM[i] : acc / tot * (RA().duration || 0); acc += c.querySelectorAll('br').length + 1; return t; });
   }
   function rSync() {
-    if ($('readerModal').hidden || !RW || !RC.length || audio.getAttribute('src') !== RW.audio) return;
-    var T = rTimes(), t = audio.currentTime, idx = -1; for (var i = 0; i < T.length; i++) if (t >= T[i]) idx = i;
+    if ($('readerModal').hidden || !RW || !RC.length || RA().getAttribute('src') !== RW.audio) return;
+    var T = rTimes(), t = RA().currentTime, idx = -1; for (var i = 0; i < T.length; i++) if (t >= T[i]) idx = i;
     if (idx === RLast) return; RLast = idx;
     RC.forEach(function (c, i) { c.classList.toggle('now', i === idx); c.classList.toggle('past', i < idx); });
-    if (idx >= 0 && !audio.paused) RC[idx].scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (idx >= 0 && !RA().paused) RC[idx].scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
-  audio.addEventListener('timeupdate', rSync);
+  RA().addEventListener('timeupdate', rSync);
   $('readerBody').addEventListener('click', function (e) {
     var c = e.target.closest && e.target.closest('.ly-chunk'); if (!c || editing || !RW || !RW.audio) return;
-    var i = +c.getAttribute('data-i'), go = function () { var T = rTimes(); audio.currentTime = (T[i] || 0) + 0.05; RLast = -2; audio.play().catch(function () {}); };
-    if (audio.getAttribute('src') !== RW.audio) { audio.setAttribute('src', RW.audio); audio.addEventListener('loadedmetadata', go, { once: true }); audio.load(); } else if (audio.readyState >= 1) go(); else audio.addEventListener('loadedmetadata', go, { once: true });
+    var i = +c.getAttribute('data-i'), go = function () { var T = rTimes(); RA().currentTime = (T[i] || 0) + 0.05; RLast = -2; RA().play().catch(function () {}); };
+    if (RA().getAttribute('src') !== RW.audio) { RA().setAttribute('src', RW.audio); RA().addEventListener('loadedmetadata', go, { once: true }); RA().load(); } else if (RA().readyState >= 1) go(); else RA().addEventListener('loadedmetadata', go, { once: true });
   });
   function openReader(n) {
     var w = byN(n); if (!w) return;
     var b = blocksOf(w); RC = []; RW = w;
     $('readerTitle').textContent = w.title;
-    var body = [el('p', { cls: 'note-small', text: 'ניגון ' + w.n + ' · קלטת ' + w.tape + ' · ניגון ' + w.i + ' בקלטת' + (w.page ? ' · ' + pageTxt(w) : '') })];
+    var body = [el('p', { cls: 'note-small', text: (w.arch ? '' : 'ניגון ' + w.n + ' · ') + 'קלטת ' + w.tape + ' · ניגון ' + w.i + ' בקלטת' + (w.page ? ' · ' + pageTxt(w) : '') })];
     if (!b) body.push(el('p', { text: 'המילים של הניגון הזה עוד לא הועלו.' }));
     else b.forEach(function (x) {
       if (x[0] === 'p') body.push(el('p', { style: 'font-style:italic;color:var(--mute);font-size:15px;line-height:1.8' }, lines(String(x[1]).split(/\s*\/\s*/).filter(Boolean))));
@@ -583,7 +586,7 @@
       '.ft{display:flex;justify-content:space-between;align-items:center;border-top:2px solid #e2b33c;padding-top:5px;margin-top:6px;font-size:12px;color:#6d5a60}.ft b{color:#5b1a2e;font-size:15px}' +
       '@media screen{body{background:#eee;padding:16px}.pg{background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.15);padding:9mm;width:210mm;height:297mm}.bar{text-align:center;margin-bottom:12px}.bar button{font:inherit;font-size:16px;padding:8px 22px;border-radius:999px;border:0;background:#e2b33c;color:#5b1a2e;font-weight:700;cursor:pointer}}@media print{.bar{display:none}}' +
       '</style></head><body><div class="bar"><button onclick="print()">🖨️ הדפסה</button></div><div class="pg">' +
-      '<div class="hd"><img src="' + base + 'zeide.jpg" alt=""><div class="mid"><div class="k">ניגון השבוע · ' + w.n + '</div><h1>' + E(w.title) + '</h1><div class="s">פרשת ' + E(w.parsha) + (w.date ? ' · ' + E(w.date) : '') + '</div></div>' +
+      '<div class="hd"><img src="' + base + 'zeide.jpg" alt=""><div class="mid"><div class="k">' + (w.arch ? 'מניגוני זיידי' : 'ניגון השבוע · ' + w.n) + '</div><h1>' + E(w.title) + '</h1><div class="s">' + (w.arch ? 'ר\' יום טוב עהרליך זצ"ל' : 'פרשת ' + E(w.parsha) + (w.date ? ' · ' + E(w.date) : '')) + '</div></div>' +
       '<div class="tp">' + (coverOf(w.tape) ? '<img class="tpc" src="' + new URL(coverOf(w.tape), location.href).href + '" alt="">' : '') + '<b>קלטת ' + E(w.tape) + '</b>ניגון ' + E(w.i) + ' מתוך ' + E(w.of) + (w.page ? '<br>' + E(pageTxt(w)) : '') + '</div></div><div class="rule"></div>' +
       '<div class="bd" id="bd">' + body + '</div>' +
       '<div class="ft"><span>ניגוני ר\' יום טוב עהרליך זצ"ל</span><b>שבת שלום ומבורך!</b><span>ניגון השבוע · אתר המשפחה</span></div></div>' +
@@ -602,6 +605,7 @@
     win.addEventListener('beforeprint', fit);
   }
   $('heroPrintBtn').addEventListener('click', function () { printSheet(cur().n); });
+  window.nigunTools = { reader: openReader, karaoke: openKaraoke, perf: openPerf, print: printSheet, sync: rSync, hasLyrics: function (w) { loadLyrics(); return !!blocksOf(w); }, hasPerf: function (w) { return !!perfOf(w); }, lyReady: function () { return !!(LY && Object.keys(LY).length); }, cover: coverOf };
 
   /* ---------- בחירת רמה לניגון מההיסטוריה ---------- */
   function pickMark(w, v, set) {

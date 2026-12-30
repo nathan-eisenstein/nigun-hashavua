@@ -75,9 +75,11 @@
   if (!calm) document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.btn, .level-btn, .mp, .play-circle-btn, .history-card');
     if (!b) return;
-    for (var i = 0; i < 7; i++) {
+    var big = b.classList.contains('level-btn') || b.classList.contains('mp');
+    if (big) { b.classList.remove('celebrate'); void b.offsetWidth; b.classList.add('celebrate'); }
+    for (var i = 0; i < (big ? 22 : 7); i++) {
       var s = document.createElement('span'); s.className = 'spark'; s.textContent = NOTES[i % 4];
-      var ang = Math.random() * Math.PI * 2, d = 30 + Math.random() * 40;
+      var ang = Math.random() * Math.PI * 2, d = (big ? 50 : 30) + Math.random() * (big ? 90 : 40);
       s.style.left = e.clientX + 'px'; s.style.top = e.clientY + 'px';
       s.style.setProperty('--dx', Math.cos(ang) * d + 'px'); s.style.setProperty('--dy', (Math.sin(ang) * d - 20) + 'px');
       document.body.append(s); setTimeout(function (x) { x.remove(); }.bind(null, s), 900);
@@ -93,8 +95,9 @@
   /* 6. גלי מוזיקה כשמתנגן משהו */
   var eq = document.createElement('span'); eq.className = 'eq'; eq.setAttribute('aria-hidden', 'true'); eq.innerHTML = '<i></i><i></i><i></i><i></i>';
   var tt = document.getElementById('trackTitle'); if (tt) tt.prepend(eq);
-  function playing() { var on = Array.prototype.some.call(document.querySelectorAll('audio'), function (a) { return !a.paused; }); document.body.classList.toggle('is-playing', on); }
+  function playing() { var all = Array.prototype.slice.call(document.querySelectorAll('audio')).concat(window.__nigunAudios || []); var on = all.some(function (a) { return a && !a.paused; }); document.body.classList.toggle('is-playing', on); }
   ['play', 'pause', 'ended'].forEach(function (ev) { document.addEventListener(ev, function () { setTimeout(playing, 30); }, true); });
+  window.__nigunPlaying = function () { setTimeout(playing, 30); };
   new MutationObserver(function () { var t2 = document.getElementById('trackTitle'); if (t2 && !t2.contains(eq)) t2.prepend(eq); }).observe(document.getElementById('trackTitle') || document.body, { childList: true });
 
   /* 7. תמונת זיידי זזה קלות עם העכבר */

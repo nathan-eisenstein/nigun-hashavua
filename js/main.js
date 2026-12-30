@@ -83,6 +83,8 @@
     if (has && audio.getAttribute('src') !== w.audio) { audio.setAttribute('src', w.audio); }
     if (!has) { audio.removeAttribute('src'); $('timeDuration').textContent = ''; }
     perfBox(w, $('heroPerf'));
+    $('vinylLabel').style.backgroundImage = 'url("' + (coverOf(w.tape) || 'zeide.jpg') + '")';
+    drawBehind();
     var P = perfOf(w), la = $('learnAudio');
     $('learnBox').hidden = !P;
     $('heroPerfBtn').style.display = P ? '' : 'none';
@@ -101,6 +103,32 @@
     if (!audio.getAttribute('src')) { $('trackSub').textContent = 'ההקלטה של הניגון הזה תעלה בקרוב'; return; }
     if (audio.paused) audio.play().catch(function () {}); else audio.pause();
   });
+  window.__nigunAudios = [audio];
+  function playState() { var on = audio && !audio.paused; document.querySelector('.player-box').classList.toggle('spinning', on); if (window.__nigunPlaying) window.__nigunPlaying(); }
+  ['play', 'pause', 'ended'].forEach(function (ev) { audio.addEventListener(ev, playState); });
+  $('vinyl').addEventListener('click', function () { $('playBtn').click(); });
+  /* גלי קול */
+  var vctx = null, vAn = null, vData = null, vRaf = 0;
+  function sameOrigin(u) { try { return new URL(u, location.href).origin === location.origin; } catch (e) { return false; } }
+  function vizInit() {
+    if (vctx || !window.AudioContext && !window.webkitAudioContext) return;
+    if (!sameOrigin(audio.currentSrc || audio.src)) return;
+    try { vctx = new (window.AudioContext || window.webkitAudioContext)(); var src = vctx.createMediaElementSource(audio); vAn = vctx.createAnalyser(); vAn.fftSize = 128; vAn.smoothingTimeConstant = .8; src.connect(vAn); vAn.connect(vctx.destination); vData = new Uint8Array(vAn.frequencyBinCount); } catch (e) { vctx = null; vAn = null; }
+  }
+  function vizDraw() {
+    var c = $('viz'), g = c.getContext('2d'), W = c.width = c.clientWidth * (window.devicePixelRatio || 1), H = c.height = 46 * (window.devicePixelRatio || 1);
+    g.clearRect(0, 0, W, H); var N = 40, bw = W / N, t = performance.now() / 1000;
+    if (vAn) vAn.getByteFrequencyData(vData);
+    var grd = g.createLinearGradient(0, H, 0, 0); grd.addColorStop(0, '#b07d1a'); grd.addColorStop(1, '#f6dfa0'); g.fillStyle = grd;
+    for (var i = 0; i < N; i++) {
+      var k = Math.abs(i - N / 2) / (N / 2), v;
+      if (vAn) v = vData[Math.floor(k * vData.length * .7)] / 255; else v = (Math.sin(t * 5 + i * .7) * .5 + .5) * (Math.sin(t * 2.3 + i * .31) * .3 + .6);
+      var h = Math.max(2, v * H * .95); g.globalAlpha = .55 + v * .45;
+      var x = i * bw + bw * .2, r = Math.min(3, bw * .3); g.beginPath(); if (g.roundRect) g.roundRect(x, H - h, bw * .6, h, r); else g.rect(x, H - h, bw * .6, h); g.fill();
+    }
+    if (!audio.paused) vRaf = requestAnimationFrame(vizDraw); else { cancelAnimationFrame(vRaf); }
+  }
+  audio.addEventListener('play', function () { vizInit(); if (vctx && vctx.state === 'suspended') vctx.resume(); cancelAnimationFrame(vRaf); vRaf = requestAnimationFrame(vizDraw); });
   audio.addEventListener('play', function () { $('playBtn').textContent = '❚❚'; });
   audio.addEventListener('pause', function () { $('playBtn').textContent = '▶'; });
   audio.addEventListener('loadedmetadata', function () { $('timeDuration').textContent = fmt(audio.duration); });
@@ -130,17 +158,37 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') ['readerModal', 'karaokeModal', 'nudgeModal', 'perfModal', 'markModal', 'cheerModal'].forEach(function (id) { if (!$(id).hidden) closeM(id); }); });
   ['contextmenu', 'copy'].forEach(function (ev) { $('readerBody').addEventListener(ev, function (e) { if (!editing) e.preventDefault(); }); });
 
+  var RC = [], RW = null, RLast = -1;
+  function rTimes() {
+    var tot = RC.reduce(function (a, c) { return a + c.querySelectorAll('br').length + 1; }, 0) || 1, acc = 0, TM = null;
+    try { TM = JSON.parse(EDITS['tm:' + RW.title] || 'null'); } catch (e) {}
+    return RC.map(function (c, i) { var t = (TM && TM.length === RC.length) ? TM[i] : acc / tot * (audio.duration || 0); acc += c.querySelectorAll('br').length + 1; return t; });
+  }
+  function rSync() {
+    if ($('readerModal').hidden || !RW || !RC.length || audio.getAttribute('src') !== RW.audio) return;
+    var T = rTimes(), t = audio.currentTime, idx = -1; for (var i = 0; i < T.length; i++) if (t >= T[i]) idx = i;
+    if (idx === RLast) return; RLast = idx;
+    RC.forEach(function (c, i) { c.classList.toggle('now', i === idx); c.classList.toggle('past', i < idx); });
+    if (idx >= 0 && !audio.paused) RC[idx].scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  audio.addEventListener('timeupdate', rSync);
+  $('readerBody').addEventListener('click', function (e) {
+    var c = e.target.closest && e.target.closest('.ly-chunk'); if (!c || editing || !RW || !RW.audio) return;
+    var i = +c.getAttribute('data-i'), go = function () { var T = rTimes(); audio.currentTime = (T[i] || 0) + 0.05; RLast = -2; audio.play().catch(function () {}); };
+    if (audio.getAttribute('src') !== RW.audio) { audio.setAttribute('src', RW.audio); audio.addEventListener('loadedmetadata', go, { once: true }); audio.load(); } else if (audio.readyState >= 1) go(); else audio.addEventListener('loadedmetadata', go, { once: true });
+  });
   function openReader(n) {
     var w = byN(n); if (!w) return;
-    var b = blocksOf(w);
+    var b = blocksOf(w); RC = []; RW = w;
     $('readerTitle').textContent = w.title;
     var body = [el('p', { cls: 'note-small', text: 'ניגון ' + w.n + ' · קלטת ' + w.tape + ' · ניגון ' + w.i + ' בקלטת' + (w.page ? ' · ' + pageTxt(w) : '') })];
     if (!b) body.push(el('p', { text: 'המילים של הניגון הזה עוד לא הועלו.' }));
     else b.forEach(function (x) {
       if (x[0] === 'p') body.push(el('p', { style: 'font-style:italic;color:var(--mute);font-size:15px;line-height:1.8' }, lines(String(x[1]).split(/\s*\/\s*/).filter(Boolean))));
       else if (x[0] === 'l') body.push(el('h4', { style: 'margin:20px 0 4px;color:var(--wine)', text: x[1] }));
-      else body.push(el('div', { cls: 'lyrics-stanza' }, lines(x[1])));
+      else { var st = el('div', { cls: 'lyrics-stanza' }); for (var ci = 0; ci < x[1].length; ci += 8) { var ch = el('div', { cls: 'ly-chunk', 'data-i': String(RC.length) }, lines(x[1].slice(ci, ci + 8))); RC.push(ch); st.append(ch); } body.push(st); }
     });
+    if (b && w.audio && RC.length) body.splice(1, 0, el('p', { cls: 'ly-live-hint', text: '🎵 כשהניגון מתנגן, הבית שמושרים עכשיו מודגש בזהב. לחיצה על בית מקפיצה אליו.' }));
     if (editing) {
       var ta = el('textarea', { cls: 'ly-edit' }); ta.value = blocksToTxt(b);
       var st = el('span', { cls: 'note-small' });
@@ -759,15 +807,22 @@
   /* ---------- מצב עריכה (מנהלים) ---------- */
   var editing = false, ORIG = {};
   document.querySelectorAll('[data-edit]').forEach(function (e) { ORIG[e.getAttribute('data-edit')] = e.innerHTML; });
+  function drawBehind() {
+    var w = cur(), b = $('behindText'); if (!w || !b) return; var k = 'behind' + w.n; b.setAttribute('data-edit', k);
+    if (document.activeElement !== b) b.innerHTML = EDITS['tx:' + k] || '';
+    $('behindBox').hidden = !(EDITS['tx:' + k] || (admin && editing));
+    if (editing) b.setAttribute('contenteditable', 'true');
+  }
   function applyEdits() {
     document.querySelectorAll('[data-edit]').forEach(function (e) { var k = 'tx:' + e.getAttribute('data-edit'); if (EDITS[k] != null && document.activeElement !== e) e.innerHTML = EDITS[k]; });
+    drawBehind();
   }
   function cleanHtml(h) { var d = document.createElement('div'); d.innerHTML = h; d.querySelectorAll('*').forEach(function (x) { if (['B', 'BR', 'STRONG', 'I', 'EM'].indexOf(x.tagName) < 0) x.replaceWith(document.createTextNode(x.textContent)); else Array.from(x.attributes).forEach(function (a) { x.removeAttribute(a.name); }); }); return d.innerHTML.trim(); }
   function saveEdit(k, v) { return api('saveEdit', { key: k, value: v }).then(function (j) { if (j && j.ok) { EDITS = j.edits || EDITS; return true; } return false; }).catch(function () { return false; }); }
   function setEditing(on) {
     editing = !!on; document.body.classList.toggle('editing', editing);
     document.querySelectorAll('[data-edit]').forEach(function (e) { if (editing) e.setAttribute('contenteditable', 'true'); else e.removeAttribute('contenteditable'); });
-    var t = $('editToggle'); if (t) t.textContent = editing ? '✓ סיום עריכה' : '✏️ מצב עריכה';
+    var t = $('editToggle'); if (t) t.textContent = editing ? '✓ סיום עריכה' : '✏️ מצב עריכה'; drawBehind();
   }
   document.querySelectorAll('[data-edit]').forEach(function (e) {
     e.addEventListener('blur', function () {

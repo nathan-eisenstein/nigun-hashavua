@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=38">
+  <link rel="stylesheet" href="css/style.css?v=39">
   <style>
     .two-picker{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
     .two-picker .level-btn{flex:1 1 180px}
@@ -101,6 +101,7 @@
         </div></div>
         <div class="player-box">
           <div class="player-inner">
+            <div class="vinyl-wrap" id="vinyl" title="לחצו לנגן"><div class="vinyl"><div class="vinyl-label" id="vinylLabel"></div><div class="vinyl-hole"></div></div><div class="tonearm"><span class="ta-head"></span></div></div>
             <button id="playBtn" class="play-circle-btn" aria-label="ניגון">▶</button>
             <div class="player-track-info">
               <span class="track-title" id="trackTitle"></span>
@@ -109,6 +110,7 @@
               <div style="display:flex;justify-content:space-between;font-size:12px;color:#d8c2c8;margin-top:4px;">
                 <span id="timeCurrent">0:00</span><span id="timeDuration"></span>
               </div>
+              <canvas id="viz" class="viz" width="600" height="46" aria-hidden="true"></canvas>
             </div>
           </div>
           <div class="player-actions">
@@ -129,6 +131,7 @@
           <audio id="learnAudio" preload="metadata" loop></audio>
         </div>
         <div class="perf" id="heroPerf" hidden></div>
+        <div class="behind" id="behindBox" hidden><h3 class="serif">📜 מאחורי הניגון</h3><div class="behind-txt" id="behindText" data-edit="behind" data-ph="מצב עריכה: כאן כותבים את הסיפור והרקע של הניגון הזה (רק אתה רואה את השורה הזו כשהיא ריקה)"></div></div>
         <a class="stories-link" href="#stories"><span class="sl-ic">💡</span><span><b data-edit="storiesLinkTitle">יש לכם סיפור או נקודה מעניינת על הניגון?</b><br><span data-edit="storiesLinkSub">שתפו בהארות על הניגון של השבוע</span></span><span class="sl-go">←</span></a>
       </div>
       <div class="hero-art">
@@ -424,7 +427,7 @@
 
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="js/config.js?v=9"></script>
-<script src="js/main.js?v=38"></script>
-<script src="js/fx.js?v=1"></script>
+<script src="js/main.js?v=39"></script>
+<script src="js/fx.js?v=2"></script>
 </body>
 </html>

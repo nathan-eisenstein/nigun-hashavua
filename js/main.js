@@ -32,7 +32,7 @@
 
   /* ---------- lyrics ---------- */
   var LY = null, EDITS = {};
-  function loadLyrics() { if (LY) return; LY = {}; fetch('lyrics.json').then(function (r) { return r.json(); }).then(function (j) { LY = j; }).catch(function () {}); }
+  function loadLyrics(tries) { if (LY && Object.keys(LY).length) return; LY = LY || {}; tries = tries || 0; fetch('lyrics.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { LY = j; }).catch(function () { if (tries < 6) setTimeout(function () { loadLyrics(tries + 1); }, 1500 * (tries + 1)); }); }
   function blocksOf(w) {
     if (w.lyrics) return String(w.lyrics).split(/\n\s*\n/).map(function (p) { return ['s', p.split('\n').map(function (x) { return x.trim(); }).filter(Boolean)]; });
     if (EDITS['ly:' + w.title] != null) return txtToBlocks(EDITS['ly:' + w.title]);
@@ -45,21 +45,7 @@
   var audio = new Audio(); audio.preload = 'none';
   var fmt = function (s) { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   /* ביצועים יפים (מתיקיית הדרייב) לפי שם הניגון */
-  var PERF = {
-    "דער נייער ניגון": [["ביצוע מוקלט", "audio/perf/p7.mp3"]],
-    "מען זוכט דעם בעל שם": [["ביצוע מוקלט", "audio/perf/p8.mp3"]],
-    "געפונען דעם בעל שם": [["ביצוע מוקלט", "audio/perf/p9.mp3"]],
-    "די שטילע חתונה": [["ביצוע מוקלט", "audio/perf/p10a.mp3"], ["ביצוע מוקלט", "audio/perf/p10b.mp3"]],
-    "אין די בערג": [["ביצוע מוקלט", "audio/perf/p11.mp3"]],
-    "דער בעל שם'ס רבי": [["ביצוע מוקלט", "audio/perf/p12a.mp3"], ["ביצוע מוקלט", "audio/perf/p12b.mp3"]],
-    "ער פארשטייט נישט זיין שוואגער": [["ביצוע מוקלט", "audio/perf/p13.mp3"]],
-    "ישועות": [["ביצוע מוקלט", "audio/perf/p14.mp3"]],
-    "נאך גארנישט געלערנט": [["עם זיידי – ביצוע מוקלט"ב כסלו", "audio/perf/p15.mp3"]],
-    "וואו איז דער צדיק": [["ביצוע מוקלט", "audio/perf/pm2.mp3"]],
-    "א מאמעס הארץ": [["מתוך האלבום \"אידישע אוצרות\"", "audio/perf/pm6.mp3"]],
-    "אמונה פשוטה": [["ביצוע מוקלט", "audio/perf/pm7.mp3"]],
-    "סור מרע ועשה טוב": [["ביצוע מוקלט", "audio/perf/pm9.mp3"]]
-  };
+  var PERF = {}; /* נטען מהשרת אחרי הכניסה */
   function perfOf(w) { return w && (PERF[w.title] || (w.perf ? [['ביצוע יפה', w.perf]] : null)); }
   function stopOthers(keep) { Array.prototype.slice.call(document.querySelectorAll('audio')).concat(window.__nigunAudios || []).forEach(function (a) { if (a && a !== keep && !a.paused) a.pause(); }); }
   document.addEventListener('play', function (e) { if (e.target && e.target.tagName === 'AUDIO') stopOthers(e.target); }, true);
@@ -350,6 +336,7 @@
       .catch(function (e) { busy = false; if (e.message !== 'auth') msg('אין חיבור. נסו שוב.'); return null; });
   }
   function signOut(silent) {
+    try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ clear: true }); } catch (e) {}
     document.body.classList.remove('needreg'); tok = null; me = null; admin = false; approved = false; pending = false; loaded = false; lock(true);
     try { sessionStorage.removeItem('nigun_tok'); localStorage.removeItem('nigun_sess'); localStorage.removeItem('nigun_ok'); if (!silent) localStorage.removeItem('nigun_known'); } catch (e) {}
     document.body.classList.remove('connecting'); setEditing(false); $('editToggle').style.display = 'none';
@@ -403,6 +390,8 @@
     api('me').then(function (j) {
       if (!j.ok) { box.replaceChildren(el('p', { text: 'אין חיבור לשרת. נסו לרענן.' })); return; }
       me = j.me; admin = !!j.admin; approved = !!j.approved; pending = !!j.pending; email = j.email || ''; loaded = true; var needReg = approved && !admin && !me; document.body.classList.toggle('needreg', needReg); if (needReg) { $('gateRegWho').textContent = 'נכנסתם עם ' + (j.email || ''); $('gateRegMsg').textContent = ''; } lock(!(approved || admin) || needReg); document.body.classList.remove('connecting'); try { if (email) localStorage.setItem('nigun_known', '1'); } catch (e) {}
+      if (j.perf) { PERF = j.perf; drawHero(); }
+      if (approved && j.sess) swTok(j.sess);
       try { if (j.sess) { tok = j.sess; localStorage.setItem('nigun_sess', j.sess); localStorage.setItem('nigun_ok', '1'); } else { localStorage.removeItem('nigun_sess'); localStorage.removeItem('nigun_ok'); } } catch (e) {}
       EDITS = j.edits || {}; applyEdits(); WHO = j.who || null; drawWho(); STORIES = j.stories || []; drawStories(); $('editToggle').style.display = admin ? '' : 'none';
 
@@ -913,6 +902,17 @@
   }
   $('testMailBtn').addEventListener('click', function () { $('testMailMsg').textContent = 'שולח…'; api('testMail').then(function (j) { $('testMailMsg').textContent = j.ok ? 'נשלח ✓ בדקו את תיבת המייל שלכם' : 'השליחה נכשלה'; }).catch(function () { $('testMailMsg').textContent = 'אין חיבור'; }); });
 
+  /* ---------- שומר ההקלטות ---------- */
+  function swTok(t) { if (!('serviceWorker' in navigator)) return; navigator.serviceWorker.ready.then(function (r) { (navigator.serviceWorker.controller || r.active).postMessage({ tok: t, api: CFG.API_URL }); }).catch(function () {}); }
+  if ('serviceWorker' in navigator && READY) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+    navigator.serviceWorker.addEventListener('controllerchange', function () { if (tok && localStorage.getItem('nigun_ok') === '1') swTok(tok); });
+    try { var t0 = localStorage.getItem('nigun_sess'); if (t0 && localStorage.getItem('nigun_ok') === '1') swTok(t0); } catch (e) {}
+  }
+  /* מצב טעינה בנגן */
+  ['loadstart', 'waiting'].forEach(function (ev) { audio.addEventListener(ev, function () { if (!audio.paused || ev === 'waiting') $('playBtn').classList.add('loading'); }); });
+  ['playing', 'pause', 'canplay', 'error'].forEach(function (ev) { audio.addEventListener(ev, function () { $('playBtn').classList.remove('loading'); }); });
+  audio.addEventListener('error', function () { if (audio.__retry) return; audio.__retry = true; setTimeout(function () { var s0 = audio.getAttribute('src'); if (s0) { audio.load(); audio.play().catch(function () {}); } setTimeout(function () { audio.__retry = false; }, 4000); }, 1500); });
   /* ---------- start ---------- */
   function drawAll() { drawHero(); drawArchive(); drawTrack(); if (admin) drawBoard(); }
   drawAll();

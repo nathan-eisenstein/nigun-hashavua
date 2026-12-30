@@ -602,7 +602,7 @@
       '.bd h3{break-after:avoid;margin:0 0 4px;padding-bottom:2px;font-size:1.15em;color:#5b1a2e;border-bottom:1.5px solid #e2b33c;display:inline-block}' +
       '.bd .st{margin:0 0 .7em;break-inside:avoid}.bd .pr{margin:0 0 .6em;font-size:.82em;font-style:italic;color:#6d5a60;break-inside:avoid}' +
       '.ft{display:flex;justify-content:space-between;align-items:center;border-top:2px solid #e2b33c;padding-top:5px;margin-top:6px;font-size:12px;color:#6d5a60}.ft b{color:#5b1a2e;font-size:15px}' +
-      '@media screen{body{background:#eee;padding:16px}.pg{background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.15);padding:9mm;width:210mm;height:297mm}.bar{text-align:center;margin-bottom:12px}.bar button{font:inherit;font-size:16px;padding:8px 22px;border-radius:999px;border:0;background:#e2b33c;color:#5b1a2e;font-weight:700;cursor:pointer}}@media print{.bar{display:none}}' +
+      'body{-webkit-user-select:none;user-select:none}.prep .pg{visibility:hidden}.prep .bar button{display:none}.prep .bar:after{content:"מכינים את הדף להדפסה…";font-size:18px;color:#5b1a2e}'+'@media screen{body{background:#eee;padding:16px}.pg{background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.15);padding:9mm;width:210mm;height:297mm}.bar{text-align:center;margin-bottom:12px}.bar button{font:inherit;font-size:16px;padding:8px 22px;border-radius:999px;border:0;background:#e2b33c;color:#5b1a2e;font-weight:700;cursor:pointer}}@media print{.bar{display:none}}' +
       '</style></head><body><div class="bar"><button onclick="print()">🖨️ הדפסה</button></div><div class="pg">' +
       '<div class="hd"><img src="' + base + 'zeide.jpg" alt=""><div class="mid"><div class="k">' + (w.arch ? 'מניגוני זיידי' : 'ניגון השבוע · ' + dn(w.n)) + '</div><h1>' + E(w.title) + '</h1><div class="s">' + (w.arch ? 'ר\' יום טוב עהרליך זצ"ל' : 'פרשת ' + E(w.parsha) + (w.date ? ' · ' + E(w.date) : '')) + '</div></div>' +
       '<div class="tp">' + (coverOf(w.tape) ? '<img class="tpc" src="' + new URL(coverOf(w.tape), location.href).href + '" alt="">' : '') + '<b>קלטת ' + E(w.tape) + '</b>ניגון ' + E(w.i) + ' מתוך ' + E(w.of) + (w.page ? '<br>' + E(pageTxt(w)) : '') + '</div></div><div class="rule"></div>' +
@@ -618,9 +618,39 @@
       for (var c = 1; c <= 3 && !best; c++) { bd.style.columnCount = c; for (var f = 20; f >= 9; f -= 0.5) { bd.style.fontSize = f + 'px'; if (fits()) { if (c === 1 && f < 15) break; best = [c, f]; break; } } }
       if (!best) { bd.style.columnCount = 3; bd.style.fontSize = '9px'; }
     };
-    var tries = 0, go = function () { fit(); var im = win.document.images[0], ready = !im || im.complete; if (++tries < 3 || (!ready && tries < 10)) setTimeout(go, 500); else win.print(); };
+    /* הדף מודפס כתמונה בלבד, כדי שגם PDF שנשמר ממנו לא יכיל טקסט שאפשר להעתיק */
+    var toData = function (u) { return fetch(u).then(function (r) { return r.blob(); }).then(function (bl) { return new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.readAsDataURL(bl); }); }); };
+    var raster = function () {
+      var d = win.document, pg = d.querySelector('.pg'); if (!pg) return;
+      var css = d.querySelector('style').textContent, chars = Array.from(new Set(pg.textContent.replace(/\s/g, ''))).join('');
+      var fontP = fetch('https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&display=block&text=' + encodeURIComponent(chars + ' ')).then(function (r) { return r.text(); }).then(function (t) {
+        var us = t.match(/url\([^)]+\)/g) || [];
+        return Promise.all(us.map(function (u) { return toData(u.slice(4, -1).replace(/['"]/g, '')).then(function (du) { return [u, 'url(' + du + ')']; }); })).then(function (ps) { ps.forEach(function (x) { t = t.split(x[0]).join(x[1]); }); return t; });
+      }).catch(function () { return ''; });
+      var cl = pg.cloneNode(true), ims = Array.prototype.slice.call(cl.querySelectorAll('img'));
+      var imgP = Promise.all(ims.map(function (im) { return toData(im.src).then(function (du) { im.setAttribute('src', du); }).catch(function () { im.remove(); }); }));
+      Promise.all([fontP, imgP]).then(function (r) {
+        var X = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="794" height="1123"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" dir="rtl" lang="he" style="margin:0;font-family:\'Frank Ruhl Libre\',David,serif;color:#22141a"><style>' + X(r[0] + css + '.pg{box-shadow:none!important;margin:0!important;visibility:visible!important}') + '</style>' + new XMLSerializer().serializeToString(cl) + '</div></foreignObject></svg>';
+        var img = new Image();
+        img.onload = function () {
+          setTimeout(function () {
+            var S = 3, cv = d.createElement('canvas'); cv.width = 794 * S; cv.height = 1123 * S;
+            var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.scale(S, S); cx.drawImage(img, 0, 0);
+            cv.style.cssText = 'display:block;width:210mm;height:297mm;margin:0 auto;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.15)';
+            pg.remove(); d.body.appendChild(cv); d.body.classList.remove('prep');
+            var st = d.createElement('style'); st.textContent = '@page{size:A4;margin:0}@media print{body{padding:0!important;background:#fff!important}canvas{box-shadow:none!important}}'; d.head.appendChild(st);
+            setTimeout(function () { win.print(); }, 300);
+          }, 250);
+        };
+        img.onerror = function () { pg.remove(); d.body.classList.remove('prep'); d.querySelector('.bar').textContent = 'לא הצלחנו להכין את הדף בדפדפן הזה. נסו בכרום.'; };
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      });
+    };
+    win.document.body.classList.add('prep');
+    ['contextmenu', 'selectstart', 'dragstart', 'copy'].forEach(function (ev) { win.document.addEventListener(ev, function (e) { e.preventDefault(); }); });
+    var tries = 0, go = function () { fit(); var im = win.document.images[0], ready = !im || im.complete; if (++tries < 3 || (!ready && tries < 10)) setTimeout(go, 500); else raster(); };
     setTimeout(go, 300);
-    win.addEventListener('beforeprint', fit);
   }
   $('heroPrintBtn').addEventListener('click', function () { printSheet(cur().n); });
   window.nigunTools = { reader: openReader, karaoke: openKaraoke, perf: openPerf, print: printSheet, sync: rSync, hasLyrics: function (w) { loadLyrics(); return !!blocksOf(w); }, hasPerf: function (w) { return !!perfOf(w); }, lyReady: function () { return !!(LY && Object.keys(LY).length); }, cover: coverOf };

@@ -161,6 +161,12 @@
   document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { closeM(b.getAttribute('data-close')); }); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') ['readerModal', 'karaokeModal', 'nudgeModal', 'perfModal', 'markModal', 'cheerModal'].forEach(function (id) { if (!$(id).hidden) closeM(id); }); });
   ['contextmenu', 'copy'].forEach(function (ev) { $('readerBody').addEventListener(ev, function (e) { if (!editing) e.preventDefault(); }); });
+  /* בלי הורדות: אין תפריט לחיצה ימנית, העתקה או גרירה של מילים, הקלטות ותמונות */
+  document.addEventListener('contextmenu', function (e) { if (editing) return; var t = e.target; if (t.closest && t.closest('input,textarea,[contenteditable="true"]')) return; e.preventDefault(); });
+  ['copy', 'cut'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (editing) return; var t = e.target; if (t && t.closest && t.closest('input,textarea')) return; if (t && t.closest && t.closest('.modal-overlay,.karaoke-stage,#readerBody,.song-card,.hero,.rec-archive,.sp-section')) e.preventDefault(); }); });
+  document.addEventListener('dragstart', function (e) { if (e.target && (e.target.tagName === 'IMG' || e.target.tagName === 'AUDIO')) e.preventDefault(); });
+  document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) e.preventDefault(); });
+  [audio].concat(window.__nigunAudios || []).forEach(function (x) { try { x.setAttribute('controlsList', 'nodownload'); } catch (e) {} });
 
   var RC = [], RW = null, RLast = -1;
   function RA() { return (RW && RW.player) || audio; }
@@ -343,12 +349,12 @@
   }
   function call(action, data) {
     if (busy) return Promise.resolve(null); busy = true; msg('שומר…');
-    return api(action, data).then(function (j) { busy = false; if (j && j.who) { WHO = j.who; drawWho(); } if (!j.ok) { msg(j.error === 'notapproved' ? 'הכתובת הזו עוד לא מורשית. פנו למנהל האתר.' : 'השמירה נכשלה, נסו שוב.'); return null; } msg('נשמר ✓'); return j; })
+    return api(action, data).then(function (j) { busy = false; if (j && j.who) { WHO = j.who; drawWho(); } if (!j.ok) { msg(j.error === 'notapproved' ? 'הכתובת הזו עוד לא מורשית. פנו למנהל האתר.' : j.error === 'locked' ? lockTxt() : 'השמירה נכשלה, נסו שוב.'); return null; } msg('נשמר ✓'); return j; })
       .catch(function (e) { busy = false; if (e.message !== 'auth') msg('אין חיבור. נסו שוב.'); return null; });
   }
   function signOut(silent) {
     try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ clear: true }); } catch (e) {}
-    document.body.classList.remove('needreg'); tok = null; me = null; admin = false; approved = false; pending = false; loaded = false; lock(true);
+    document.body.classList.remove('needreg'); tok = null; me = null; admin = false; approved = false; pending = false; loaded = false; lock(true); try { localStorage.removeItem('nigun_weeks'); } catch (e) {}
     try { sessionStorage.removeItem('nigun_tok'); localStorage.removeItem('nigun_sess'); localStorage.removeItem('nigun_ok'); if (!silent) localStorage.removeItem('nigun_known'); } catch (e) {}
     document.body.classList.remove('connecting'); setEditing(false); $('editToggle').style.display = 'none';
     $('userBadgeContainer').style.display = 'none'; $('adminSection').style.display = 'none'; if (window.nigunRecs) window.nigunRecs.init(null); if (window.nigunSpecial) window.nigunSpecial.draw();
@@ -400,7 +406,7 @@
     box.replaceChildren(el('p', { text: 'טוען…' }));
     api('me').then(function (j) {
       if (!j.ok) { box.replaceChildren(el('p', { text: 'אין חיבור לשרת. נסו לרענן.' })); return; }
-      if (j.oldWeeks && j.oldWeeks.length) setTimeout(function () { setWeeks(j.oldWeeks); }, 0); me = j.me; admin = !!j.admin; approved = !!j.approved; pending = !!j.pending; email = j.email || ''; loaded = true; setTimeout(drawArchive, 0); if (window.nigunSpecial) setTimeout(window.nigunSpecial.draw, 0); var needReg = approved && !admin && !me; document.body.classList.toggle('needreg', needReg); if (needReg) { $('gateRegWho').textContent = 'נכנסתם עם ' + (j.email || ''); $('gateRegMsg').textContent = ''; } lock(!(approved || admin) || needReg); document.body.classList.remove('connecting'); try { if (email) localStorage.setItem('nigun_known', '1'); } catch (e) {}
+      if ((j.weeks && j.weeks.length) || (j.oldWeeks && j.oldWeeks.length)) { var nw = (j.weeks || []).concat(j.oldWeeks || []); setTimeout(function () { setWeeks(nw); }, 0); try { if (j.weeks && j.weeks.length) localStorage.setItem('nigun_weeks', JSON.stringify({ weeks: j.weeks, texts: {} })); } catch (e) {} } me = j.me; admin = !!j.admin; approved = !!j.approved; pending = !!j.pending; email = j.email || ''; loaded = true; setTimeout(drawArchive, 0); if (window.nigunSpecial) setTimeout(window.nigunSpecial.draw, 0); var needReg = approved && !admin && !me; document.body.classList.toggle('needreg', needReg); if (needReg) { $('gateRegWho').textContent = 'נכנסתם עם ' + (j.email || ''); $('gateRegMsg').textContent = ''; } lock(!(approved || admin) || needReg); document.body.classList.remove('connecting'); try { if (email) localStorage.setItem('nigun_known', '1'); } catch (e) {}
       if (j.perf) { PERF = j.perf; drawHero(); }
       if (approved && j.sess) swTok(j.sess);
       try { if (j.sess) { tok = j.sess; localStorage.setItem('nigun_sess', j.sess); localStorage.setItem('nigun_ok', '1'); } else { localStorage.removeItem('nigun_sess'); localStorage.removeItem('nigun_ok'); } } catch (e) {}
@@ -685,10 +691,10 @@
   }
   function nowIL() { var p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
     return { d: p.year + '-' + p.month + '-' + p.day, h: parseInt(p.hour, 10) }; }
-  /* צאת השבת לפי מקום המגורים (לפי אזור הזמן במכשיר) – שקיעה + 40 דקות */
+  /* צאת השבת לפי מקום המגורים (לפי אזור הזמן במכשיר) – שעה אחרי השקיעה */
   var PLACES = { 'Asia/Jerusalem': [31.78, 35.22], 'Asia/Tel_Aviv': [32.08, 34.78], 'America/New_York': [40.68, -73.94], 'America/Toronto': [43.7, -79.42], 'America/Montreal': [45.5, -73.57], 'America/Chicago': [41.88, -87.63], 'America/Los_Angeles': [34.05, -118.24], 'Europe/London': [51.57, -0.07], 'Europe/Brussels': [51.22, 4.40], 'Europe/Paris': [48.86, 2.35], 'Europe/Zurich': [47.37, 8.54], 'Europe/Vienna': [48.21, 16.37], 'Australia/Melbourne': [-37.87, 145.0] };
   var TZ = (function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Jerusalem'; } catch (e) { return 'Asia/Jerusalem'; } })();
-  var NIGHT_MIN = 40;
+  var NIGHT_MIN = 60;
   function sunsetMs(iso, lat, lon) {
     var p = iso.split('-').map(Number), rad = Math.PI / 180, J = Date.UTC(p[0], p[1] - 1, p[2], 12) / 864e5 + 2440587.5;
     var n = Math.round(J - 2451545.0 + 0.0008), Js = n - lon / 360, M = (357.5291 + 0.98560028 * Js) % 360;
@@ -831,7 +837,7 @@
     e.preventDefault();
     var v = function (id) { return $(id).value.trim(); };
     $('weekMsg').textContent = 'שומר…';
-    api('addWeek', { week: { n: v('wN'), title: v('wTitle'), parsha: v('wParsha').replace(/^פרשת\s+/, ''), date: v('wDate'), tape: v('wTape'), i: v('wI'), of: v('wOf'), part: v('wPart'), page: v('wPage'), audio: v('wAudio'), lyrics: v('wLyrics') } })
+    api('addWeek', { week: { n: v('wN'), title: v('wTitle'), parsha: v('wParsha').replace(/^פרשת\s+/, ''), date: v('wDate'), tape: v('wTape'), i: v('wI'), of: v('wOf'), part: v('wPart'), page: v('wPage'), audio: v('wAudio'), lyrics: v('wLyrics'), g: hebDate(v('wDate')) || '' } })
       .then(function (j) { if (j.ok) { $('weekMsg').textContent = 'פורסם ✓'; setWeeks(j.weeks); e.target.reset(); prefillWeek(); } else $('weekMsg').textContent = 'השמירה נכשלה'; })
       .catch(function () { $('weekMsg').textContent = 'אין חיבור'; });
   });

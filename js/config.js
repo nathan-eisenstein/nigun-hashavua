@@ -6,5 +6,4 @@ window.NIGUN_CONFIG = {
 
 /* רשימת הניגונים הבסיסית. אחרי שהשרת פועל, הרשימה נטענת מהגיליון (לשונית weeks). */
 window.BASE_WEEKS = [
-  {n:15, title:"נאך גארנישט געלערנט", parsha:"שמות", date:"כ\"ג טבת תשפ\"ז", tape:"מידות", i:1, of:9, part:"ב", page:4, audio:"audio/m1.mp3"}
 ];

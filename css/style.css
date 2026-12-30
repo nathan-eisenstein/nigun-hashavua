@@ -1068,7 +1068,7 @@ footer {
     grid-template-columns: 1fr;
   }
   .hero-art {
-    order: -1;
+    order: 2;
   }
   .hero-art img {
     max-width: 260px;
@@ -1465,7 +1465,7 @@ input[type=checkbox], input[type=radio] { width: 20px; height: 20px; }
 .speed-bar { left: 82px; }
 html.a11y-big { font-size: 118%; }
 html.a11y-big body { zoom: 1.12; }
-html.a11y-contrast body { filter: contrast(1.25); }
+html.a11y-contrast main, html.a11y-contrast header, html.a11y-contrast footer { filter: contrast(1.25); }
 html.a11y-contrast .notes-bg, html.a11y-calm .notes-bg, html.a11y-contrast .hero::before { display: none; }
 html.a11y-calm *, html.a11y-calm *::before, html.a11y-calm *::after { animation: none !important; transition: none !important; }
 html.a11y-calm .rv { opacity: 1 !important; transform: none !important; }
@@ -1524,3 +1524,16 @@ html.a11y-calm .spark { display: none; }
 .rec-h { font-size: 15px; white-space: nowrap; }
 .rec-nolyr { align-self: center; color: #d8c2c8; font-size: 14px; }
 #recBox .player-actions [hidden] { display: none !important; }
+
+.pref-toggle input { flex: none; width: 22px; height: 22px; margin: 0; }
+@media (max-width: 600px) {
+  #hero .masthead { padding-top: 14px !important; padding-bottom: 6px !important; margin-bottom: 8px !important; }
+  #hero .mh-orn { display: none; }
+  #hero .mh-title { font-size: 34px !important; margin: 0 !important; }
+  #hero .mh-sub { font-size: 16px !important; margin: 2px 0 0 !important; }
+  #hero [data-edit="heroLead"] { font-size: 15px !important; margin-bottom: 10px !important; }
+  #hero .hero-tag { font-size: 13px; padding: 4px 10px; }
+  #hero #heroTitle { font-size: 26px; margin: 4px 0; }
+  #hero .hero-intro { font-size: 14px; line-height: 1.45; }
+  #hero .hero-head { margin-bottom: 10px; gap: 12px; }
+}

@@ -68,7 +68,7 @@
     $('factTape').textContent = w.tape;
     var has = !!w.audio;
     $('heroKaraokeBtn').style.display = has ? '' : 'none';
-    $('trackSub').textContent = has ? 'ר\' יום טוב עהרליך זצ"ל · הקלטה מקורית' : 'ההקלטה תעלה בקרוב';
+    delete $('trackSub').dataset.o; $('trackSub').textContent = has ? 'ר\' יום טוב עהרליך זצ"ל · הקלטה מקורית' : 'ההקלטה תעלה בקרוב';
     if (has && audio.getAttribute('src') !== w.audio) { audio.setAttribute('src', w.audio); }
     if (!has) { audio.removeAttribute('src'); $('timeDuration').textContent = ''; }
     perfBox(w, $('heroPerf'));
@@ -143,7 +143,7 @@
   });
   function playWeek(w) {
     audio.setAttribute('src', w.audio); $('trackTitle').textContent = w.title + ' (ניגון ' + w.n + ')';
-    $('trackSub').textContent = 'קלטת ' + w.tape + ' · הקלטה מקורית'; audio.play().catch(function () {});
+    delete $('trackSub').dataset.o; $('trackSub').textContent = 'קלטת ' + w.tape + ' · הקלטה מקורית'; audio.play().catch(function () {});
     $('hero').scrollIntoView({ behavior: 'smooth' });
   }
   $('heroLyricsBtn').addEventListener('click', function () { openReader(cur().n); });
@@ -287,7 +287,7 @@
   function coverOf(t) { var n = String(t || '').replace(/מידות/g, 'מדות').replace(/["'״׳]/g, '').trim(); for (var i = 0; i < COVERS.length; i++) { var k = COVERS[i][0]; if (k === 'די' ? n === 'די' : n.indexOf(k) >= 0) return 'img/covers/' + COVERS[i][1] + '.jpg?v=2'; } return ''; }
   function coverImg(t, cls) { var c = coverOf(t); if (!c) return null; var im = el('img', { cls: 'cover ' + (cls || ''), src: c, alt: 'עטיפת קלטת ' + t + ' (לחצו להגדלה)', loading: 'lazy', title: 'לחצו להגדלה', role: 'button', tabindex: '0' }); im.addEventListener('click', function (e) { e.stopPropagation(); showCover(c, t); }); im.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showCover(c, t); } }); return im; }
   function showCover(c, t) { if (window.nigunLightbox) window.nigunLightbox(c, 'קלטת ' + t); }
-  function fitCover() { var c = $('heroCover'), t = document.querySelector('.hero-head-txt'); if (!c || !t || c.style.display === 'none') return; var row = c.parentNode.offsetWidth; if (!row) return; var cap = row * (row < 560 ? 0.4 : 0.42), w = 120; for (var k = 0; k < 4; k++) { c.style.width = c.style.height = Math.round(w) + 'px'; w = Math.min(t.offsetHeight, cap); } c.style.width = c.style.height = Math.max(90, Math.round(w)) + 'px'; }
+  function fitCover() { var c = $('heroCover'), t = document.querySelector('.hero-head-txt'); if (!c || !t || c.style.display === 'none') return; var row = c.parentNode.offsetWidth; if (!row) return; var cap = row * (row < 560 ? 0.3 : 0.42), w = 120; for (var k = 0; k < 4; k++) { c.style.width = c.style.height = Math.round(w) + 'px'; w = Math.min(t.offsetHeight, cap); } c.style.width = c.style.height = Math.max(90, Math.round(w)) + 'px'; }
   window.addEventListener('resize', function () { fitCover(); });
   function drawArchive() {
     var q = $('archiveSearchInput').value.trim();
@@ -907,7 +907,7 @@
   $('testMailBtn').addEventListener('click', function () { $('testMailMsg').textContent = 'שולח…'; api('testMail').then(function (j) { $('testMailMsg').textContent = j.ok ? 'נשלח ✓ בדקו את תיבת המייל שלכם' : 'השליחה נכשלה'; }).catch(function () { $('testMailMsg').textContent = 'אין חיבור'; }); });
 
   /* ---------- שומר ההקלטות ---------- */
-  function swTok(t) { if (!('serviceWorker' in navigator)) return; navigator.serviceWorker.ready.then(function (r) { (navigator.serviceWorker.controller || r.active).postMessage({ tok: t, api: CFG.API_URL }); }).catch(function () {}); }
+  function swTok(t) { if (!('serviceWorker' in navigator)) return; navigator.serviceWorker.ready.then(function (r) { (navigator.serviceWorker.controller || r.active).postMessage({ tok: t, api: CFG.API_URL }); setTimeout(function () { var w = cur(); if (w && w.audio && !window.__nigunPre) { window.__nigunPre = 1; fetch(w.audio).then(function (x) { return x.blob(); }).catch(function () { window.__nigunPre = 0; }); } }, 800); }).catch(function () {}); }
   if ('serviceWorker' in navigator && READY) {
     navigator.serviceWorker.register('sw.js').catch(function () {});
     navigator.serviceWorker.addEventListener('controllerchange', function () { if (tok && localStorage.getItem('nigun_ok') === '1') swTok(tok); });
@@ -915,7 +915,9 @@
   }
   /* מצב טעינה בנגן */
   ['loadstart', 'waiting'].forEach(function (ev) { audio.addEventListener(ev, function () { if (!audio.paused || ev === 'waiting') $('playBtn').classList.add('loading'); }); });
-  ['playing', 'pause', 'canplay', 'error'].forEach(function (ev) { audio.addEventListener(ev, function () { $('playBtn').classList.remove('loading'); }); });
+  ['playing', 'pause', 'canplay', 'error'].forEach(function (ev) { audio.addEventListener(ev, function () { $('playBtn').classList.remove('loading'); ldTxt(); }); });
+  function ldTxt() { var s = $('trackSub'), on = $('playBtn').classList.contains('loading'); if (on && !s.dataset.o) { s.dataset.o = s.textContent; s.textContent = '⏳ טוען את ההקלטה… רגע אחד'; } else if (!on && s.dataset.o) { s.textContent = s.dataset.o; delete s.dataset.o; } }
+  ['loadstart', 'waiting'].forEach(function (ev) { audio.addEventListener(ev, function () { setTimeout(ldTxt, 0); }); });
   audio.addEventListener('error', function () { if (audio.__retry) return; audio.__retry = true; setTimeout(function () { var s0 = audio.getAttribute('src'); if (s0) { audio.load(); audio.play().catch(function () {}); } setTimeout(function () { audio.__retry = false; }, 4000); }, 1500); });
   /* ---------- start ---------- */
   function drawAll() { drawHero(); drawArchive(); drawTrack(); if (admin) drawBoard(); }

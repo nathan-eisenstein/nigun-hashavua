@@ -14,8 +14,18 @@
     return L.map(function (x) { return { sp: true, n: x.n, occ: x.occ, title: x.title, tape: x.tape, tapeName: x.tape, i: x.i, of: x.of, date: x.date || '', why: x.why || '', cur: !!x.cur, by: x.by || '', id: x.id, audio: 'audio/x/' + x.id + '.mp3', player: a }; });
   }
   var ED = false, EDS = null, pick = null;
-  function save(L) { return A().api('spSave', { list: L.map(function (w) { return { n: w.n, occ: w.occ, title: w.title, tape: w.tape, i: w.i, of: w.of, date: w.date, why: w.why, cur: w.cur, by: w.by, id: w.id }; }) }).then(function (j) { if (j && j.ok) { A().setEdits(j.edits); return true; } alert('השמירה לא הצליחה, נסו שוב'); return false; }).catch(function () { alert('השמירה לא הצליחה, נסו שוב'); return false; }); }
-  function add(r) { pick = r; drawEd(); var f = $('spEdBox'); if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); } return Promise.resolve(false); }
+  function save(L) { return A().api('spSave', { list: L.map(function (w) { return { n: w.n, occ: w.occ, title: w.title, tape: w.tape, i: w.i, of: w.of, date: w.date, why: w.why, cur: w.cur, by: w.by, id: w.id }; }) }).then(function (j) { if (j && j.ok) { A().setEdits(j.edits); return true; } alert('השמירה לא הצליחה' + (j && j.error ? ' (' + j.error + ')' : '') + '. נסו שוב.'); return false; }).catch(function () { alert('השמירה לא הצליחה, נסו שוב'); return false; }); }
+  function add(r) {
+    var L = list(); if (L.some(function (w) { return w.id === r.id; })) { alert('הניגון "' + r.title + '" כבר נמצא בעניינא דיומא'); show(r.id); return Promise.resolve(false); }
+    var occ = prompt('🕯️ הוספת "' + r.title + '" לעניינא דיומא\n\nלאיזה זמן? (למשל: חנוכה, ט"ו בשבט, פורים)'); if (!occ || !occ.trim()) return Promise.resolve(false);
+    var why = prompt('למה הניגון מתאים? (יופיע לכולם, לא חובה)') || '';
+    var isCur = confirm('לסמן אותו כ"מתאים לשבוע הזה"? (יופיע ראשון)');
+    if (isCur) L.forEach(function (w) { w.cur = false; });
+    var n = L.reduce(function (mx, w) { return Math.max(mx, w.n); }, 1000) + 1;
+    L.push({ n: n, occ: occ.trim().slice(0, 40), title: r.title, tape: r.tape, i: r.i, of: r.of, date: '', why: why.trim().slice(0, 300), cur: isCur, by: myName(), id: r.id });
+    return save(L).then(function (ok) { if (ok) { draw(); show(r.id); } return ok; });
+  }
+  function show(id) { setTimeout(function () { var c = sec.querySelector('.sp-card[data-id="' + id + '"]') || sec; c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.add('sp-flash'); setTimeout(function () { c.classList.remove('sp-flash'); }, 2500); }, 150); }
   function myName() { var m = A().me(); return (m && m.name) || ''; }
   function doAdd() {
     var occ = $('spOcc').value.trim(), why = $('spWhy').value.trim(), date = $('spDate').value.trim(), isCur = $('spCur').checked, m = $('spEdMsg');
@@ -24,7 +34,7 @@
     if (isCur) L.forEach(function (w) { w.cur = false; });
     var n = L.reduce(function (mx, w) { return Math.max(mx, w.n); }, 1000) + 1;
     L.push({ n: n, occ: occ.slice(0, 40), title: pick.title, tape: pick.tape, i: pick.i, of: pick.of, date: date.slice(0, 40), why: why.slice(0, 300), cur: isCur, by: myName(), id: pick.id });
-    m.textContent = 'שומר…'; save(L).then(function (ok) { if (ok) { pick = null; m.textContent = '✓ נוסף'; draw(); } else m.textContent = ''; });
+    var id = pick.id; m.textContent = 'שומר…'; save(L).then(function (ok) { if (ok) { pick = null; draw(); var mm = $('spEdMsg'); if (mm) mm.textContent = '✓ נוסף! הוא מופיע למטה'; show(id); } else m.textContent = ''; });
   }
   function setCur(w) { var L = list(); L.forEach(function (x) { x.cur = x.id === w.id ? !w.cur : false; }); save(L).then(function () { draw(); }); }
   function editWhy(w) { var t = prompt('הסיבה / ההסבר שיופיע לכולם:', w.why || ''); if (t === null) return; var L = list(); L.forEach(function (x) { if (x.id === w.id) x.why = t.trim().slice(0, 300); }); save(L).then(function () { draw(); }); }
@@ -76,7 +86,10 @@
   $('spProg').addEventListener('click', function (e) { if (!a.duration) return; var r = e.currentTarget.getBoundingClientRect(); a.currentTime = ((r.right - e.clientX) / r.width) * a.duration; });
   function draw() {
     var ap = A(), L = list(), adm = ED;
-    sec.hidden = !L.length && !adm; drawEd(); var nv = $('navSp'); if (nv) nv.hidden = sec.hidden;
+    sec.hidden = !L.length && !adm; drawEd();
+    var pr = $('spPromo'); if (pr) { var f = L.filter(function (w) { return w.cur; })[0] || L[L.length - 1]; pr.hidden = sec.hidden; pr.replaceChildren();
+      if (f) pr.append(el('span', { cls: 'spp-ic', text: '🕯️' }), el('span', { cls: 'spp-t' }, el('small', { text: 'עניינא דיומא · ' + f.occ }), el('b', { text: f.title })), el('span', { cls: 'spp-go', text: '▶ להאזנה' }));
+      else if (adm) pr.append(el('span', { cls: 'spp-ic', text: '🕯️' }), el('span', { cls: 'spp-t' }, el('small', { text: 'עניינא דיומא' }), el('b', { text: 'עוד אין ניגון – לחצו כדי להוסיף' })), el('span', { cls: 'spp-go', text: '➕' })); } var nv = $('navSp'); if (nv) nv.hidden = sec.hidden;
     var me = ap && ap.me(), sang = (me && me.sang) || {}, g = $('spGrid'); g.replaceChildren();
     if (!L.length) { g.append(el('p', { cls: 'note-small', text: 'עוד אין ניגונים כאן. הוסיפו ניגון בטופס למעלה (רק מנהלי עניינא דיומא רואים את ההודעה הזאת).' })); return; }
     var y = L.filter(function (w) { var v = sang[w.n]; return v === true || v === 1 || v === 2; }).length;
@@ -84,7 +97,7 @@
     L.slice().reverse().sort(function (x, y) { return (y.cur ? 1 : 0) - (x.cur ? 1 : 0); }).forEach(function (w) {
       var t = T(), ly = t && t.hasLyrics(w), pf = t && t.hasPerf(w), v = sang[w.n], s = v === 2 || v === true ? '🌳 שרנו' : v === 1 ? '🌿 שרנו' : v === false ? '⏳ עדיין לא' : '✓ לסמן ששרנו';
       var cv = ap.coverImg(w.tape, 'cover-arch');
-      g.append(el('div', { cls: 'song-card sp-card' + (cur && cur.id === w.id ? ' sp-on' : '') + (w.cur ? ' sp-cur' : '') },
+      g.append(el('div', { 'data-id': w.id, cls: 'song-card sp-card' + (cur && cur.id === w.id ? ' sp-on' : '') + (w.cur ? ' sp-cur' : '') },
         w.cur ? el('span', { cls: 'sp-now-b', text: '⭐ מתאים לשבוע הזה' }) : '',
         el('span', { cls: 'num sp-occ', text: '🕯️ ' + w.occ }),
         el('div', { cls: 'sp-top' }, cv || '', el('div', {}, el('h3', { text: w.title }), el('div', { cls: 'meta' }, el('span', { text: 'קלטת ' + w.tape + ' · ניגון ' + w.i + ' מתוך ' + w.of }), w.date ? el('span', { text: w.date }) : ''))),

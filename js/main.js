@@ -684,6 +684,26 @@
   function step(d) { var i = RATES.indexOf(RATE); if (i < 0) i = RATES.indexOf(1); i = Math.max(0, Math.min(RATES.length - 1, i + d)); setRate(RATES[i]); }
   function watch(a) { a.addEventListener('play', function () { curA = a; applyRate(a); spUi(); }); a.addEventListener('pause', function () { setTimeout(spUi, 50); }); a.addEventListener('ended', function () { setTimeout(spUi, 50); }); a.addEventListener('ratechange', function () { if (Math.abs(a.playbackRate - RATE) > 0.001 && a === curA && !a.paused) applyRate(a); }); }
   watch(audio); watch(kAudio);
+  window.nigunWatch = watch; window.nigunSliderKeys = sliderKeys;
+  /* בטלפון תיבת הקרדיט עוברת אל מתחת לנגן, כדי שכפתור הניגון ייראה במסך הראשון */
+  (function () {
+    var cr = $('heroCredit'); if (!cr) return; var home = cr.parentNode, nxt = cr.nextSibling, pb = document.querySelector('#hero .player-box'); if (!pb) return;
+    var mq = window.matchMedia('(max-width: 600px)');
+    var mv = function () { if (mq.matches) { if (cr.previousSibling !== pb) pb.parentNode.insertBefore(cr, pb.nextSibling); cr.classList.add('under'); } else if (cr.parentNode !== home) { home.insertBefore(cr, nxt); cr.classList.remove('under'); } };
+    mv(); if (mq.addEventListener) mq.addEventListener('change', mv); else mq.addListener(mv);
+  })();
+  /* בחלון "לשיר עם המילים" סרגל הקצב עובר לשורה משלו מתחת לכפתורים, כדי שלא יכסה אותם */
+  (function () {
+    var sb = $('speedBar'), home = sb.parentNode, km = $('karaokeModal'), ctl = km.querySelector('.karaoke-controls');
+    var place = function () { if (!km.hidden) { if (sb.parentNode !== km.querySelector('.modal-container')) ctl.parentNode.insertBefore(sb, ctl.nextSibling); sb.classList.add('in-modal'); } else if (sb.parentNode !== home) { home.appendChild(sb); sb.classList.remove('in-modal'); } };
+    new MutationObserver(place).observe(km, { attributes: true, attributeFilter: ['hidden'] });
+  })();
+  /* כשחלון פתוח – מסתירים את הסרגל התחתון, כפתור הנגישות וכפתור החזרה למעלה */
+  (function () {
+    var ms = Array.prototype.slice.call(document.querySelectorAll('.modal-overlay'));
+    var upd = function () { document.body.classList.toggle('modal-open', ms.some(function (m) { return !m.hidden; })); };
+    var mo = new MutationObserver(upd); ms.forEach(function (m) { mo.observe(m, { attributes: true, attributeFilter: ['hidden'] }); });
+  })();
   document.addEventListener('play', function (e) { if (e.target && e.target.tagName === 'AUDIO') { curA = e.target; applyRate(e.target); spUi(); } }, true);
   document.addEventListener('pause', function (e) { if (e.target && e.target.tagName === 'AUDIO') setTimeout(spUi, 50); }, true);
   $('spSlow').addEventListener('click', function () { step(-1); });

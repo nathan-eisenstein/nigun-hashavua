@@ -83,6 +83,7 @@
   a.addEventListener('timeupdate', function () { if (!a.duration) return; $('spFill').style.width = (a.currentTime / a.duration * 100) + '%'; $('spTime').textContent = fmt(a.currentTime) + ' / ' + fmt(a.duration); if (T()) T().sync(); });
   a.addEventListener('error', function () { $('spPlay').classList.remove('loading'); $('spNowT').textContent = 'לא הצלחנו לטעון את ההקלטה. נסו שוב בעוד רגע.'; });
   $('spPlay').addEventListener('click', function () { if (cur) { if (a.paused) go(); else a.pause(); } });
+  if (window.nigunWatch) window.nigunWatch(a); if (window.nigunSliderKeys) window.nigunSliderKeys($('spProg'), function () { return a; }, 'מיקום בניגון של עניינא דיומא');
   $('spProg').addEventListener('click', function (e) { if (!a.duration) return; var r = e.currentTarget.getBoundingClientRect(); a.currentTime = ((r.right - e.clientX) / r.width) * a.duration; });
   function draw() {
     var ap = A(), L = list(), adm = ED;

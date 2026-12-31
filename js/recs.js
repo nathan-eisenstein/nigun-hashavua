@@ -17,7 +17,7 @@
   function acts() {
     var r = ALL[cur], tl = T(); if (!r || !tl) return; var w = item(r), ly = tl.hasLyrics(w), pf = tl.hasPerf(w);
     $('recLy').hidden = !ly; $('recKar').hidden = !ly; $('recPrint').hidden = !ly; $('recPerf').hidden = !pf;
-    $('recNoLy').hidden = ly || !tl.lyReady();
+    $('recNoLy').hidden = ly || !tl.lyReady() || (tl.noLyrics && tl.noLyrics(w));
     if (!tl.lyReady()) setTimeout(acts, 1500);
   }
   function tapeLabel(t) { return t.n === 999 ? t.name : 'קלטת ' + t.n + ' · ' + t.name; }

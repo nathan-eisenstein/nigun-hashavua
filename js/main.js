@@ -38,7 +38,11 @@
   /* ---------- lyrics ---------- */
   var LY = null, EDITS = {};
   function loadLyrics(tries) { if (LY && Object.keys(LY).length) return; LY = LY || {}; tries = tries || 0; fetch('lyrics.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { LY = j; }).catch(function () { if (tries < 6) setTimeout(function () { loadLyrics(tries + 1); }, 1500 * (tries + 1)); }); }
+  /* קלטות שאין להן מילים בכלל */
+  var NO_LYRICS_TAPES = ['למנצח בנגינות', 'קול מבשר'];
+  function noLyTape(w) { var t = String((w && (w.tapeName || w.tape)) || '').replace(/["'״׳]/g, ''); return NO_LYRICS_TAPES.some(function (x) { return t.indexOf(x) >= 0; }); }
   function blocksOf(w) {
+    if (noLyTape(w)) return null;
     if (w.lyrics) return String(w.lyrics).split(/\n\s*\n/).map(function (p) { return ['s', p.split('\n').map(function (x) { return x.trim(); }).filter(Boolean)]; });
     if (EDITS['ly:' + w.title] != null) return txtToBlocks(EDITS['ly:' + w.title]);
     var k = lyKey(w); return k ? LY[k].b : null;
@@ -674,7 +678,7 @@
     setTimeout(go, 300);
   }
   $('heroPrintBtn').addEventListener('click', function () { printSheet(cur().n); });
-  window.nigunTools = { reader: openReader, karaoke: openKaraoke, perf: openPerf, print: printSheet, sync: rSync, hasLyrics: function (w) { loadLyrics(); return !!blocksOf(w); }, hasPerf: function (w) { return !!perfOf(w); }, lyReady: function () { return !!(LY && Object.keys(LY).length); }, cover: coverOf };
+  window.nigunTools = { reader: openReader, karaoke: openKaraoke, perf: openPerf, print: printSheet, sync: rSync, hasLyrics: function (w) { loadLyrics(); return !!blocksOf(w); }, noLyrics: noLyTape, hasPerf: function (w) { return !!perfOf(w); }, lyReady: function () { return !!(LY && Object.keys(LY).length); }, cover: coverOf };
 
   /* ---------- בחירת רמה לניגון מההיסטוריה ---------- */
   function pickMark(w, v, set) {
@@ -854,7 +858,7 @@
   function loadBoard() { api('board').then(function (j) { if (j.ok) { members = j.members; drawBoard(); } }).catch(function () {}); }
   function drawBoard() {
     var W = cur().n;
-    var rows = members.filter(function (m) { return m && m.name; }).sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'he'); });
+    var rows = (members || []).filter(function (m) { return m && m.name; }).sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'he'); });
     var isS = function (v) { return v === true || v === 1 || v === 2; }; var yes = rows.filter(function (r) { return isS((r.sang || {})[W]); }).length;
     $('boardTitle').textContent = 'לוח המשפחה · ' + rows.length + ' נרשמים · ' + yes + ' שרו השבוע';
     $('boardWeekHead').textContent = 'ניגון ' + dn(W) + ': ' + cur().title;

@@ -1609,3 +1609,5 @@ details.old-round summary { font-size: 19px; }
 .old-hist-h { margin: 40px 0 12px; padding-top: 22px; border-top: 3px double var(--line); font-size: 22px; color: var(--wine); font-weight: 800; }
 .old-round-h { color: var(--wine) !important; font-size: 26px !important; font-weight: 800; border-top: 3px double var(--line) !important; }
 .old-round-h + .note-small { font-size: 15px; color: #5a4a50; }
+@media (max-width: 600px), (max-height: 520px) { #heroCredit video { width: 68px !important; height: 38px !important; border-radius: 8px !important; border-width: 1px !important; } }
+.yn-logo { display: block; }

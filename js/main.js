@@ -163,7 +163,7 @@
   function openM(id) { lastFocus = document.activeElement; $(id).hidden = false; document.body.style.overflow = 'hidden'; $(id).querySelector('.modal-close-btn').focus(); }
   function closeM(id) { $(id).hidden = true; document.body.style.overflow = ''; if (id === 'karaokeModal') { kAudio.pause(); kMark = null; $('karaokeModal').classList.remove('marking'); } if (id === 'perfModal') stopOthers(null); if (lastFocus) lastFocus.focus(); }
   document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { closeM(b.getAttribute('data-close')); }); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') ['readerModal', 'karaokeModal', 'nudgeModal', 'nameModal', 'perfModal', 'markModal', 'cheerModal'].forEach(function (id) { if (!$(id).hidden) closeM(id); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') ['readerModal', 'karaokeModal', 'nudgeModal', 'nameModal', 'printModal', 'perfModal', 'markModal', 'cheerModal'].forEach(function (id) { if (!$(id).hidden) closeM(id); }); });
   ['contextmenu', 'copy'].forEach(function (ev) { $('readerBody').addEventListener(ev, function (e) { if (!editing) e.preventDefault(); }); });
   /* בלי הורדות: אין תפריט לחיצה ימנית, העתקה או גרירה של מילים, הקלטות ותמונות */
   document.addEventListener('contextmenu', function (e) { if (editing) return; var t = e.target; if (t.closest && t.closest('input,textarea,[contenteditable="true"]')) return; e.preventDefault(); });
@@ -622,17 +622,20 @@
     var st = d.createElement('style'); st.textContent = '@page{size:A4;margin:0}@media print{body{padding:0!important;background:#fff!important}canvas{box-shadow:none!important}}'; d.head.appendChild(st);
     setTimeout(function () { win.print(); }, 300);
   }
-  function printSheet(n) {
+  function printSheet(n, sp) {
     var w = byN(n) || cur(); if (!w) return;
     loadLyrics();
     var b = blocksOf(w);
-    if (!b) { if (LY && !Object.keys(LY).length) { setTimeout(function () { printSheet(n); }, 700); return; } alert('המילים של הניגון הזה עוד לא הועלו.'); return; }
+    if (!b) { if (LY && !Object.keys(LY).length) { setTimeout(function () { printSheet(n, sp); }, 700); return; } alert('המילים של הניגון הזה עוד לא הועלו.'); return; }
+    var sb = sp ? blocksOf(sp) : null; if (sp && !sb) sp = null;
     var E = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     var body = b.map(function (x) {
       if (x[0] === 'l') return '<h3>' + E(x[1]) + '</h3>';
       if (x[0] === 'p') return '<p class="pr">' + String(x[1]).split(/\s*\/\s*/).filter(Boolean).map(E).join('<br>') + '</p>';
       return '<p class="st">' + x[1].map(E).join('<br>') + '</p>';
     }).join('');
+    if (sp) { var mk = function (bb) { return bb.map(function (x) { if (x[0] === 'l') return '<h3>' + E(x[1]) + '</h3>'; if (x[0] === 'p') return '<p class="pr">' + String(x[1]).split(/\s*\/\s*/).filter(Boolean).map(E).join('<br>') + '</p>'; return '<p class="st">' + x[1].map(E).join('<br>') + '</p>'; }).join(''); };
+      body = '<h2 class="sec">🎵 ניגון השבוע: ' + E(w.title) + '</h2>' + body + '<h2 class="sec sp">🕯️ עניינא דיומא' + (sp.occ ? ' · ' + E(sp.occ) : '') + ': ' + E(sp.title) + '</h2>' + mk(sb); }
     var base = location.href.replace(/[#?].*$/, '').replace(/[^\/]*$/, '');
     var html = '<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>' + E(w.title) + ' – דף לשבת</title>' +
       '<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" rel="stylesheet"><style>' +
@@ -646,13 +649,15 @@
       '.bd{flex:1;column-gap:18px;column-rule:1px solid #e2c27a;text-align:center;line-height:1.45;overflow:hidden}' +
       '.bd h3{break-after:avoid;margin:0 0 4px;padding-bottom:2px;font-size:1.15em;color:#5b1a2e;border-bottom:1.5px solid #e2b33c;display:inline-block}' +
       '.bd .st{margin:0 0 .7em;break-inside:avoid}.bd .pr{margin:0 0 .6em;font-size:.82em;font-style:italic;color:#6d5a60;break-inside:avoid}' +
+      '.sec{column-span:none;break-after:avoid;margin:0 0 6px;padding:3px 8px;font-size:1.05em;background:#5b1a2e;color:#f3cf6a;border-radius:6px;text-align:center}.sec.sp{background:#6b4a10;color:#fff6dc;margin-top:6px}' +
+      '.ft .yn{display:flex;align-items:center;gap:6px;text-align:right}.ft .yn img{width:34px;height:34px;object-fit:contain;border-radius:6px;background:#fff;border:1px solid #e2b33c}' +
       '.ft{display:flex;justify-content:space-between;align-items:center;border-top:2px solid #e2b33c;padding-top:5px;margin-top:6px;font-size:12px;color:#6d5a60}.ft b{color:#5b1a2e;font-size:15px}' +
       'body{-webkit-user-select:none;user-select:none}.prep .pg{visibility:hidden}.prep .bar button{display:none}.prep .bar:after{content:"מכינים את הדף להדפסה…";font-size:18px;color:#5b1a2e}'+'@media screen{body{background:#eee;padding:16px}.pg{background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.15);padding:9mm;width:210mm;height:297mm}.bar{text-align:center;margin-bottom:12px}.bar button{font:inherit;font-size:16px;padding:8px 22px;border-radius:999px;border:0;background:#e2b33c;color:#5b1a2e;font-weight:700;cursor:pointer}}@media print{.bar{display:none}}' +
       '</style></head><body><div class="bar"><button onclick="print()">🖨️ הדפסה</button></div><div class="pg">' +
       '<div class="hd"><img src="' + base + 'zeide.jpg" alt=""><div class="mid"><div class="k">' + (w.arch ? 'מניגוני זיידי' : 'ניגון השבוע · ' + dn(w.n)) + '</div><h1>' + E(w.title) + '</h1><div class="s">' + (w.arch ? 'ר\' יום טוב עהרליך זצ"ל' : 'פרשת ' + E(w.parsha) + (w.date ? ' · ' + E(w.date) : '')) + '</div></div>' +
       '<div class="tp">' + (coverOf(w.tape) ? '<img class="tpc" src="' + new URL(coverOf(w.tape), location.href).href + '" alt="">' : '') + '<b>קלטת ' + E(w.tape) + '</b>ניגון ' + E(w.i) + ' מתוך ' + E(w.of) + (w.page ? '<br>' + E(pageTxt(w)) : '') + '</div></div><div class="rule"></div>' +
       '<div class="bd" id="bd">' + body + '</div>' +
-      '<div class="ft"><span>ניגוני ר\' יום טוב עהרליך זצ"ל</span><b>שבת שלום ומבורך!</b><span>ניגון השבוע · אתר המשפחה</span></div></div>' +
+      '<div class="ft"><span class="yn"><img src="' + base + 'yiddish-nachas-logo.jpg" alt=""><span>באדיבות מכון יידיש נחת<br>MYN0036@gmail.com</span></span><b>שבת שלום ומבורך!</b><span>ניגוני ר\' יום טוב עהרליך זצ"ל<br>ניגון השבוע · אתר המשפחה</span></div></div>' +
       '</body></html>';
     var win = window.open('', '_blank');
     if (!win) { alert('הדפדפן חסם את החלון. אפשרו חלונות קופצים לאתר ונסו שוב.'); return; }
@@ -660,7 +665,7 @@
     var fit = function () {
       var d = win.document, bd = d.getElementById('bd'); if (!bd) return;
       var fits = function () { return bd.scrollHeight <= bd.clientHeight + 1 && bd.scrollWidth <= bd.clientWidth + 1; }, best = null;
-      for (var c = 1; c <= 3 && !best; c++) { bd.style.columnCount = c; for (var f = 20; f >= 9; f -= 0.5) { bd.style.fontSize = f + 'px'; if (fits()) { if (c === 1 && f < 15) break; best = [c, f]; break; } } }
+      for (var c = sp ? 3 : 1; c <= 3 && !best; c++) { bd.style.columnCount = c; for (var f = 20; f >= 9; f -= 0.5) { bd.style.fontSize = f + 'px'; if (fits()) { if (c === 1 && f < 15) break; best = [c, f]; break; } } }
       if (!best) { bd.style.columnCount = 3; bd.style.fontSize = '9px'; }
     };
     /* הדף מודפס כתמונה בלבד, כדי שגם PDF שנשמר ממנו לא יכיל טקסט שאפשר להעתיק */
@@ -702,7 +707,13 @@
     var tries = 0, go = function () { if (done) return; fit(); var im = win.document.images[0], ready = !im || im.complete; if (++tries < 3 || (!ready && tries < 10)) setTimeout(go, 500); else raster(); };
     setTimeout(go, 300);
   }
-  $('heroPrintBtn').addEventListener('click', function () { printSheet(cur().n); });
+  $('heroPrintBtn').addEventListener('click', function () {
+    var L = window.nigunSpecial ? window.nigunSpecial.list() : [], sp = L.filter(function (x) { return x.cur; })[0] || L[L.length - 1];
+    if (!sp || !blocksOf(sp)) { printSheet(cur().n); return; }
+    $('prSpT').textContent = sp.title; openM('printModal');
+    $('prOnly').onclick = function () { closeM('printModal'); printSheet(cur().n); };
+    $('prBoth').onclick = function () { closeM('printModal'); printSheet(cur().n, sp); };
+  });
   window.nigunTools = { reader: openReader, karaoke: openKaraoke, perf: openPerf, print: printSheet, sync: rSync, hasLyrics: function (w) { loadLyrics(); return !!blocksOf(w); }, noLyrics: noLyTape, hasPerf: function (w) { return !!perfOf(w); }, lyReady: function () { return !!(LY && Object.keys(LY).length); }, cover: coverOf };
 
   /* ---------- בחירת רמה לניגון מההיסטוריה ---------- */

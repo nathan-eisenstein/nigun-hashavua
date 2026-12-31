@@ -65,6 +65,15 @@
         el('div', { cls: 'sp-row' }, el('button', { cls: 'btn btn-wine btn-sm', type: 'button', on: function () { var l = ta.value.split(/[\s,;]+/).filter(String); $('spEdsMsg').textContent = 'שומר…'; A().api('spEditors', { list: l }).then(function (j) { if (j && j.ok) { EDS = j.editors; ta.value = EDS.join('\n'); $('spEdsMsg').textContent = '✓ נשמר (' + EDS.length + ')'; } else $('spEdsMsg').textContent = 'לא נשמר'; }); } }, 'שמירה'), el('span', { id: 'spEdsMsg', cls: 'note-small' }))));
     }
   }
+  /* מנהל: הוספת מילים לניגון של עניינא דיומא – אחרי זה יש מילים, שירה עם המילים והדפסה כמו בניגון השבוע */
+  function addLy(w) {
+    var ov = el('div', { cls: 'modal-overlay' }), ta = el('textarea', { rows: '14', style: 'width:100%;font-size:17px;line-height:1.6;padding:10px;border-radius:10px;border:1px solid #ccc', placeholder: 'כל בית בשורות נפרדות, ושורה ריקה בין בית לבית' }), st = el('p', { cls: 'note-small' });
+    var close = function () { ov.remove(); };
+    ov.append(el('div', { cls: 'modal-container', style: 'max-width:640px' }, el('div', { cls: 'modal-header' }, el('h3', { cls: 'serif', text: '✍️ מילים: ' + w.title }), el('button', { cls: 'modal-close-btn', on: close }, '✕')),
+      el('div', { cls: 'modal-body' }, el('p', { text: 'הדביקו כאן את המילים. בית חדש = שורה ריקה. כותרת: שורה שמתחילה ב־## .' }), ta, st,
+        el('div', { style: 'display:flex;gap:10px;margin-top:10px' }, el('button', { cls: 'btn btn-gold', on: function () { if (ta.value.trim().length < 5) { st.textContent = 'כתבו את המילים'; return; } st.textContent = 'שומר…'; A().saveEdit('ly:' + w.title, ta.value.trim()).then(function (ok) { if (ok) { close(); draw(); } else st.textContent = 'השמירה נכשלה'; }); } }, 'שמירה'), el('button', { cls: 'btn btn-outline', on: close }, 'ביטול')))));
+    document.body.append(ov); setTimeout(function () { ta.focus(); }, 50);
+  }
   function init() { var ap = A(); ED = false; EDS = null; if (!ap || !ap.approved()) { draw(); return; } ap.api('spMe', {}).then(function (j) { ED = !!(j && j.ed); EDS = j && j.editors; draw(); }).catch(function () { draw(); }); }
   function remove(w) { if (!confirm('להוריד את "' + w.title + '" מעניינא דיומא? הסימונים של המשפחה נשארים שמורים.')) return; save(list().filter(function (x) { return x.id !== w.id; })).then(function () { draw(); }); }
   function mark(w) {
@@ -108,7 +117,8 @@
           ly ? el('button', { cls: 'btn btn-wine btn-sm', on: function () { t.reader(w); } }, '📖 מילים') : '',
           ly ? el('button', { cls: 'btn btn-outline btn-sm', on: function () { a.pause(); t.karaoke(w); } }, '🎤 לשיר עם המילים') : '',
           pf ? el('button', { cls: 'btn btn-outline btn-sm', on: function () { t.perf(w); } }, '🎻 ביצוע יפה') : '',
-          ly ? el('button', { cls: 'btn btn-outline btn-sm', on: function () { t.print(w); } }, '🖨️ דף להדפסה') : ''),
+          ly ? el('button', { cls: 'btn btn-outline btn-sm', on: function () { t.print(w); } }, '🖨️ דף להדפסה') : '',
+          !ly && ap.admin && ap.admin() && !(t && t.noLyrics && t.noLyrics(w)) ? el('button', { cls: 'btn btn-outline btn-sm', on: function () { addLy(w); } }, '✍️ הוספת מילים') : ''),
         el('div', { cls: 'sp-mark' }, el('button', { cls: 'btn btn-sm ' + (v === undefined || v === null ? 'btn-outline' : 'btn-outline sp-done'), on: function () { mark(w); } }, s),
           adm ? el('span', { cls: 'sp-tools' }, el('button', { cls: 'btn btn-outline btn-sm', title: 'לסמן/לבטל כניגון לשבוע הזה', on: function () { setCur(w); } }, w.cur ? '☆' : '⭐'), el('button', { cls: 'btn btn-outline btn-sm', title: 'עריכת הסיבה', on: function () { editWhy(w); } }, '✏️'), el('button', { cls: 'btn btn-outline btn-sm sp-del', title: 'להוריד מעניינא דיומא', on: function () { remove(w); } }, '✕')) : '')));
     });

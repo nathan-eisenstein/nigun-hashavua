@@ -322,15 +322,20 @@
       var all = AW.filter(function (w) { return w.tape === t; });
       if (ws[0].n < START && !oldHead) { oldHead = true; out.push(el('h3', { cls: 'serif old-round-h', text: '📜 הסבב הקודם' }), el('p', { cls: 'note-small', text: 'הניגונים ששרנו לפני שהתחלנו את המספור מחדש. מופיע רק למי שסימן בו.' })); }
       var done = all.length >= all[0].of;
+      var mine = me && me.sang ? all.filter(function (w) { var v = me.sang[w.n]; return v === true || v === 1 || v === 2; }).length : -1, msc = mine >= 0 && all.length ? Math.round(mine * 100 / all.length) : null;
       out.push(el('h3', { cls: 'serif tape-title', style: 'color:var(--wine);font-size:24px;margin:28px 0 12px' }, coverImg(t, 'cover-arch') || '', 'קלטת ' + t + ' ', el('span', { cls: 'note-small', text: '· ' + all[0].of + ' ניגונים · ' + (done ? 'הושלמה' : 'בתהליך') })));
+      if (msc !== null && (ws[0].n < START || mine > 0)) out.push(el('p', { cls: 'my-tape' }, 'הציון שלכם בקלטת: ', el('span', { cls: 'tape-score' + (msc >= 80 ? ' hi' : msc >= 50 ? ' mid' : '') }, msc + '%'), ' · ' + mine + ' מתוך ' + all.length + ' ניגונים'));
       out.push(el('div', { cls: 'songs-grid' }, fragOf(ws.map(card))));
     });
     wrap.replaceChildren.apply(wrap, out);
   }
   function fragOf(a) { var f = document.createDocumentFragment(); a.forEach(function (x) { f.append(x); }); return f; }
+  function myV(w) { return me && me.sang ? me.sang[w.n] : undefined; }
   function card(w) {
-    return el('div', { cls: 'song-card' },
+    var v = myV(w), st = v === 2 || v === true ? 'full' : v === 1 ? 'half' : v === false ? 'no' : '';
+    return el('div', { cls: 'song-card' + (me ? ' my-' + (st || 'none') : '') },
       el('span', { cls: 'num', text: w.n < START ? 'קודם · ' + w.n : '#' + dn(w.n) }),
+      me ? el('span', { cls: 'my-st', text: st === 'full' ? '🌳 שרתם – אזוי ווי ס\'דארף צו זיין' : st === 'half' ? '🌿 שרתם – צו יוצא זיין' : st === 'no' ? '⏳ עדיין לא שרתם' : '◻️ לא סומן' }) : null,
       el('h3', { text: w.title }),
       el('div', { cls: 'meta' }, el('span', { text: 'פרשת ' + w.parsha + (w.date ? ' · ' + w.date : '') }), el('span', { text: 'ניגון ' + w.i + ' מתוך ' + w.of + (w.page ? ' · ' + pageTxt(w) : '') })),
       el('div', { cls: 'song-card-actions' },
@@ -462,6 +467,7 @@
   $('nameLater').addEventListener('click', function () { closeM('nameModal'); });
   $('nudgeNever').addEventListener('click', function () { try { localStorage.setItem(nudgeKey(), '1'); } catch (e) {} closeM('nudgeModal'); });
   function drawTrack() {
+    try { drawArchive(); } catch (e) {}
     nudge();
     if (!READY) { box.replaceChildren(el('p', { text: 'ההרשמה והמעקב ייפתחו בקרוב.' })); return; }
     if (!tok) { signInView(); return; }
@@ -584,7 +590,7 @@
         el('span', {}, el('i', { style: 'background:#fef3c7;border:2px solid #f59e0b' }), 'שרנו – צו יוצא זיין'),
         el('span', {}, el('i', { style: 'background:#f1f5f9;border:1px dashed #94a3b8' }), 'עדיין לא')),
       fragOf(hist),
-      oldT.length ? el('details', { cls: 'old-round' }, el('summary', { text: '📜 ההיסטוריה שלי מהסבב הקודם · ' + oCnt + ' מתוך ' + oAll + ' ניגונים · ציון ממוצע ' + oAvg }),
+      oldT.length ? el('details', { cls: 'old-round', open: '' }, el('summary', { text: '📜 ההיסטוריה שלי מהסבב הקודם · ' + oCnt + ' מתוך ' + oAll + ' ניגונים · ציון ממוצע ' + oAvg }),
         el('div', { cls: 'stats-bar' },
           el('div', {}, el('div', { cls: 'stat-big', text: oCnt + ' מתוך ' + oAll }), el('div', { cls: 'note-small', text: 'ניגונים ששרתם בסבב הקודם' })),
           el('div', {}, el('div', { cls: 'stat-big', text: String(oAvg) }), el('div', { cls: 'note-small', text: 'הציון הממוצע בסבב הקודם (ממוצע ציוני הקלטות)' }))),

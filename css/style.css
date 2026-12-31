@@ -1595,3 +1595,12 @@ body.modal-open .bottom-nav, body.modal-open .a11y, body.modal-open .to-top { di
 @media (max-width: 600px) { #hero .mh-orn { display: none; } #heroCredit.under { margin: 14px 0 6px !important; } }
 @media (max-width: 600px) { .hero#hero { padding-top: 14px; } #hero .masthead { padding-top: 4px !important; } #hero .hero-tag { margin-bottom: 4px; } }
 #spTime { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
+/* מצב אישי בכרטיסי הארכיון */
+.song-card .my-st { display: inline-block; margin: 2px 0 6px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #f1ecee; color: var(--mute); }
+.song-card.my-full { border: 2px solid #2e9e6b; background: linear-gradient(180deg, #eefaf4, #fff 60%); } .song-card.my-full .my-st { background: #d6f2e4; color: #1d6e4a; }
+.song-card.my-half { border: 2px solid #e2b33c; background: linear-gradient(180deg, #fff7e3, #fff 60%); } .song-card.my-half .my-st { background: #fbecc4; color: #7a5a0c; }
+.song-card.my-no { border: 2px dashed #c9bfc3; } .song-card.my-no .my-st { background: #f1ecee; color: #6d5a60; }
+.my-tape { margin: -4px 0 14px; font-weight: 700; color: var(--wine); }
+details.old-round { border: 2px solid var(--gold, #e2b33c); background: #fffaf0; }
+details.old-round summary { font-size: 19px; }

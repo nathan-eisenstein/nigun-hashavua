@@ -426,7 +426,7 @@
       $('userNameDisplay').textContent = (me && me.name) || email;
       $('userRoleTag').style.display = admin ? '' : 'none';
       drawTrack(); nudge();
-      if (admin) { $('adminSection').style.display = ''; loadBoard(); loadApproved(); prefillWeek(); } if (window.nigunRecs) window.nigunRecs.init(admin ? api : null);
+      if (admin) { $('adminSection').style.display = ''; loadBoard(); loadApproved(); prefillWeek(); setTimeout(prepPrints, 4000); } if (window.nigunRecs) window.nigunRecs.init(admin ? api : null);
       if (approved || admin) startPing();
     }).catch(function (e) { if (e.message !== 'auth') box.replaceChildren(el('p', { text: 'אין חיבור לשרת. נסו לרענן.' })); });
   }
@@ -598,10 +598,9 @@
       (function () { var L = window.nigunSpecial ? window.nigunSpecial.list() : []; if (!L.length) return ''; var y = L.filter(function (w) { return isSung(sang[w.n]); }).length;
         return el('div', { cls: 'tape-group sp-track' }, el('div', { cls: 'tape-head' }, el('h5', { cls: 'serif', text: '🕯️ עניינא דיומא' }), el('span', { cls: 'tape-of', text: y + ' מתוך ' + L.length + ' · לא נכנס לציון ולממוצע' })), el('div', { cls: 'history-grid' }, fragOf(L.slice().reverse().map(card)))); })(),
       el('div', { cls: 'prefs-box' },
-        el('h4', { style: 'margin:0 0 6px;font-size:18px', text: 'מיילים (צריך לסמן בנפרד)' }),
-        el('p', { cls: 'note-small', style: 'margin:0 0 10px', text: 'ההרשמה למעקב לא שולחת מיילים מעצמה. מי שרוצה את המייל השבועי או את התזכורת, מסמן כאן:' }),
-        el('label', { cls: 'pref-toggle' }, cb1, el('span', {}, el('strong', { text: 'יום חמישי: ' }), 'ניגון השבוע עם המילים המלאות')),
-        el('label', { cls: 'pref-toggle' }, cb2, el('span', {}, el('strong', { text: 'מוצאי שבת: ' }), 'תזכורת עם קישור לעדכן אם שרנו')),
+        el('h4', { style: 'margin:0 0 6px;font-size:18px', text: 'מייל מעקב אישי' }),
+        el('p', { cls: 'note-small', style: 'margin:0 0 10px', text: 'ניגון השבוע נשלח לכל המשפחה בקבוצת המייל המשפחתית. כאן אפשר לבקש בנוסף תזכורת אישית:' }),
+        el('label', { cls: 'pref-toggle' }, cb2, el('span', {}, el('strong', { text: 'מוצאי שבת: ' }), 'תזכורת אישית עם קישור לעדכן אם שרנו')),
         el('p', { cls: 'note-small', text: 'המיילים נשלחים ל־' + email + '. אפשר לבטל בכל עת.' }),
         el('h4', { style: 'margin:18px 0 6px;font-size:18px', text: 'רשימת "מי שר השבוע"' }),
         el('label', { cls: 'pref-toggle' }, cb3, el('span', { text: 'להופיע בלי שם (יופיע "ללא שם" ומספר). נספרים, אבל השם לא מוצג' }))));
@@ -622,11 +621,11 @@
     var st = d.createElement('style'); st.textContent = '@page{size:A4;margin:0}@media print{body{padding:0!important;background:#fff!important}canvas{box-shadow:none!important}}'; d.head.appendChild(st);
     setTimeout(function () { win.print(); }, 300);
   }
-  function printSheet(n, sp) {
+  function printSheet(n, sp, opts) {
     var w = byN(n) || cur(); if (!w) return;
     loadLyrics();
     var b = blocksOf(w);
-    if (!b) { if (LY && !Object.keys(LY).length) { setTimeout(function () { printSheet(n, sp); }, 700); return; } alert('המילים של הניגון הזה עוד לא הועלו.'); return; }
+    if (!b) { if (LY && !Object.keys(LY).length) { setTimeout(function () { printSheet(n, sp, opts); }, 700); return; } if (opts) { opts.onCanvas(null); return; } alert('המילים של הניגון הזה עוד לא הועלו.'); return; }
     var sb = sp ? blocksOf(sp) : null; if (sp && !sb) sp = null;
     var E = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     var body = b.map(function (x) {
@@ -659,7 +658,9 @@
       '<div class="bd" id="bd">' + body + '</div>' +
       '<div class="ft"><span class="yn"><img src="' + base + 'yiddish-nachas-logo.jpg" alt=""><span>באדיבות מכון יידיש נחת<br>MYN0036@gmail.com</span></span><b>שבת שלום ומבורך!</b><span>ניגוני ר\' יום טוב עהרליך זצ"ל<br>ניגון השבוע · אתר המשפחה</span></div></div>' +
       '</body></html>';
-    var win = window.open('', '_blank');
+    var ifr = null; if (opts) { ifr = document.createElement('iframe'); ifr.style.cssText = 'position:fixed;left:-10000px;top:0;width:900px;height:1300px;border:0;visibility:hidden'; document.body.appendChild(ifr); }
+    var win = ifr ? ifr.contentWindow : window.open('', '_blank');
+    var fin = function (cv) { if (!opts) return false; try { opts.onCanvas(cv, key); } catch (e) {} setTimeout(function () { if (ifr) ifr.remove(); }, 50); return true; };
     if (!win) { alert('הדפדפן חסם את החלון. אפשרו חלונות קופצים לאתר ונסו שוב.'); return; }
     win.document.open(); win.document.write(html); win.document.close();
     var fit = function () {
@@ -691,6 +692,7 @@
             cv.style.cssText = 'display:block;width:210mm;height:297mm;margin:0 auto;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.15)';
             pg.remove(); d.body.appendChild(cv); d.body.classList.remove('prep');
             try { var cc = document.createElement('canvas'); cc.width = cv.width; cc.height = cv.height; cc.getContext('2d').drawImage(cv, 0, 0); PRC[key] = cc; cv.toBlob(function (bl) { if (bl) idbPut(key, bl); }, 'image/jpeg', 0.92); } catch (e) {}
+            if (fin(cv)) return;
             var st = d.createElement('style'); st.textContent = '@page{size:A4;margin:0}@media print{body{padding:0!important;background:#fff!important}canvas{box-shadow:none!important}}'; d.head.appendChild(st);
             setTimeout(function () { win.print(); }, 300);
           }, 250);
@@ -702,11 +704,42 @@
     win.document.body.classList.add('prep');
     ['contextmenu', 'selectstart', 'dragstart', 'copy'].forEach(function (ev) { win.document.addEventListener(ev, function (e) { e.preventDefault(); }); });
     var key = 'pr2|' + hashStr(html), done = false;
-    var useC = function (cc) { if (done || !cc) return; done = true; paintCached(win, cc); };
+    var useC = function (cc) { if (done || !cc) return; done = true; if (fin(cc)) return; paintCached(win, cc); };
     if (PRC[key]) useC(PRC[key]); else idbGet(key).then(function (bl) { if (!bl || done) return; var im = new Image(); im.onload = function () { var cc = document.createElement('canvas'); cc.width = im.naturalWidth; cc.height = im.naturalHeight; cc.getContext('2d').drawImage(im, 0, 0); PRC[key] = cc; useC(cc); }; im.src = URL.createObjectURL(bl); });
     var tries = 0, go = function () { if (done) return; fit(); var im = win.document.images[0], ready = !im || im.complete; if (++tries < 3 || (!ready && tries < 10)) setTimeout(go, 500); else raster(); };
     setTimeout(go, 300);
   }
+  /* מנהל: הכנה מראש של דפי ההדפסה לשבוע הבא, כדי שיצורפו למייל המשפחתי של יום ראשון */
+  var prepBusy = false;
+  function loadJsPdf() { return window.jspdf ? Promise.resolve(window.jspdf) : new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; sc.onload = function () { res(window.jspdf); }; sc.onerror = rej; document.head.appendChild(sc); }); }
+  function prepPrints() {
+    if (prepBusy || !admin) return; prepBusy = true;
+    api('prState').then(function (j) {
+      if (!j || !j.ok || !j.w) { prepBusy = false; return; }
+      loadLyrics();
+      var w = j.w, have = j.have || {}, L = window.nigunSpecial ? window.nigunSpecial.list() : [], sp = null;
+      if (j.sp) sp = L.filter(function (x) { return x.title === j.sp.title; })[0] || null;
+      var jobs = [['weekly', w, null]]; if (sp) { jobs.push(['both', w, sp]); jobs.push(['sp', sp, null]); }
+      var made = 0;
+      var step = function (i) {
+        if (i >= jobs.length) { prepBusy = false; if (made) toastA('🖨️ דפי ההדפסה לשבוע הבא (' + w.title + ') הוכנו למייל של יום ראשון ✓'); return; }
+        var jb = jobs[i];
+        if (!LY || !Object.keys(LY).length) { setTimeout(function () { step(i); }, 1500); return; }
+        printSheet(jb[1], jb[2], { onCanvas: function (cv, key) {
+          if (!cv) { step(i + 1); return; }
+          if (have[jb[0]] && have[jb[0]].hash === key && have[jb[0]].title === w.title) { step(i + 1); return; }
+          loadJsPdf().then(function (jp) {
+            var c2 = document.createElement('canvas'), sc = Math.min(1, 1654 / cv.width); c2.width = Math.round(cv.width * sc); c2.height = Math.round(cv.height * sc); c2.getContext('2d').drawImage(cv, 0, 0, c2.width, c2.height);
+            var doc = new jp.jsPDF({ unit: 'mm', format: 'a4' }); doc.addImage(c2.toDataURL('image/jpeg', 0.82), 'JPEG', 0, 0, 210, 297);
+            var b64 = doc.output('datauristring').split(',')[1];
+            return api('prUp', { n: w.n, kind: jb[0], title: w.title, sp: sp ? sp.title : '', hash: key, b64: b64 });
+          }).then(function (r) { if (r && r.ok) made++; step(i + 1); }).catch(function () { step(i + 1); });
+        } });
+      };
+      step(0);
+    }).catch(function () { prepBusy = false; });
+  }
+  function toastA(t) { var d = el('div', { style: 'position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#5b1a2e;color:#fff;padding:10px 18px;border-radius:999px;z-index:9999;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.3)', text: t }); document.body.append(d); setTimeout(function () { d.remove(); }, 6000); }
   $('heroPrintBtn').addEventListener('click', function () {
     var L = window.nigunSpecial ? window.nigunSpecial.list() : [], sp = L.filter(function (x) { return x.cur; })[0] || L[L.length - 1];
     if (!sp || !blocksOf(sp)) { printSheet(cur().n); return; }
@@ -1056,6 +1089,7 @@
   if (READY) {
     try { var cw = JSON.parse(localStorage.getItem('nigun_weeks') || 'null'); if (cw && cw.weeks && cw.weeks.length) { setWeeks(cw.weeks); if (cw.texts) { Object.keys(cw.texts).forEach(function (k) { if (EDITS[k] == null) EDITS[k] = cw.texts[k]; }); applyEdits(); } } } catch (e) {}
     fetch(CFG.API_URL + '?action=weeks').then(function (r) { return r.json(); }).then(function (j) { if (j.ok && j.weeks && j.weeks.length) { setWeeks(j.weeks); try { localStorage.setItem('nigun_weeks', JSON.stringify({ weeks: j.weeks, texts: j.texts || {} })); } catch (e) {} } if (j.texts) { Object.keys(j.texts).forEach(function (k) { if (EDITS[k] == null) EDITS[k] = j.texts[k]; }); applyEdits(); } }).catch(function () {});
+    try { var qs = /[?&]s=([^&#]+)/.exec(location.search); if (qs) { var st0 = decodeURIComponent(qs[1]); if (/^s:[\w-]+\.[\w-]+=*$/.test(st0)) { localStorage.setItem('nigun_sess', st0); localStorage.setItem('nigun_ok', '1'); } history.replaceState(null, '', location.pathname + location.hash); } } catch (e) {}
     try { tok = localStorage.getItem('nigun_sess') || sessionStorage.getItem('nigun_tok'); if (tok && localStorage.getItem('nigun_ok') === '1') lock(false); } catch (e) {}
     try { if (!(tok && localStorage.getItem('nigun_ok') === '1') && localStorage.getItem('nigun_known') === '1') { document.body.classList.add('connecting'); setTimeout(function () { document.body.classList.remove('connecting'); }, tok ? 8000 : 5000); } } catch (e) {}
     if (tok) load(); else drawTrack();

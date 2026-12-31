@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=59">
+  <link rel="stylesheet" href="css/style.css?v=60">
   <style>
     .two-picker{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
     .two-picker .level-btn{flex:1 1 180px}
@@ -115,7 +115,8 @@
     </div>
       </div>
     </div>
-    <div id="spPromo" class="sp-promo" hidden></div>
+    <a href="#tracking" class="raffle-strip"><span class="rs-gift">🎁</span><span><b>הגרלה!</b> שרים 8 מתוך 9 ניגוני קלטת מידות ונכנסים להגרלה על זכות קניה של 100 ₪ בחנות ספרים</span><span class="rs-go">לפרטים ←</span></a>
+        <div id="spPromo" class="sp-promo" hidden></div>
     <div class="w">
       <div>
         <p data-edit="heroLead" class="serif" style="font-size:clamp(18px,2.2vw,22px);line-height:1.5;color:#fff;margin:0 0 18px;max-width:46ch">כל שבוע אנחנו, צאצאי ר' יום טוב עהרליך זצ"ל, שרים ניגון אחד מניגוני זיידי סביב שולחן השבת, לפי הסדר של הקלטות.</p>
@@ -339,6 +340,13 @@
               <thead><tr><th>שם</th><th id="boardWeekHead">השבוע</th><th>סה"כ שרו</th></tr></thead>
               <tbody id="familyBoardTableBody"></tbody>
             </table>
+          </div>
+          <div id="raffleAdm" style="margin-top:22px;padding:16px;border:2px solid #d4af37;border-radius:12px;background:rgba(212,175,55,.08)">
+            <h4 style="margin:0 0 6px;color:var(--gold)">🎁 הגרלת סיום קלטת מידות</h4>
+            <p class="note-small" style="margin:0 0 8px">זכאים (שרו לפחות 8 מתוך 9): <b id="raffleCount">0</b></p>
+            <p class="note-small" id="raffleElig" style="margin:0 0 10px"></p>
+            <button type="button" class="btn btn-gold" id="raffleDraw">🎲 הגרלה!</button>
+            <div id="raffleWin" class="raffle-win" role="status"></div>
           </div>
           <div class="news-box" style="margin-top:22px;padding:16px;border:1.5px dashed var(--gold);border-radius:12px">
             <h4 style="margin:0 0 6px;color:var(--gold)">📬 שליחת עדכון על תוכן חדש</h4>
@@ -580,7 +588,7 @@
 
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="js/config.js?v=11"></script>
-<script src="js/main.js?v=65"></script>
+<script src="js/main.js?v=66"></script>
 <script src="js/recs.js?v=5"></script>
 <script src="js/special.js?v=11"></script>
 <script src="js/fx.js?v=3"></script>

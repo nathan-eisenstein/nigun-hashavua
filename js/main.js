@@ -581,6 +581,7 @@
           on: function () { set(W, (c === 2 || c === true) ? null : 2); }
         }, el('span', { cls: 'lvl-icon', style: 'font-size:24px', text: '🌳' }), el('span', { cls: 'lvl-title', style: 'font-size:15px;font-weight:bold', text: 'שרנו – אזוי ווי ס\'דארף צו זיין' }))),
       el('p', { cls: 'tmsg note-small', style: 'min-height:1.4em' }),
+      raffleBox(sang),
       el('div', { cls: 'stats-bar' },
         el('div', {}, el('div', { cls: 'stat-big', text: cnt + ' מתוך ' + NW().length }), el('div', { cls: 'note-small', text: 'ניגונים ששרתם' })),
         el('div', {}, el('div', { cls: 'stat-big', text: String(avg) }), el('div', { cls: 'note-small', text: 'הציון הממוצע שלכם (ממוצע ציוני הקלטות)' })),
@@ -803,6 +804,21 @@
 
   /* ---------- רצף וחגיגה ---------- */
   function isSung(v) { return v === true || v === 1 || v === 2; }
+  var RAFFLE = (window.CFG && CFG.RAFFLE) || { tape: 'מידות', need: 8, of: 9, from: 15, prize: 'זכות קניה של 100 ₪ בחנות ספרים' };
+  function raffleWs() { return weeks.filter(function (w) { return w.n >= RAFFLE.from && String(w.tape || '').trim() === RAFFLE.tape; }); }
+  function raffleCnt(sang) { return raffleWs().filter(function (w) { return isSung((sang || {})[w.n]); }).length; }
+  function raffleBox(sang) {
+    var ws = raffleWs(), got = raffleCnt(sang), left = Math.max(0, RAFFLE.need - got), ok = got >= RAFFLE.need;
+    var dots = []; for (var i = 0; i < RAFFLE.of; i++) { var w = ws[i], st = w ? (isSung(sang[w.n]) ? 'on' : 'miss') : 'future';
+      dots.push(el('span', { cls: 'rf-dot rf-' + st + (i === RAFFLE.need - 1 ? ' rf-goal' : ''), title: w ? w.title : 'ניגון שעוד יגיע' }, st === 'on' ? '♪' : (i === RAFFLE.need - 1 ? '🎟️' : ''))); }
+    try { if (ok && !localStorage.getItem('nigun_rf_ok')) { localStorage.setItem('nigun_rf_ok', '1'); setTimeout(function () { $('cheerTitle').textContent = '🎟️ נכנסתם להגרלה!'; $('cheerText').textContent = 'שרתם ' + got + ' מניגוני קלטת ' + RAFFLE.tape + '. אתם משתתפים בהגרלה על ' + RAFFLE.prize + '. בהצלחה!'; $('cheerBadge').replaceChildren(); openM('cheerModal'); }, 900); } } catch (e) {}
+    return el('div', { cls: 'raffle-box' + (ok ? ' rf-win' : '') },
+      el('div', { cls: 'rf-head' }, el('span', { cls: 'rf-gift', text: '🎁' }), el('div', {}, el('div', { cls: 'rf-title serif', text: 'הגרלה לסיום קלטת ' + RAFFLE.tape + '!' }),
+        el('div', { cls: 'rf-sub', text: 'מי ששר לפחות ' + RAFFLE.need + ' מתוך ' + RAFFLE.of + ' ניגוני הקלטת (80%) נכנס להגרלה על ' + RAFFLE.prize + ', בזכות תורם נדיב.' }))),
+      el('div', { cls: 'rf-dots' }, fragOf(dots)),
+      el('div', { cls: 'rf-status' }, ok ? '🎟️ יש לכם כרטיס להגרלה! המשיכו לשיר עד סוף הקלטת.' : (got ? 'שרתם ' + got + ' · עוד ' + left + ' ניגונים לכרטיס 🎟️' : 'עוד ' + left + ' ניגונים לכרטיס 🎟️ · מתחילים השבוע!')),
+      el('div', { cls: 'note-small', style: 'margin-top:6px', text: 'שכחתם לסמן שבוע? אפשר לעדכן בהיסטוריה למטה.' }));
+  }
   function streakOf(sang) { // שבתות רצופות אחורה מהשבוע הנוכחי (אם עוד לא סומן השבוע, מתחילים משבוע שעבר)
     var ns = NW().map(function (w) { return w.n; }).sort(function (a, b) { return b - a; }), i = 0, c = 0;
     if (ns.length && !isSung(sang[ns[0]])) i = 1;
@@ -952,7 +968,13 @@
     var W = cur().n;
     var rows = (members || []).filter(function (m) { return m && m.name; }).sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'he'); });
     var isS = function (v) { return v === true || v === 1 || v === 2; }; var yes = rows.filter(function (r) { return isS((r.sang || {})[W]); }).length;
-    var nws = rows.filter(function (r) { return r.weekly; }).length; if ($('newsCount')) $('newsCount').textContent = nws; wireNews();
+    var nws = rows.filter(function (r) { return r.weekly; }).length;
+    if ($('raffleAdm')) { var el2 = rows.filter(function (r) { return raffleCnt(r.sang) >= RAFFLE.need; });
+      $('raffleElig').textContent = el2.length ? el2.map(function (r) { return r.name; }).join(' · ') : 'עדיין אין זכאים';
+      $('raffleCount').textContent = el2.length; $('raffleDraw').onclick = function () {
+        if (!el2.length) { $('raffleWin').textContent = 'אין עדיין משתתפים בהגרלה.'; return; }
+        var t = 0, n = 26 + Math.floor(Math.random() * el2.length), w = $('raffleWin'); w.classList.add('spin');
+        (function step() { w.textContent = '🎲 ' + el2[t % el2.length].name; t++; if (t < n) setTimeout(step, 60 + t * 6); else { var win = el2[Math.floor(Math.random() * el2.length)]; w.textContent = '🏆 הזוכה: ' + win.name + '!'; w.classList.remove('spin'); } })(); }; } if ($('newsCount')) $('newsCount').textContent = nws; wireNews();
     $('boardTitle').textContent = 'לוח המשפחה · ' + rows.length + ' נרשמים · ' + yes + ' שרו השבוע · 📬 ' + nws + ' רוצים מייל על תוכן חדש';
     $('boardWeekHead').textContent = 'ניגון ' + dn(W) + ': ' + cur().title;
     var tb = $('familyBoardTableBody');

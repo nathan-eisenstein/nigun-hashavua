@@ -407,7 +407,7 @@
     if (!n) { m.textContent = 'כתבו שם'; return; } if (busy) return; busy = true; m.textContent = 'נרשמים…';
     api('register', { name: n, anon: $('gateRegAnon').checked }).then(function (j) {
       busy = false; if (!j.ok) { m.textContent = 'ההרשמה נכשלה, נסו שוב.'; return; }
-      me = j.me; m.textContent = '✅ נרשמתם ואושרתם! ברוכים הבאים לאתר…';
+      me = j.me; m.textContent = '✅ נרשמתם ואושרתם! ברוכים הבאים לאתר…'; if ($('gateRegNews').checked) api('prefs', { weekly: true, remind: !!me.remind, anon: !!me.anon }).then(function (k) { if (k && k.ok) me = k.me; }).catch(function () {});
       setTimeout(function () { document.body.classList.remove('needreg'); lock(false); $('userNameDisplay').textContent = me.name; drawTrack(); nudge(); window.scrollTo(0, 0); }, 1800);
     }).catch(function (e) { busy = false; if (e.message !== 'auth') m.textContent = 'אין חיבור. נסו שוב.'; });
   });
@@ -501,8 +501,10 @@
         el('div', { style: 'font-weight:bold', text: 'ברשימת "מי שר השבוע" שכולם רואים, יופיע:' }),
         el('label', { cls: 'pref-toggle', style: 'margin:0' }, rN, el('span', { text: 'השם שלנו' })),
         el('label', { cls: 'pref-toggle', style: 'margin:0' }, rA, el('span', { text: 'בלי שם (יופיע "ללא שם" ומספר). נספרים, אבל השם לא מוצג' })));
-      var f = el('form', { style: 'display:flex;gap:10px;flex-wrap:wrap' }, el('div', { style: 'flex-basis:100%;font-weight:bold;color:var(--wine)', text: '✍️ ' + NAME_RULE }), inp, pick, el('button', { cls: 'btn btn-gold', type: 'submit' }, 'הרשמה למעקב'));
-      f.addEventListener('submit', function (e) { e.preventDefault(); var n = inp.value.trim().replace(/\s+/g, ' '); var er = nameErr(n); if (er) { msg(er); inp.focus(); return; } call('register', { name: n, anon: rA.checked }).then(function (j) { if (j) { me = j.me; $('userNameDisplay').textContent = me.name; drawTrack(); } }); });
+      var rNews = el('input', { type: 'checkbox' });
+      var newsL = el('label', { cls: 'pref-toggle', style: 'flex-basis:100%;margin:0' }, rNews, el('span', { text: '📬 האם תרצו לקבל מייל כשעולה תוכן מעניין לאתר? (חוץ מהניגון השבועי והמילים)' }));
+      var f = el('form', { style: 'display:flex;gap:10px;flex-wrap:wrap' }, el('div', { style: 'flex-basis:100%;font-weight:bold;color:var(--wine)', text: '✍️ ' + NAME_RULE }), inp, pick, newsL, el('button', { cls: 'btn btn-gold', type: 'submit' }, 'הרשמה למעקב'));
+      f.addEventListener('submit', function (e) { e.preventDefault(); var n = inp.value.trim().replace(/\s+/g, ' '); var er = nameErr(n); if (er) { msg(er); inp.focus(); return; } call('register', { name: n, anon: rA.checked }).then(function (j) { if (j) { me = j.me; $('userNameDisplay').textContent = me.name; if (rNews.checked) call('prefs', { weekly: true, remind: !!me.remind, anon: !!me.anon }).then(function (k) { if (k) { me = k.me; drawTrack(); } }); drawTrack(); } }); });
       box.replaceChildren(steps(2, true), el('h3', { cls: 'serif', style: 'margin:0 0 6px;color:var(--wine)', text: 'שלב 2: הרשמה למעקב' }),
         el('p', { text: 'אושרתם לכניסה לאתר ✓. עכשיו עוד צעד אחד, נפרד: הרשמה למעקב.' }),
         warn('עד שלא נרשמים כאן, לא נספר מה שרתם ולא תופיע ההיסטוריה שלכם. ההרשמה לוקחת 5 שניות.'), f, el('p', { cls: 'tmsg note-small' }));
@@ -598,9 +600,10 @@
       (function () { var L = window.nigunSpecial ? window.nigunSpecial.list() : []; if (!L.length) return ''; var y = L.filter(function (w) { return isSung(sang[w.n]); }).length;
         return el('div', { cls: 'tape-group sp-track' }, el('div', { cls: 'tape-head' }, el('h5', { cls: 'serif', text: '🕯️ עניינא דיומא' }), el('span', { cls: 'tape-of', text: y + ' מתוך ' + L.length + ' · לא נכנס לציון ולממוצע' })), el('div', { cls: 'history-grid' }, fragOf(L.slice().reverse().map(card)))); })(),
       el('div', { cls: 'prefs-box' },
-        el('h4', { style: 'margin:0 0 6px;font-size:18px', text: 'מייל מעקב אישי' }),
-        el('p', { cls: 'note-small', style: 'margin:0 0 10px', text: 'ניגון השבוע נשלח לכל המשפחה בקבוצת המייל המשפחתית. כאן אפשר לבקש בנוסף תזכורת אישית:' }),
+        el('h4', { style: 'margin:0 0 6px;font-size:18px', text: 'מיילים אישיים' }),
+        el('p', { cls: 'note-small', style: 'margin:0 0 10px', text: 'ניגון השבוע נשלח לכל המשפחה בקבוצת המייל המשפחתית. כאן אפשר לבקש בנוסף:' }),
         el('label', { cls: 'pref-toggle' }, cb2, el('span', {}, el('strong', { text: 'מוצאי שבת: ' }), 'תזכורת אישית עם קישור לעדכן אם שרנו')),
+        el('label', { cls: 'pref-toggle' }, cb1, el('span', {}, el('strong', { text: '📬 תוכן חדש: ' }), 'האם תרצו לקבל מייל כשעולה תוכן מעניין לאתר? (חוץ מהניגון השבועי והמילים)')),
         el('p', { cls: 'note-small', text: 'המיילים נשלחים ל־' + email + '. אפשר לבטל בכל עת.' }),
         el('h4', { style: 'margin:18px 0 6px;font-size:18px', text: 'רשימת "מי שר השבוע"' }),
         el('label', { cls: 'pref-toggle' }, cb3, el('span', { text: 'להופיע בלי שם (יופיע "ללא שם" ומספר). נספרים, אבל השם לא מוצג' }))));
@@ -930,13 +933,14 @@
     var W = cur().n;
     var rows = (members || []).filter(function (m) { return m && m.name; }).sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'he'); });
     var isS = function (v) { return v === true || v === 1 || v === 2; }; var yes = rows.filter(function (r) { return isS((r.sang || {})[W]); }).length;
-    $('boardTitle').textContent = 'לוח המשפחה · ' + rows.length + ' נרשמים · ' + yes + ' שרו השבוע';
+    var nws = rows.filter(function (r) { return r.weekly; }).length;
+    $('boardTitle').textContent = 'לוח המשפחה · ' + rows.length + ' נרשמים · ' + yes + ' שרו השבוע · 📬 ' + nws + ' רוצים מייל על תוכן חדש';
     $('boardWeekHead').textContent = 'ניגון ' + dn(W) + ': ' + cur().title;
     var tb = $('familyBoardTableBody');
     if (!rows.length) { tb.replaceChildren(el('tr', {}, el('td', { colspan: '3', text: 'עדיין אין נרשמים' }))); return; }
     tb.replaceChildren(fragOf(rows.map(function (r) {
       var v = (r.sang || {})[W];
-      return el('tr', {}, el('td', { text: String(r.name) }), el('td', { text: (v === true || v === 2) ? '✓ אזוי ווי ס\'דארף צו זיין' : v === 1 ? '✓ צו יוצא זיין' : v === false ? 'עדיין לא' : '—' }),
+      return el('tr', {}, el('td', { text: String(r.name) + (r.weekly ? ' 📬' : '') }), el('td', { text: (v === true || v === 2) ? '✓ אזוי ווי ס\'דארף צו זיין' : v === 1 ? '✓ צו יוצא זיין' : v === false ? 'עדיין לא' : '—' }),
         el('td', { text: String(NW().filter(function (w) { return isS((r.sang || {})[w.n]); }).length) }));
     })));
   }

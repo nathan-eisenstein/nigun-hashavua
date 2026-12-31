@@ -456,6 +456,23 @@
       <button class="btn btn-gold" data-close="cheerModal" data-edit="cheerBtn">יישר כח!</button>
     </div>
   </div>
+  <div id="nameModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="nameTitle">
+    <div class="modal-container" style="max-width:520px">
+      <div class="modal-header">
+        <h3 id="nameTitle" class="serif">✍️ בקשה קטנה: שם פרטי ושם משפחה</h3>
+        <button class="modal-close-btn" data-close="nameModal" aria-label="סגירה">✕</button>
+      </div>
+      <div class="modal-body" style="font-size:17px;line-height:1.7">
+        <p style="margin-top:0">כדי שכולם יידעו מי שר, אנחנו מבקשים מכל אחד לכתוב <strong>שם פרטי ושם משפחה</strong> בלבד, למשל: <strong>יוחנן אייזנשטיין</strong>.</p>
+        <p>לא "משפחת…" ולא כינוי.</p>
+        <p style="color:var(--mute);font-size:15px">השם שכתוב אצלכם עכשיו: <strong id="nameNow"></strong></p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px">
+          <button id="nameGo" class="btn btn-gold">✏️ לשינוי השם עכשיו</button>
+          <button id="nameLater" class="btn btn-outline">אחר כך</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <div id="nudgeModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="nudgeTitle">
     <div class="modal-container" style="max-width:520px">
       <div class="modal-header">
@@ -538,7 +555,7 @@
 
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="js/config.js?v=11"></script>
-<script src="js/main.js?v=54"></script>
+<script src="js/main.js?v=55"></script>
 <script src="js/recs.js?v=4"></script>
 <script src="js/special.js?v=5"></script>
 <script src="js/fx.js?v=3"></script>

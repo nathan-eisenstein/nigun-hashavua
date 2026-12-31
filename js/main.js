@@ -159,7 +159,7 @@
   function openM(id) { lastFocus = document.activeElement; $(id).hidden = false; document.body.style.overflow = 'hidden'; $(id).querySelector('.modal-close-btn').focus(); }
   function closeM(id) { $(id).hidden = true; document.body.style.overflow = ''; if (id === 'karaokeModal') { kAudio.pause(); kMark = null; $('karaokeModal').classList.remove('marking'); } if (id === 'perfModal') stopOthers(null); if (lastFocus) lastFocus.focus(); }
   document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { closeM(b.getAttribute('data-close')); }); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') ['readerModal', 'karaokeModal', 'nudgeModal', 'perfModal', 'markModal', 'cheerModal'].forEach(function (id) { if (!$(id).hidden) closeM(id); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') ['readerModal', 'karaokeModal', 'nudgeModal', 'nameModal', 'perfModal', 'markModal', 'cheerModal'].forEach(function (id) { if (!$(id).hidden) closeM(id); }); });
   ['contextmenu', 'copy'].forEach(function (ev) { $('readerBody').addEventListener(ev, function (e) { if (!editing) e.preventDefault(); }); });
   /* בלי הורדות: אין תפריט לחיצה ימנית, העתקה או גרירה של מילים, הקלטות ותמונות */
   document.addEventListener('contextmenu', function (e) { if (editing) return; var t = e.target; if (t.closest && t.closest('input,textarea,[contenteditable="true"]')) return; e.preventDefault(); });
@@ -349,7 +349,7 @@
   }
   function call(action, data) {
     if (busy) return Promise.resolve(null); busy = true; msg('שומר…');
-    return api(action, data).then(function (j) { busy = false; if (j && j.who) { WHO = j.who; drawWho(); } if (!j.ok) { msg(j.error === 'notapproved' ? 'הכתובת הזו עוד לא מורשית. פנו למנהל האתר.' : j.error === 'locked' ? lockTxt() : 'השמירה נכשלה, נסו שוב.'); return null; } msg('נשמר ✓'); return j; })
+    return api(action, data).then(function (j) { busy = false; if (j && j.who) { WHO = j.who; drawWho(); } if (!j.ok) { msg(j.error === 'notapproved' ? 'הכתובת הזו עוד לא מורשית. פנו למנהל האתר.' : j.error === 'locked' ? lockTxt() : j.error === 'fullname' ? NAME_RULE : 'השמירה נכשלה, נסו שוב.'); return null; } msg('נשמר ✓'); return j; })
       .catch(function (e) { busy = false; if (e.message !== 'auth') msg('אין חיבור. נסו שוב.'); return null; });
   }
   function signOut(silent) {
@@ -432,7 +432,19 @@
       st(2, 'הרשמה למעקב', 'נפרד! בלי זה לא נספר מה שרתם', active === 2, false));
   }
   function warn(t) { return el('div', { style: 'background:#fff4d6;border-inline-start:5px solid var(--gold);padding:12px 14px;border-radius:8px;margin:12px 0;font-size:16px' }, el('strong', { text: '⚠ שימו לב: ' }), t); }
+  /* שם פרטי ושם משפחה בלבד */
+  var NAME_RULE = 'נא לכתוב שם פרטי ושם משפחה בלבד, למשל: יוחנן אייזנשטיין (לא "משפחת…")';
+  function nameErr(n) { var w = String(n || '').trim().split(/\s+/).filter(String); if (!w.length) return 'כתבו שם פרטי ושם משפחה';
+    if (/משפחת/.test(n) || /^משפ['׳"]?$/.test(w[0])) return 'בלי "משפחת". ' + NAME_RULE; if (/^(בית|לבית|ב"ב|ללא)$/.test(w[0])) return NAME_RULE;
+    if (w.length < 2) return 'חסר שם משפחה. ' + NAME_RULE; if (w.length > 4 || /[0-9@]/.test(n)) return NAME_RULE; return ''; }
+  var nameAsked = false;
+  function nameAsk() {
+    if (nameAsked || !me || !approved || !nameErr(me.name)) return; nameAsked = true;
+    var k = 'nigun_nameask_' + new Date().toDateString(); try { if (localStorage.getItem(k)) return; } catch (e) {}
+    $('nameNow').textContent = me.name; setTimeout(function () { if (me && nameErr(me.name) && $('nameModal').hidden && document.querySelectorAll('.modal-overlay:not([hidden])').length === 0) { try { localStorage.setItem(k, '1'); } catch (e) {} openM('nameModal'); } else nameAsked = false; }, 1500);
+  }
   function nudge() {
+    nameAsk();
     var b = $('trackNudge'); if (!b) return;
     var show = !!(tok && loaded && approved && !me);
     b.style.display = show ? 'block' : 'none';
@@ -442,6 +454,8 @@
   function nudgeKey() { return 'nigun_nudge_off_' + email; }
   function nudgeOff() { try { return localStorage.getItem(nudgeKey()) === '1'; } catch (e) { return false; } }
   $('nudgeGo').addEventListener('click', function () { closeM('nudgeModal'); $('tracking').scrollIntoView({ behavior: 'smooth' }); setTimeout(function () { var i = $('regName'); if (i) i.focus(); }, 600); });
+  $('nameGo').addEventListener('click', function () { closeM('nameModal'); $('tracking').scrollIntoView({ behavior: 'smooth' }); setTimeout(function () { var b = $('editNameBtn'); if (b) b.click(); }, 700); });
+  $('nameLater').addEventListener('click', function () { closeM('nameModal'); });
   $('nudgeNever').addEventListener('click', function () { try { localStorage.setItem(nudgeKey(), '1'); } catch (e) {} closeM('nudgeModal'); });
   function drawTrack() {
     nudge();
@@ -470,15 +484,15 @@
       return;
     }
     if (!me) {
-      var inp = el('input', { cls: 'archive-search', id: 'regName', placeholder: 'השם שיופיע, למשל: משפחת רובינשטיין', maxlength: '40', 'aria-label': 'השם שלכם' });
+      var inp = el('input', { cls: 'archive-search', id: 'regName', placeholder: 'שם פרטי ושם משפחה, למשל: יוחנן אייזנשטיין', maxlength: '40', 'aria-label': 'שם פרטי ושם משפחה' });
       var rN = el('input', { type: 'radio', name: 'anonPick', value: '0' }); rN.checked = true;
       var rA = el('input', { type: 'radio', name: 'anonPick', value: '1' });
       var pick = el('div', { style: 'flex-basis:100%;display:flex;flex-direction:column;gap:6px;margin:4px 0' },
         el('div', { style: 'font-weight:bold', text: 'ברשימת "מי שר השבוע" שכולם רואים, יופיע:' }),
         el('label', { cls: 'pref-toggle', style: 'margin:0' }, rN, el('span', { text: 'השם שלנו' })),
         el('label', { cls: 'pref-toggle', style: 'margin:0' }, rA, el('span', { text: 'בלי שם (יופיע "ללא שם" ומספר). נספרים, אבל השם לא מוצג' })));
-      var f = el('form', { style: 'display:flex;gap:10px;flex-wrap:wrap' }, inp, pick, el('button', { cls: 'btn btn-gold', type: 'submit' }, 'הרשמה למעקב'));
-      f.addEventListener('submit', function (e) { e.preventDefault(); var n = inp.value.trim(); if (!n) { msg('כתבו שם'); return; } call('register', { name: n, anon: rA.checked }).then(function (j) { if (j) { me = j.me; $('userNameDisplay').textContent = me.name; drawTrack(); } }); });
+      var f = el('form', { style: 'display:flex;gap:10px;flex-wrap:wrap' }, el('div', { style: 'flex-basis:100%;font-weight:bold;color:var(--wine)', text: '✍️ ' + NAME_RULE }), inp, pick, el('button', { cls: 'btn btn-gold', type: 'submit' }, 'הרשמה למעקב'));
+      f.addEventListener('submit', function (e) { e.preventDefault(); var n = inp.value.trim().replace(/\s+/g, ' '); var er = nameErr(n); if (er) { msg(er); inp.focus(); return; } call('register', { name: n, anon: rA.checked }).then(function (j) { if (j) { me = j.me; $('userNameDisplay').textContent = me.name; drawTrack(); } }); });
       box.replaceChildren(steps(2, true), el('h3', { cls: 'serif', style: 'margin:0 0 6px;color:var(--wine)', text: 'שלב 2: הרשמה למעקב' }),
         el('p', { text: 'אושרתם לכניסה לאתר ✓. עכשיו עוד צעד אחד, נפרד: הרשמה למעקב.' }),
         warn('עד שלא נרשמים כאן, לא נספר מה שרתם ולא תופיע ההיסטוריה שלכם. ההרשמה לוקחת 5 שניות.'), f, el('p', { cls: 'tmsg note-small' }));
@@ -520,14 +534,14 @@
           var wrap = el('div', { style: 'display:flex;align-items:center;gap:10px;flex-wrap:wrap' });
           var show = function () {
             wrap.replaceChildren(el('h3', { cls: 'serif', style: 'margin:0;font-size:24px;color:var(--wine)', text: 'שלום, ' + me.name }),
-              el('button', { cls: 'btn btn-outline btn-sm', on: edit }, '✏️ שינוי השם'));
+              el('button', { cls: 'btn btn-outline btn-sm', id: 'editNameBtn', on: edit }, '✏️ שינוי השם'));
           };
           var edit = function () {
-            var inp = el('input', { cls: 'archive-search', maxlength: '40', value: me.name, 'aria-label': 'השם החדש', style: 'max-width:260px' });
-            var save = function () { var n = inp.value.trim(); if (!n) { msg('כתבו שם'); return; }
+            var inp = el('input', { cls: 'archive-search', maxlength: '40', value: me.name, placeholder: 'שם פרטי ושם משפחה', 'aria-label': 'שם פרטי ושם משפחה', style: 'max-width:260px' });
+            var save = function () { var n = inp.value.trim().replace(/\s+/g, ' '); var er = nameErr(n); if (er) { msg(er); inp.focus(); return; }
               call('register', { name: n, anon: !!me.anon }).then(function (j) { if (j) { me = j.me; $('userNameDisplay').textContent = me.name; drawTrack(); } }); };
             inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') save(); if (e.key === 'Escape') show(); });
-            wrap.replaceChildren(inp, el('button', { cls: 'btn btn-gold btn-sm', on: save }, 'שמירה'), el('button', { cls: 'btn btn-outline btn-sm', on: show }, 'ביטול'));
+            wrap.replaceChildren(el('div', { style: 'flex-basis:100%;font-size:15px;color:var(--wine);font-weight:bold', text: NAME_RULE }), inp, el('button', { cls: 'btn btn-gold btn-sm', on: save }, 'שמירה'), el('button', { cls: 'btn btn-outline btn-sm', on: show }, 'ביטול')); setTimeout(function () { inp.focus(); inp.select(); }, 50);
             inp.focus(); inp.select();
           };
           show(); return wrap;

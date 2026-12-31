@@ -1,5 +1,6 @@
 /* ניגון השבוע – שומר ההקלטות: מביא הקלטות ומילים מהשרת רק למי שנכנס */
-var CACHE = 'nigun-media-v1', TOK = null, API = null;
+var CACHE = 'nigun-media-v1', TOK = null, API = null, LYV = '2'; /* להעלות כשהמילים מתעדכנות */
+function ck(rel) { return '/m/' + rel + (rel === 'lyrics.json' ? '?v=' + LYV : ''); }
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 function meta(k, v) { return caches.open(CACHE).then(function (c) { return v === undefined ? c.match('/__' + k).then(function (r) { return r ? r.text() : null; }) : (v === null ? c.delete('/__' + k) : c.put('/__' + k, new Response(v))); }); }
@@ -13,7 +14,7 @@ function b64ToBytes(s) { var bin = atob(s), n = bin.length, u = new Uint8Array(n
 var inflight = {};
 function getMedia(rel) {
   return caches.open(CACHE).then(function (c) {
-    return c.match('/m/' + rel).then(function (hit) {
+    return c.match(ck(rel)).then(function (hit) {
       if (hit) return hit.blob();
       if (inflight[rel]) return inflight[rel];
       inflight[rel] = token().then(function (t) {
@@ -22,7 +23,7 @@ function getMedia(rel) {
       }).then(function (r) { return r.json(); }).then(function (j) {
         if (!j.ok) throw new Error(j.error || 'denied');
         var blob = new Blob([b64ToBytes(j.b64)], { type: j.type });
-        return c.put('/m/' + rel, new Response(blob, { headers: { 'Content-Type': j.type } })).then(function () { return blob; });
+        return c.put(ck(rel), new Response(blob, { headers: { 'Content-Type': j.type } })).then(function () { return blob; });
       });
       inflight[rel].then(function () { delete inflight[rel]; }, function () { delete inflight[rel]; });
       return inflight[rel];

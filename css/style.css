@@ -1604,3 +1604,8 @@ body.modal-open .bottom-nav, body.modal-open .a11y, body.modal-open .to-top { di
 .my-tape { margin: -4px 0 14px; font-weight: 700; color: var(--wine); }
 details.old-round { border: 2px solid var(--gold, #e2b33c); background: #fffaf0; }
 details.old-round summary { font-size: 19px; }
+
+/* כותרות הסבב הקודם – ברורות */
+.old-hist-h { margin: 40px 0 12px; padding-top: 22px; border-top: 3px double var(--line); font-size: 22px; color: var(--wine); font-weight: 800; }
+.old-round-h { color: var(--wine) !important; font-size: 26px !important; font-weight: 800; border-top: 3px double var(--line) !important; }
+.old-round-h + .note-small { font-size: 15px; color: #5a4a50; }

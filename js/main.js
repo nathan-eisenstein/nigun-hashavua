@@ -590,11 +590,11 @@
         el('span', {}, el('i', { style: 'background:#fef3c7;border:2px solid #f59e0b' }), 'שרנו – צו יוצא זיין'),
         el('span', {}, el('i', { style: 'background:#f1f5f9;border:1px dashed #94a3b8' }), 'עדיין לא')),
       fragOf(hist),
-      oldT.length ? el('details', { cls: 'old-round', open: '' }, el('summary', { text: '📜 ההיסטוריה שלי מהסבב הקודם · ' + oCnt + ' מתוך ' + oAll + ' ניגונים · ציון ממוצע ' + oAvg }),
-        el('div', { cls: 'stats-bar' },
-          el('div', {}, el('div', { cls: 'stat-big', text: oCnt + ' מתוך ' + oAll }), el('div', { cls: 'note-small', text: 'ניגונים ששרתם בסבב הקודם' })),
-          el('div', {}, el('div', { cls: 'stat-big', text: String(oAvg) }), el('div', { cls: 'note-small', text: 'הציון הממוצע בסבב הקודם (ממוצע ציוני הקלטות)' }))),
-        fragOf(oldT.slice().reverse().map(function (t) { return el('div', { cls: 'tape-group' }, tHead(t), el('div', { cls: 'history-grid' }, fragOf(t.ws.slice().reverse().map(card)))); }))) : '',
+      oldT.length ? el('h4', { cls: 'old-hist-h', text: '📜 ההיסטוריה שלי מהסבב הקודם' }) : '',
+      oldT.length ? el('div', { cls: 'stats-bar' },
+        el('div', {}, el('div', { cls: 'stat-big', text: oCnt + ' מתוך ' + oAll }), el('div', { cls: 'note-small', text: 'ניגונים ששרתם בסבב הקודם' })),
+        el('div', {}, el('div', { cls: 'stat-big', text: String(oAvg) }), el('div', { cls: 'note-small', text: 'הציון הממוצע שלכם בסבב הקודם (ממוצע ציוני הקלטות)' }))) : '',
+      fragOf(oldT.slice().reverse().map(function (t) { return el('div', { cls: 'tape-group' }, tHead(t), el('div', { cls: 'history-grid' }, fragOf(t.ws.slice().reverse().map(card)))); })),
       (function () { var L = window.nigunSpecial ? window.nigunSpecial.list() : []; if (!L.length) return ''; var y = L.filter(function (w) { return isSung(sang[w.n]); }).length;
         return el('div', { cls: 'tape-group sp-track' }, el('div', { cls: 'tape-head' }, el('h5', { cls: 'serif', text: '🕯️ עניינא דיומא' }), el('span', { cls: 'tape-of', text: y + ' מתוך ' + L.length + ' · לא נכנס לציון ולממוצע' })), el('div', { cls: 'history-grid' }, fragOf(L.slice().reverse().map(card)))); })(),
       el('div', { cls: 'prefs-box' },
@@ -608,6 +608,20 @@
   }
 
   /* ---------- דף להדפסה לשבת ---------- */
+  /* דף ההדפסה נשמר אחרי שהוכן פעם אחת – בזיכרון ובדפדפן – ולא מוכן מחדש */
+  var PRC = {};
+  function hashStr(t) { var h = 5381; for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + t.length; }
+  function prDb() { return new Promise(function (res, rej) { try { var r = indexedDB.open('nigun_print', 1); r.onupgradeneeded = function () { r.result.createObjectStore('p'); }; r.onsuccess = function () { res(r.result); }; r.onerror = rej; } catch (e) { rej(e); } }); }
+  function idbGet(k) { return prDb().then(function (db) { return new Promise(function (res) { var q = db.transaction('p').objectStore('p').get(k); q.onsuccess = function () { res(q.result || null); }; q.onerror = function () { res(null); }; }); }).catch(function () { return null; }); }
+  function idbPut(k, v) { prDb().then(function (db) { try { db.transaction('p', 'readwrite').objectStore('p').put(v, k); } catch (e) {} }).catch(function () {}); }
+  function paintCached(win, cc) {
+    var d = win.document, pg = d.querySelector('.pg'); if (pg) pg.remove();
+    var cv = d.createElement('canvas'); cv.width = cc.width; cv.height = cc.height; cv.getContext('2d').drawImage(cc, 0, 0);
+    cv.style.cssText = 'display:block;width:210mm;height:297mm;margin:0 auto;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.15)';
+    d.body.appendChild(cv); d.body.classList.remove('prep');
+    var st = d.createElement('style'); st.textContent = '@page{size:A4;margin:0}@media print{body{padding:0!important;background:#fff!important}canvas{box-shadow:none!important}}'; d.head.appendChild(st);
+    setTimeout(function () { win.print(); }, 300);
+  }
   function printSheet(n) {
     var w = byN(n) || cur(); if (!w) return;
     loadLyrics();
@@ -666,10 +680,12 @@
         var img = new Image();
         img.onload = function () {
           setTimeout(function () {
+            if (done) return; done = true;
             var S = 3, cv = d.createElement('canvas'); cv.width = 794 * S; cv.height = 1123 * S;
             var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.scale(S, S); cx.drawImage(img, 0, 0);
             cv.style.cssText = 'display:block;width:210mm;height:297mm;margin:0 auto;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.15)';
             pg.remove(); d.body.appendChild(cv); d.body.classList.remove('prep');
+            try { var cc = document.createElement('canvas'); cc.width = cv.width; cc.height = cv.height; cc.getContext('2d').drawImage(cv, 0, 0); PRC[key] = cc; cv.toBlob(function (bl) { if (bl) idbPut(key, bl); }, 'image/jpeg', 0.92); } catch (e) {}
             var st = d.createElement('style'); st.textContent = '@page{size:A4;margin:0}@media print{body{padding:0!important;background:#fff!important}canvas{box-shadow:none!important}}'; d.head.appendChild(st);
             setTimeout(function () { win.print(); }, 300);
           }, 250);
@@ -680,7 +696,10 @@
     };
     win.document.body.classList.add('prep');
     ['contextmenu', 'selectstart', 'dragstart', 'copy'].forEach(function (ev) { win.document.addEventListener(ev, function (e) { e.preventDefault(); }); });
-    var tries = 0, go = function () { fit(); var im = win.document.images[0], ready = !im || im.complete; if (++tries < 3 || (!ready && tries < 10)) setTimeout(go, 500); else raster(); };
+    var key = 'pr2|' + hashStr(html), done = false;
+    var useC = function (cc) { if (done || !cc) return; done = true; paintCached(win, cc); };
+    if (PRC[key]) useC(PRC[key]); else idbGet(key).then(function (bl) { if (!bl || done) return; var im = new Image(); im.onload = function () { var cc = document.createElement('canvas'); cc.width = im.naturalWidth; cc.height = im.naturalHeight; cc.getContext('2d').drawImage(im, 0, 0); PRC[key] = cc; useC(cc); }; im.src = URL.createObjectURL(bl); });
+    var tries = 0, go = function () { if (done) return; fit(); var im = win.document.images[0], ready = !im || im.complete; if (++tries < 3 || (!ready && tries < 10)) setTimeout(go, 500); else raster(); };
     setTimeout(go, 300);
   }
   $('heroPrintBtn').addEventListener('click', function () { printSheet(cur().n); });

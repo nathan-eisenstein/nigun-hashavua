@@ -1611,3 +1611,27 @@ details.old-round summary { font-size: 19px; }
 .old-round-h + .note-small { font-size: 15px; color: #5a4a50; }
 @media (max-width: 600px), (max-height: 520px) { #heroCredit video { width: 68px !important; height: 38px !important; border-radius: 8px !important; border-width: 1px !important; } }
 .yn-logo { display: block; }
+
+/* עניינא דיומא למעלה – כל האפשרויות */
+.sp-promo { flex-direction: column; align-items: stretch; gap: 10px; max-width: 760px; }
+.sp-promo:hover { transform: none; }
+.spp-row { display: flex; align-items: center; gap: 14px; }
+.spp-more { flex: none; color: #5b1a2e; font-size: 14px; font-weight: 700; text-decoration: underline; }
+.spp-acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+/* כפתור הסרטון – בולט עם ניצוצות */
+.sp-vid-wrap { position: relative; display: inline-block; }
+.sp-vid-btn { position: relative; overflow: visible; color: #fff !important; font-weight: 800; border: 2px solid #ffd76a !important; background: linear-gradient(120deg, #7a1f3d, #b8860b, #7a1f3d) !important; background-size: 220% 100% !important; animation: vidShine 3s linear infinite, vidGlow 1.6s ease-in-out infinite; }
+.sp-vid-btn span { position: relative; z-index: 1; }
+@keyframes vidShine { to { background-position: -220% 0; } }
+@keyframes vidGlow { 0%,100% { box-shadow: 0 0 6px 1px rgba(255,215,106,.55); } 50% { box-shadow: 0 0 18px 5px rgba(255,215,106,.95); } }
+.sp-vid-btn .spk { position: absolute; width: 8px; height: 8px; background: #fff3b0; clip-path: polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); pointer-events: none; animation: spk 1.4s ease-in-out infinite; }
+.sp-vid-btn .s1 { top: -6px; right: 10%; } .sp-vid-btn .s2 { bottom: -6px; left: 14%; animation-delay: .35s; } .sp-vid-btn .s3 { top: 30%; left: -7px; animation-delay: .7s; width: 6px; height: 6px; } .sp-vid-btn .s4 { top: -8px; left: 45%; animation-delay: 1.05s; width: 10px; height: 10px; }
+@keyframes spk { 0%,100% { transform: scale(0) rotate(0); opacity: 0; } 50% { transform: scale(1.4) rotate(90deg); opacity: 1; } }
+.sp-vid-tip { position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%) translateY(6px); width: min(320px, 86vw); background: #2a1018; color: #fff; border: 1.5px solid #e2b33c; border-radius: 12px; padding: 12px 14px; font-size: 15px; line-height: 1.6; text-align: right; box-shadow: 0 10px 28px rgba(0,0,0,.35); opacity: 0; visibility: hidden; transition: opacity .18s, transform .18s; z-index: 50; display: grid; gap: 4px; pointer-events: none; }
+.sp-vid-tip b { color: #ffd76a; } .sp-vid-tip small { color: #e2b33c; font-weight: 700; }
+.sp-vid-tip::after { content: ''; position: absolute; top: 100%; left: 50%; margin-left: -8px; border: 8px solid transparent; border-top-color: #e2b33c; }
+.sp-vid-wrap:hover .sp-vid-tip, .sp-vid-wrap:focus-within .sp-vid-tip { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+.sp-vid-intro { margin: 0 0 10px; color: var(--mute, #6d5a60); font-size: 15px; line-height: 1.6; }
+@media (hover: none) { .sp-vid-wrap:focus-within .sp-vid-tip { opacity: 0; visibility: hidden; } }
+@media (max-width: 600px) { .spp-acts { gap: 6px; } .spp-acts .btn { padding: 6px 10px; font-size: 13px; } .spp-more { font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { .sp-vid-btn, .sp-vid-btn .spk { animation: none; } .sp-vid-btn .spk { opacity: 1; transform: none; } }

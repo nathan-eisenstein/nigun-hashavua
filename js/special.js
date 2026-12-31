@@ -80,9 +80,15 @@
     var close = function () { v.pause(); v.removeAttribute('src'); v.load(); ov.remove(); };
     v.addEventListener('contextmenu', function (e) { e.preventDefault(); }); v.addEventListener('canplay', function () { st.textContent = ''; }, { once: true }); v.addEventListener('error', function () { st.textContent = 'הסרטון לא נטען. נסו לרענן את הדף.'; });
     v.addEventListener('play', function () { try { a.pause(); } catch (e) {} });
-    ov.append(el('div', { cls: 'modal-container', style: 'max-width:900px' }, el('div', { cls: 'modal-header' }, el('h3', { cls: 'serif', text: '🎬 ' + w.title }), el('button', { cls: 'modal-close-btn', on: close }, '✕')), el('div', { cls: 'modal-body' }, v, st)));
+    ov.append(el('div', { cls: 'modal-container', style: 'max-width:900px' }, el('div', { cls: 'modal-header' }, el('h3', { cls: 'serif', text: '🎬 ' + w.title }), el('button', { cls: 'modal-close-btn', on: close }, '✕')), el('div', { cls: 'modal-body' }, el('p', { cls: 'sp-vid-intro', text: vidTxt(w) }), v, st)));
     ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
     document.body.append(ov); v.setAttribute('src', 'video/' + w.video + '.mp4'); v.play().catch(function () {});
+  }
+  function vidTxt(w) { var e = (A() && A().edits && A().edits()) || {}; return e['vt:' + w.title] || 'סרטון מאויר שמספר את הסיפור של הניגון, עם ההקלטה של זיידי והמילים על המסך.'; }
+  function vidBtn(w) {
+    var tip = el('span', { cls: 'sp-vid-tip', role: 'tooltip' }, el('b', { text: '🎬 סרטון ויזואלי · ' + w.title }), el('span', { text: vidTxt(w) }), el('small', { text: 'לחצו לצפייה ▶' }));
+    var b = el('button', { cls: 'btn btn-sm sp-vid-btn', type: 'button', on: function () { a.pause(); openVid(w); } }, el('i', { cls: 'spk s1' }), el('i', { cls: 'spk s2' }), el('i', { cls: 'spk s3' }), el('i', { cls: 'spk s4' }), el('span', { text: '✨ סרטון ויזואלי' }));
+    return el('span', { cls: 'sp-vid-wrap' }, b, tip);
   }
   function addVid(w) { var t = prompt('הדביקו קישור לסרטון בדרייב (קובץ mp4):', ''); if (!t) return; var m = /\/d\/([\w-]{10,})/.exec(t) || /id=([\w-]{10,})/.exec(t) || /^([\w-]{20,})$/.exec(t.trim()); if (!m) { alert('הקישור לא מזוהה'); return; } var L = list(); L.forEach(function (x) { if (x.id === w.id) x.video = m[1]; }); save(L).then(function () { draw(); }); }
   function init() { var ap = A(); ED = false; EDS = null; if (!ap || !ap.approved()) { draw(); return; } ap.api('spMe', {}).then(function (j) { ED = !!(j && j.ed); EDS = j && j.editors; draw(); }).catch(function () { draw(); }); }
@@ -97,7 +103,7 @@
     cur = w; a.src = w.audio; $('spNowT').textContent = w.title + ' · ' + w.occ; $('spBar').hidden = false; $('spFill').style.width = '0%'; $('spTime').textContent = ''; go(); draw();
   }
   function go() { Array.prototype.slice.call(document.querySelectorAll('audio')).concat(window.__nigunAudios || []).forEach(function (x) { if (x !== a && !x.paused) x.pause(); }); $('spPlay').classList.add('loading'); a.play().catch(function () { $('spPlay').classList.remove('loading'); }); }
-  function ui() { $('spPlay').textContent = a.paused ? '▶' : '❚❚'; sec.querySelectorAll('.sp-play').forEach(function (b) { b.textContent = (cur && b.dataset.id === cur.id && !a.paused) ? '❚❚ השהיה' : '▶ לשמוע'; }); }
+  function ui() { $('spPlay').textContent = a.paused ? '▶' : '❚❚'; document.querySelectorAll('.sp-play').forEach(function (b) { b.textContent = (cur && b.dataset.id === cur.id && !a.paused) ? '❚❚ השהיה' : '▶ לשמוע'; }); }
   a.addEventListener('playing', function () { $('spPlay').classList.remove('loading'); ui(); });
   a.addEventListener('pause', ui); a.addEventListener('ended', ui);
   a.addEventListener('timeupdate', function () { if (!a.duration) return; $('spFill').style.width = (a.currentTime / a.duration * 100) + '%'; $('spTime').textContent = fmt(a.currentTime) + ' / ' + fmt(a.duration); if (T()) T().sync(); });
@@ -109,7 +115,15 @@
     var ap = A(), L = list(), adm = ED;
     sec.hidden = !L.length && !adm; drawEd();
     var pr = $('spPromo'); if (pr) { var f = L.filter(function (w) { return w.cur; })[0] || L[L.length - 1]; pr.hidden = sec.hidden; pr.replaceChildren();
-      if (f) pr.append(el('span', { cls: 'spp-ic', text: '🕯️' }), el('span', { cls: 'spp-t' }, el('small', { text: 'עניינא דיומא · ' + f.occ }), el('b', { text: f.title })), el('span', { cls: 'spp-go', text: '▶ להאזנה' }));
+      if (f) { var mt = (ap && ap.me() && ap.me().sang) || {}, fv = mt[f.n], tt = T(), fl = tt && tt.hasLyrics(f);
+        pr.append(el('div', { cls: 'spp-row' }, el('span', { cls: 'spp-ic', text: '🕯️' }), el('span', { cls: 'spp-t' }, el('small', { text: 'עניינא דיומא · ' + f.occ }), el('b', { text: f.title })), el('a', { cls: 'spp-more', href: '#special' }, L.length > 1 ? 'עוד ניגונים ⬇' : 'פרטים ⬇')),
+          el('div', { cls: 'spp-acts' },
+            el('button', { cls: 'btn btn-gold btn-sm sp-play', 'data-id': f.id, on: function () { play(f); } }, cur && cur.id === f.id && !a.paused ? '❚❚ השהיה' : '▶ לשמוע'),
+            f.video ? vidBtn(f) : '',
+            fl ? el('button', { cls: 'btn btn-wine btn-sm', on: function () { tt.reader(f); } }, '📖 מילים') : '',
+            fl ? el('button', { cls: 'btn btn-outline btn-sm', on: function () { a.pause(); tt.karaoke(f); } }, '🎤 לשיר עם המילים') : '',
+            fl ? el('button', { cls: 'btn btn-outline btn-sm', on: function () { tt.print(f); } }, '🖨️ דף להדפסה') : '',
+            el('button', { cls: 'btn btn-outline btn-sm', on: function () { mark(f); } }, fv === 2 || fv === true ? '🌳 שרנו' : fv === 1 ? '🌿 שרנו' : fv === false ? '⏳ עדיין לא' : '✓ לסמן ששרנו'))); }
       else if (adm) pr.append(el('span', { cls: 'spp-ic', text: '🕯️' }), el('span', { cls: 'spp-t' }, el('small', { text: 'עניינא דיומא' }), el('b', { text: 'עוד אין ניגון – לחצו כדי להוסיף' })), el('span', { cls: 'spp-go', text: '➕' })); } var nv = $('navSp'); if (nv) nv.hidden = sec.hidden;
     var me = ap && ap.me(), sang = (me && me.sang) || {}, g = $('spGrid'); g.replaceChildren();
     if (!L.length) { g.append(el('p', { cls: 'note-small', text: 'עוד אין ניגונים כאן. הוסיפו ניגון בטופס למעלה (רק מנהלי עניינא דיומא רואים את ההודעה הזאת).' })); return; }
@@ -125,7 +139,7 @@
         w.why ? el('p', { cls: 'sp-why', text: w.why }) : '',
         el('div', { cls: 'song-card-actions' },
           el('button', { cls: 'btn btn-gold btn-sm sp-play', 'data-id': w.id, on: function () { play(w); } }, cur && cur.id === w.id && !a.paused ? '❚❚ השהיה' : '▶ לשמוע'),
-          w.video ? el('button', { cls: 'btn btn-wine btn-sm', on: function () { a.pause(); openVid(w); } }, '🎬 סרטון') : '',
+          w.video ? vidBtn(w) : '',
           ly ? el('button', { cls: 'btn btn-wine btn-sm', on: function () { t.reader(w); } }, '📖 מילים') : '',
           ly ? el('button', { cls: 'btn btn-outline btn-sm', on: function () { a.pause(); t.karaoke(w); } }, '🎤 לשיר עם המילים') : '',
           pf ? el('button', { cls: 'btn btn-outline btn-sm', on: function () { t.perf(w); } }, '🎻 ביצוע יפה') : '',

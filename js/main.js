@@ -415,7 +415,7 @@
     box.replaceChildren(el('p', { text: 'טוען…' }));
     api('me').then(function (j) {
       if (!j.ok) { box.replaceChildren(el('p', { text: 'אין חיבור לשרת. נסו לרענן.' })); return; }
-      if ((j.weeks && j.weeks.length) || (j.oldWeeks && j.oldWeeks.length)) { var nw = (j.weeks || []).concat(j.oldWeeks || []); setTimeout(function () { setWeeks(nw); }, 0); try { if (j.weeks && j.weeks.length) localStorage.setItem('nigun_weeks', JSON.stringify({ weeks: j.weeks, texts: {} })); } catch (e) {} } me = j.me; admin = !!j.admin; approved = !!j.approved; pending = !!j.pending; email = j.email || ''; loaded = true; setTimeout(drawArchive, 0); if (window.nigunSpecial) setTimeout(window.nigunSpecial.draw, 0); var needReg = approved && !admin && !me; document.body.classList.toggle('needreg', needReg); if (needReg) { $('gateRegWho').textContent = 'נכנסתם עם ' + (j.email || ''); $('gateRegMsg').textContent = ''; } lock(!(approved || admin) || needReg); document.body.classList.remove('connecting'); try { if (email) localStorage.setItem('nigun_known', '1'); } catch (e) {}
+      if ((j.weeks && j.weeks.length) || (j.oldWeeks && j.oldWeeks.length)) { var nw = (j.weeks || []).concat(j.oldWeeks || []); setTimeout(function () { setWeeks(nw); }, 0); try { if (j.weeks && j.weeks.length) localStorage.setItem('nigun_weeks', JSON.stringify({ weeks: j.weeks, texts: {} })); } catch (e) {} } me = j.me; admin = !!j.admin; (function () { var rs = document.querySelector('.raffle-strip'); if (rs) { rs.hidden = !(RAFFLE.on || admin); if (admin && !RAFFLE.on && !rs.querySelector('.rs-adm')) rs.appendChild(el('span', { cls: 'rs-adm', text: '👁 רק אתה רואה' })); } })(); approved = !!j.approved; pending = !!j.pending; email = j.email || ''; loaded = true; setTimeout(drawArchive, 0); if (window.nigunSpecial) setTimeout(window.nigunSpecial.draw, 0); var needReg = approved && !admin && !me; document.body.classList.toggle('needreg', needReg); if (needReg) { $('gateRegWho').textContent = 'נכנסתם עם ' + (j.email || ''); $('gateRegMsg').textContent = ''; } lock(!(approved || admin) || needReg); document.body.classList.remove('connecting'); try { if (email) localStorage.setItem('nigun_known', '1'); } catch (e) {}
       if (j.perf) { PERF = j.perf; drawHero(); }
       if (approved && j.sess) swTok(j.sess);
       try { if (j.sess) { tok = j.sess; localStorage.setItem('nigun_sess', j.sess); localStorage.setItem('nigun_ok', '1'); } else { localStorage.removeItem('nigun_sess'); localStorage.removeItem('nigun_ok'); } } catch (e) {}
@@ -804,15 +804,17 @@
 
   /* ---------- רצף וחגיגה ---------- */
   function isSung(v) { return v === true || v === 1 || v === 2; }
-  var RAFFLE = (window.CFG && CFG.RAFFLE) || { tape: 'מידות', need: 8, of: 9, from: 15, prize: 'זכות קניה של 100 ₪ בחנות ספרים' };
+  var RAFFLE = (window.CFG && CFG.RAFFLE) || { on: false, tape: 'מידות', need: 8, of: 9, from: 15, prize: 'זכות קניה של 100 ₪ בחנות ספרים' };
   function raffleWs() { return weeks.filter(function (w) { return w.n >= RAFFLE.from && String(w.tape || '').trim() === RAFFLE.tape; }); }
   function raffleCnt(sang) { return raffleWs().filter(function (w) { return isSung((sang || {})[w.n]); }).length; }
   function raffleBox(sang) {
+    if (!RAFFLE.on && !admin) return '';
     var ws = raffleWs(), got = raffleCnt(sang), left = Math.max(0, RAFFLE.need - got), ok = got >= RAFFLE.need;
     var dots = []; for (var i = 0; i < RAFFLE.of; i++) { var w = ws[i], st = w ? (isSung(sang[w.n]) ? 'on' : 'miss') : 'future';
       dots.push(el('span', { cls: 'rf-dot rf-' + st + (i === RAFFLE.need - 1 ? ' rf-goal' : ''), title: w ? w.title : 'ניגון שעוד יגיע' }, st === 'on' ? '♪' : (i === RAFFLE.need - 1 ? '🎟️' : ''))); }
     try { if (ok && !localStorage.getItem('nigun_rf_ok')) { localStorage.setItem('nigun_rf_ok', '1'); setTimeout(function () { $('cheerTitle').textContent = '🎟️ נכנסתם להגרלה!'; $('cheerText').textContent = 'שרתם ' + got + ' מניגוני קלטת ' + RAFFLE.tape + '. אתם משתתפים בהגרלה על ' + RAFFLE.prize + '. בהצלחה!'; $('cheerBadge').replaceChildren(); openM('cheerModal'); }, 900); } } catch (e) {}
     return el('div', { cls: 'raffle-box' + (ok ? ' rf-win' : '') },
+      !RAFFLE.on ? el('div', { cls: 'rs-adm', style: 'position:absolute;top:8px;left:10px', text: '👁 עדיין מוסתר – רק אתה רואה' }) : '',
       el('div', { cls: 'rf-head' }, el('span', { cls: 'rf-gift', text: '🎁' }), el('div', {}, el('div', { cls: 'rf-title serif', text: 'הגרלה לסיום קלטת ' + RAFFLE.tape + '!' }),
         el('div', { cls: 'rf-sub', text: 'מי ששר לפחות ' + RAFFLE.need + ' מתוך ' + RAFFLE.of + ' ניגוני הקלטת (80%) נכנס להגרלה על ' + RAFFLE.prize + ', בזכות תורם נדיב.' }))),
       el('div', { cls: 'rf-dots' }, fragOf(dots)),

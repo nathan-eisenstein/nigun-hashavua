@@ -1666,3 +1666,4 @@ details.old-round summary { font-size: 19px; }
 .rf-goal{outline:3px solid #d4af37;outline-offset:2px}
 .rf-status{text-align:center;font-weight:700;color:#6b2038;font-size:16px}
 .raffle-win{margin-top:12px;font-size:22px;font-weight:900;color:var(--gold);min-height:1.4em}.raffle-win.spin{opacity:.85}
+.raffle-strip[hidden]{display:none!important}.rs-adm{font-size:11px;background:#3a0d1c;color:#fdf2d0;padding:2px 8px;border-radius:10px;white-space:nowrap}

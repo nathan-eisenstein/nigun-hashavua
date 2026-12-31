@@ -122,7 +122,7 @@
             f.video ? vidBtn(f) : '',
             fl ? el('button', { cls: 'btn btn-wine btn-sm', on: function () { tt.reader(f); } }, '📖 מילים') : '',
             fl ? el('button', { cls: 'btn btn-outline btn-sm', on: function () { a.pause(); tt.karaoke(f); } }, '🎤 לשיר עם המילים') : '',
-            fl ? el('button', { cls: 'btn btn-outline btn-sm', on: function () { tt.print(f); } }, '🖨️ דף להדפסה') : '',
+            fl ? el('button', { cls: 'btn btn-outline btn-sm', on: function () { var hb = document.getElementById('heroPrintBtn'); if (hb) hb.click(); else tt.print(f); } }, '🖨️ דף להדפסה') : '',
             el('button', { cls: 'btn btn-outline btn-sm', on: function () { mark(f); } }, fv === 2 || fv === true ? '🌳 שרנו' : fv === 1 ? '🌿 שרנו' : fv === false ? '⏳ עדיין לא' : '✓ לסמן ששרנו'))); }
       else if (adm) pr.append(el('span', { cls: 'spp-ic', text: '🕯️' }), el('span', { cls: 'spp-t' }, el('small', { text: 'עניינא דיומא' }), el('b', { text: 'עוד אין ניגון – לחצו כדי להוסיף' })), el('span', { cls: 'spp-go', text: '➕' })); } var nv = $('navSp'); if (nv) nv.hidden = sec.hidden;
     var me = ap && ap.me(), sang = (me && me.sang) || {}, g = $('spGrid'); g.replaceChildren();

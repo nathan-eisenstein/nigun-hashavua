@@ -48,5 +48,5 @@ self.addEventListener('fetch', function (e) {
   var base = new URL('./', self.registration.scope).pathname, p = u.pathname;
   if (p.indexOf(base) !== 0) return;
   var rel = decodeURIComponent(p.slice(base.length));
-  if (/^(audio\/[\w\/.-]+\.mp3|lyrics\.json)$/.test(rel)) e.respondWith(respond(e.request, rel));
+  if (/^(audio\/[\w\/.-]+\.mp3|video\/[\w-]+\.mp4|lyrics\.json)$/.test(rel)) e.respondWith(respond(e.request, rel));
 });

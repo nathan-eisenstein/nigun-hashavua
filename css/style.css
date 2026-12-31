@@ -1636,3 +1636,4 @@ details.old-round summary { font-size: 19px; }
 @media (max-width: 600px) { .spp-acts { gap: 6px; } .spp-acts .btn { padding: 6px 10px; font-size: 13px; } .spp-more { font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { .sp-vid-btn, .sp-vid-btn .spk { animation: none; } .sp-vid-btn .spk { opacity: 1; transform: none; } }
 .sp-vid-th { width: 96px; height: 170px; object-fit: cover; border-radius: 8px; float: left; margin: 0 12px 4px 0; border: 1px solid #e2b33c; } .sp-vid-tip { display: block; } .sp-vid-tip b, .sp-vid-tip span, .sp-vid-tip small { display: block; margin-bottom: 4px; }
+.sp-vid-tip span, .sp-vid-intro { white-space: pre-line; }

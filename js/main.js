@@ -713,6 +713,7 @@
     $('prSpT').textContent = sp.title; openM('printModal');
     $('prOnly').onclick = function () { closeM('printModal'); printSheet(cur().n); };
     $('prBoth').onclick = function () { closeM('printModal'); printSheet(cur().n, sp); };
+    $('prSpT2').textContent = sp.title; $('prSpOnly').onclick = function () { closeM('printModal'); printSheet(sp); };
   });
   window.nigunTools = { reader: openReader, karaoke: openKaraoke, perf: openPerf, print: printSheet, sync: rSync, hasLyrics: function (w) { loadLyrics(); return !!blocksOf(w); }, noLyrics: noLyTape, hasPerf: function (w) { return !!perfOf(w); }, lyReady: function () { return !!(LY && Object.keys(LY).length); }, cover: coverOf };
 

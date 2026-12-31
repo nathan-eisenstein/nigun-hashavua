@@ -340,6 +340,17 @@
               <tbody id="familyBoardTableBody"></tbody>
             </table>
           </div>
+          <div class="news-box" style="margin-top:22px;padding:16px;border:1.5px dashed var(--gold);border-radius:12px">
+            <h4 style="margin:0 0 6px;color:var(--gold)">📬 שליחת עדכון על תוכן חדש</h4>
+            <p class="note-small" style="margin:0 0 10px">יישלח רק למי שסימן שהוא רוצה מייל על תוכן חדש (<span id="newsCount">0</span> נרשמים). כל אחד מקבל מייל נפרד, בלי לראות את הכתובות של האחרים.</p>
+            <input id="newsSubj" class="archive-search" maxlength="120" placeholder="נושא המייל, למשל: עלה סרטון חדש לאתר" style="width:100%;margin-bottom:8px">
+            <textarea id="newsBody" class="archive-search" rows="5" maxlength="5000" placeholder="תוכן ההודעה" style="width:100%;resize:vertical"></textarea>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+              <button type="button" class="btn" id="newsTest">✉️ שליחת ניסיון אליי</button>
+              <button type="button" class="btn btn-gold" id="newsSend">📬 שליחה לכל המבקשים</button>
+            </div>
+            <p id="newsMsg" class="note-small" role="status" style="margin:8px 0 0"></p>
+          </div>
         </div>
         <div id="tab-approved" class="admin-tab-content" style="display:none;">
           <h3 style="margin-top:0;color:var(--gold);">מורשים לכניסה</h3>
@@ -569,7 +580,7 @@
 
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="js/config.js?v=11"></script>
-<script src="js/main.js?v=64"></script>
+<script src="js/main.js?v=65"></script>
 <script src="js/recs.js?v=5"></script>
 <script src="js/special.js?v=11"></script>
 <script src="js/fx.js?v=3"></script>

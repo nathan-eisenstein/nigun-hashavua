@@ -928,12 +928,31 @@
       if (b.getAttribute('data-tab') === 'online') loadOnline();
     });
   });
+  var newsWired = false;
+  function wireNews() {
+    if (newsWired || !$('newsSend')) return; newsWired = true;
+    var go = function (test) {
+      var sj = $('newsSubj').value.trim(), bd = $('newsBody').value.trim(), m = $('newsMsg');
+      if (!sj || !bd) { m.textContent = 'צריך למלא נושא ותוכן.'; return; }
+      var n = (members || []).filter(function (r) { return r && r.weekly; }).length;
+      if (!test) { if (!n) { m.textContent = 'עדיין אף אחד לא ביקש מייל על תוכן חדש.'; return; } if (!confirm('לשלוח את ההודעה "' + sj + '" ל־' + n + ' נרשמים?')) return; }
+      m.textContent = 'שולח…'; $('newsSend').disabled = $('newsTest').disabled = true;
+      api('newsSend', { subject: sj, body: bd, test: !!test }).then(function (j) {
+        $('newsSend').disabled = $('newsTest').disabled = false;
+        if (!j.ok) { m.textContent = 'השליחה נכשלה' + (j.error ? ' (' + j.error + ')' : '') + '.'; return; }
+        m.textContent = test ? '✓ נשלח מייל ניסיון אליך. בדוק איך הוא נראה.' : '✓ נשלח ל־' + j.sent + ' נרשמים' + (j.failed ? ' (' + j.failed + ' נכשלו)' : '') + '.';
+        if (!test) { $('newsSubj').value = ''; $('newsBody').value = ''; }
+      }).catch(function () { $('newsSend').disabled = $('newsTest').disabled = false; m.textContent = 'אין חיבור. נסו שוב.'; });
+    };
+    $('newsTest').addEventListener('click', function () { go(true); });
+    $('newsSend').addEventListener('click', function () { go(false); });
+  }
   function loadBoard() { api('board').then(function (j) { if (j.ok) { members = j.members; drawBoard(); } }).catch(function () {}); }
   function drawBoard() {
     var W = cur().n;
     var rows = (members || []).filter(function (m) { return m && m.name; }).sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'he'); });
     var isS = function (v) { return v === true || v === 1 || v === 2; }; var yes = rows.filter(function (r) { return isS((r.sang || {})[W]); }).length;
-    var nws = rows.filter(function (r) { return r.weekly; }).length;
+    var nws = rows.filter(function (r) { return r.weekly; }).length; if ($('newsCount')) $('newsCount').textContent = nws; wireNews();
     $('boardTitle').textContent = 'לוח המשפחה · ' + rows.length + ' נרשמים · ' + yes + ' שרו השבוע · 📬 ' + nws + ' רוצים מייל על תוכן חדש';
     $('boardWeekHead').textContent = 'ניגון ' + dn(W) + ': ' + cur().title;
     var tb = $('familyBoardTableBody');

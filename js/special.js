@@ -76,7 +76,7 @@
   }
   /* סרטון לניגון (מהדרייב, דרך השרת – רק למחוברים, בלי הורדה) */
   function openVid(w) {
-    var ov = el('div', { cls: 'modal-overlay' }), v = el('video', { controls: '', playsinline: '', preload: 'auto', controlslist: 'nodownload noremoteplayback', disablepictureinpicture: '', style: 'width:100%;max-height:70vh;border-radius:12px;background:#000' }), st = el('p', { cls: 'note-small', text: '⏳ הסרטון נטען… (בפעם הראשונה זה לוקח כמה שניות)' });
+    var ov = el('div', { cls: 'modal-overlay' }), v = el('video', { controls: '', playsinline: '', preload: 'auto', poster: 'img/vid/' + w.video + '.jpg', controlslist: 'nodownload noremoteplayback', disablepictureinpicture: '', style: 'width:100%;max-height:70vh;border-radius:12px;background:#000' }), st = el('p', { cls: 'note-small', text: '⏳ הסרטון נטען… (בפעם הראשונה זה לוקח כמה שניות)' });
     var close = function () { v.pause(); v.removeAttribute('src'); v.load(); ov.remove(); };
     v.addEventListener('contextmenu', function (e) { e.preventDefault(); }); v.addEventListener('canplay', function () { st.textContent = ''; }, { once: true }); v.addEventListener('error', function () { st.textContent = 'הסרטון לא נטען. נסו לרענן את הדף.'; });
     v.addEventListener('play', function () { try { a.pause(); } catch (e) {} });
@@ -86,7 +86,7 @@
   }
   function vidTxt(w) { var e = (A() && A().edits && A().edits()) || {}; return e['vt:' + w.title] || 'סרטון מאויר שמספר את הסיפור של הניגון, עם ההקלטה של זיידי והמילים על המסך.'; }
   function vidBtn(w) {
-    var tip = el('span', { cls: 'sp-vid-tip', role: 'tooltip' }, el('b', { text: '🎬 סרטון ויזואלי · ' + w.title }), el('span', { text: vidTxt(w) }), el('small', { text: 'לחצו לצפייה ▶' }));
+    var th = el('img', { cls: 'sp-vid-th', alt: '', src: 'img/vid/' + w.video + '.jpg' }); th.onerror = function () { th.remove(); }; var tip = el('span', { cls: 'sp-vid-tip', role: 'tooltip' }, th, el('b', { text: '🎬 סרטון ויזואלי · ' + w.title }), el('span', { text: vidTxt(w) }), el('small', { text: 'לחצו לצפייה ▶' }));
     var b = el('button', { cls: 'btn btn-sm sp-vid-btn', type: 'button', on: function () { a.pause(); openVid(w); } }, el('i', { cls: 'spk s1' }), el('i', { cls: 'spk s2' }), el('i', { cls: 'spk s3' }), el('i', { cls: 'spk s4' }), el('span', { text: '✨ סרטון ויזואלי' }));
     return el('span', { cls: 'sp-vid-wrap' }, b, tip);
   }

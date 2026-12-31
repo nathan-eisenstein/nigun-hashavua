@@ -86,8 +86,8 @@
   }
   function vidTxt(w) { var e = (A() && A().edits && A().edits()) || {}; return e['vt:' + w.title] || 'סרטון מאויר שמספר את הסיפור של הניגון, עם ההקלטה של זיידי והמילים על המסך.'; }
   function vidBtn(w) {
-    var th = el('img', { cls: 'sp-vid-th', alt: '', src: 'img/vid/' + w.video + '.jpg' }); th.onerror = function () { th.remove(); }; var tip = el('span', { cls: 'sp-vid-tip', role: 'tooltip' }, th, el('b', { text: '🎬 סרטון ויזואלי · ' + w.title }), el('span', { text: vidTxt(w) }), el('small', { text: 'לחצו לצפייה ▶' }));
-    var b = el('button', { cls: 'btn btn-sm sp-vid-btn', type: 'button', on: function () { a.pause(); openVid(w); } }, el('i', { cls: 'spk s1' }), el('i', { cls: 'spk s2' }), el('i', { cls: 'spk s3' }), el('i', { cls: 'spk s4' }), el('span', { text: '✨ סרטון ויזואלי' }));
+    var th = el('img', { cls: 'sp-vid-th', alt: 'לחצו להגדלה', title: 'לחצו להגדלה', src: 'img/vid/' + w.video + '.jpg' }); th.onerror = function () { th.remove(); }; th.addEventListener('click', function (e) { e.stopPropagation(); if (window.nigunLightbox) window.nigunLightbox(th.src, w.title); }); var tip = el('span', { cls: 'sp-vid-tip', role: 'tooltip' }, th, el('b', { text: '🎬 סרטון ויזואלי · ' + w.title }), el('span', { text: vidTxt(w) }), el('small', { text: 'לחצו על הכפתור לצפייה ▶ · על התמונה להגדלה 🔍' }));
+    var b = el('button', { cls: 'btn btn-sm sp-vid-btn', type: 'button', on: function () { a.pause(); openVid(w); } }, el('i', { cls: 'spk s1' }), el('i', { cls: 'spk s2' }), el('i', { cls: 'spk s3' }), el('i', { cls: 'spk s4' }), el('span', { text: '✨ סרטון ויזואלי' }), el('em', { cls: 'sp-vid-new', text: 'חדש!' }));
     return el('span', { cls: 'sp-vid-wrap' }, b, tip);
   }
   function addVid(w) { var t = prompt('הדביקו קישור לסרטון בדרייב (קובץ mp4):', ''); if (!t) return; var m = /\/d\/([\w-]{10,})/.exec(t) || /id=([\w-]{10,})/.exec(t) || /^([\w-]{20,})$/.exec(t.trim()); if (!m) { alert('הקישור לא מזוהה'); return; } var L = list(); L.forEach(function (x) { if (x.id === w.id) x.video = m[1]; }); save(L).then(function () { draw(); }); }

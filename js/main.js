@@ -349,6 +349,15 @@
   /* ---------- auth + tracking ---------- */
   var tok = null, me = null, admin = false, approved = false, pending = false, loaded = false, busy = false, email = '';
   var box = $('trackBox');
+  function raffleAd(force) {
+    if (!RAFFLE.on) return; var c = 0; try { c = +localStorage.getItem('nigun_rf_ad') || 0; } catch (e) {}
+    if (!force) { if (c >= 2 || sessionStorage.getItem('nigun_rf_ad_s')) return; try { localStorage.setItem('nigun_rf_ad', c + 1); sessionStorage.setItem('nigun_rf_ad_s', '1'); } catch (e) {} }
+    var reg = !!me, got = reg ? raffleCnt(me.sang) : 0;
+    $('raffleAdCta').textContent = !reg ? '✍️ להרשמה למעקב – ולהשתתפות בהגרלה' : (got >= RAFFLE.need ? '🎟️ יש לכם כרטיס! לראות את ההתקדמות' : '🎯 לראות כמה נשאר לי לכרטיס');
+    openM('raffleAdModal');
+  }
+  window.nigunRaffleAd = raffleAd;
+  document.addEventListener('nigun-unlocked', function () { setTimeout(function () { if (document.querySelector('.modal-overlay:not([hidden])')) { setTimeout(function () { raffleAd(false); }, 20000); return; } raffleAd(false); }, 7000); });
   function lock(on) { document.body.classList.toggle('locked', !!on); if (!on) { loadLyrics(); requestAnimationFrame(fitCover); setTimeout(fitCover, 400); document.dispatchEvent(new Event('nigun-unlocked')); } }
   function msg(t) { var m = box.querySelector('.tmsg'); if (m) m.textContent = t; }
   function api(action, data) {
@@ -494,6 +503,7 @@
       return;
     }
     if (!me) {
+      var teaser = RAFFLE.on ? el('div', { cls: 'raffle-box', style: 'margin:0 0 16px' }, el('div', { cls: 'rf-head' }, el('span', { cls: 'rf-gift', text: '🎁' }), el('div', {}, el('div', { cls: 'rf-title serif', text: 'נרשמים למעקב – ומשתתפים בהגרלה!' }), el('div', { cls: 'rf-sub', text: 'מי ששר לפחות ' + RAFFLE.need + ' מתוך ' + RAFFLE.of + ' ניגוני קלטת ' + RAFFLE.tape + ' נכנס להגרלה על ' + RAFFLE.prize + '. ההרשמה לוקחת 5 שניות:' })))) : '';
       var inp = el('input', { cls: 'archive-search', id: 'regName', placeholder: 'שם פרטי ושם משפחה, למשל: יוחנן אייזנשטיין', maxlength: '40', 'aria-label': 'שם פרטי ושם משפחה' });
       var rN = el('input', { type: 'radio', name: 'anonPick', value: '0' }); rN.checked = true;
       var rA = el('input', { type: 'radio', name: 'anonPick', value: '1' });
@@ -505,7 +515,7 @@
       var newsL = el('label', { cls: 'pref-toggle', style: 'flex-basis:100%;margin:0' }, rNews, el('span', { text: '📬 האם תרצו לקבל מייל כשעולה תוכן מעניין לאתר? (חוץ מהניגון השבועי והמילים)' }));
       var f = el('form', { style: 'display:flex;gap:10px;flex-wrap:wrap' }, el('div', { style: 'flex-basis:100%;font-weight:bold;color:var(--wine)', text: '✍️ ' + NAME_RULE }), inp, pick, newsL, el('button', { cls: 'btn btn-gold', type: 'submit' }, 'הרשמה למעקב'));
       f.addEventListener('submit', function (e) { e.preventDefault(); var n = inp.value.trim().replace(/\s+/g, ' '); var er = nameErr(n); if (er) { msg(er); inp.focus(); return; } call('register', { name: n, anon: rA.checked }).then(function (j) { if (j) { me = j.me; $('userNameDisplay').textContent = me.name; if (rNews.checked) call('prefs', { weekly: true, remind: !!me.remind, anon: !!me.anon }).then(function (k) { if (k) { me = k.me; drawTrack(); } }); drawTrack(); } }); });
-      box.replaceChildren(steps(2, true), el('h3', { cls: 'serif', style: 'margin:0 0 6px;color:var(--wine)', text: 'שלב 2: הרשמה למעקב' }),
+      box.replaceChildren(steps(2, true), teaser, el('h3', { cls: 'serif', style: 'margin:0 0 6px;color:var(--wine)', text: 'שלב 2: הרשמה למעקב' }),
         el('p', { text: 'אושרתם לכניסה לאתר ✓. עכשיו עוד צעד אחד, נפרד: הרשמה למעקב.' }),
         warn('עד שלא נרשמים כאן, לא נספר מה שרתם ולא תופיע ההיסטוריה שלכם. ההרשמה לוקחת 5 שניות.'), f, el('p', { cls: 'tmsg note-small' }));
       return;
@@ -804,7 +814,7 @@
 
   /* ---------- רצף וחגיגה ---------- */
   function isSung(v) { return v === true || v === 1 || v === 2; }
-  var RAFFLE = (window.CFG && CFG.RAFFLE) || { on: false, tape: 'מידות', need: 8, of: 9, from: 15, prize: 'זכות קניה של 100 ₪ בחנות ספרים' };
+  var RAFFLE = (window.CFG && CFG.RAFFLE) || { on: true, tape: 'מידות', need: 8, of: 9, from: 15, prize: 'זכות לקניית ספרים ב־100 ש"ח (לבחירה חופשית)' };
   function raffleWs() { return weeks.filter(function (w) { return w.n >= RAFFLE.from && String(w.tape || '').trim() === RAFFLE.tape; }); }
   function raffleCnt(sang) { return raffleWs().filter(function (w) { return isSung((sang || {})[w.n]); }).length; }
   function raffleBox(sang) {
@@ -819,7 +829,8 @@
         el('div', { cls: 'rf-sub', text: 'מי ששר לפחות ' + RAFFLE.need + ' מתוך ' + RAFFLE.of + ' ניגוני הקלטת (80%) נכנס להגרלה על ' + RAFFLE.prize + ', בזכות תורם נדיב.' }))),
       el('div', { cls: 'rf-dots' }, fragOf(dots)),
       el('div', { cls: 'rf-status' }, ok ? '🎟️ יש לכם כרטיס להגרלה! המשיכו לשיר עד סוף הקלטת.' : (got ? 'שרתם ' + got + ' · עוד ' + left + ' ניגונים לכרטיס 🎟️' : 'עוד ' + left + ' ניגונים לכרטיס 🎟️ · מתחילים השבוע!')),
-      el('div', { cls: 'note-small', style: 'margin-top:6px', text: 'שכחתם לסמן שבוע? אפשר לעדכן בהיסטוריה למטה.' }));
+      el('div', { cls: 'rf-count', text: (RAFFLE.of - ws.length > 0 ? '⏳ עוד ' + (RAFFLE.of - ws.length) + ' שבתות לסיום הקלטת וההגרלה' : '🏁 הקלטת הסתיימה – ההגרלה בקרוב!') }),
+      el('div', { cls: 'note-small', style: 'margin-top:6px' }, 'שכחתם לסמן שבוע? אפשר לעדכן בהיסטוריה למטה. ', el('a', { href: '#', on: function (e) { e.preventDefault(); raffleAd(true); }, text: '📜 למודעה המלאה' })));
   }
   function streakOf(sang) { // שבתות רצופות אחורה מהשבוע הנוכחי (אם עוד לא סומן השבוע, מתחילים משבוע שעבר)
     var ns = NW().map(function (w) { return w.n; }).sort(function (a, b) { return b - a; }), i = 0, c = 0;

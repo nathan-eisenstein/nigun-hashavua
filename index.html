@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=61">
+  <link rel="stylesheet" href="css/style.css?v=62">
   <style>
     .two-picker{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
     .two-picker .level-btn{flex:1 1 180px}
@@ -35,6 +35,7 @@
         <a href="#hero">ניגון השבוע</a>
         <a href="#archive">ארכיון הניגונים</a>
         <a href="#tracking">המעקב שלי</a>
+        <a href="#tracking" class="nav-raffle" onclick="if(window.nigunRaffleAd){event.preventDefault();nigunRaffleAd(true)}">🎁 הגרלה</a>
         <a href="#stories">הארות</a>
         <a href="#zeide">על זיידי</a>
         <a href="#special" id="navSp" hidden>🕯️ עניינא דיומא</a>
@@ -65,6 +66,7 @@
         </div>
       </div>
       </div>
+      <div class="gate-raffle"><span class="rs-gift">🎁</span><div><b>הגרלה לבני המשפחה!</b><br>נרשמים לאתר, שרים את ניגוני קלטת מידות, ומשתתפים בהגרלה על זכות לקניית ספרים ב־100 ש"ח (לבחירה חופשית)</div></div>
       <div class="gate-connecting" aria-live="polite"><span class="gc-spin"></span>מתחברים לאתר…</div>
       <p class="gate-desc" data-edit="gateDesc">כל שבוע אנחנו, צאצאי ר' יום טוב עהרליך זצ"ל, שרים ניגון אחד מניגוני זיידי סביב שולחן השבת, לפי הסדר של הקלטות. האתר מיועד לבני המשפחה בלבד.</p>
       <form id="joinForm" class="gate-form">
@@ -115,7 +117,7 @@
     </div>
       </div>
     </div>
-    <a href="#tracking" class="raffle-strip" hidden><span class="rs-gift">🎁</span><span><b>הגרלה!</b> שרים 8 מתוך 9 ניגוני קלטת מידות ונכנסים להגרלה על זכות קניה של 100 ₪ בחנות ספרים</span><span class="rs-go">לפרטים ←</span></a>
+    <a href="#tracking" class="raffle-strip" hidden onclick="if(window.nigunRaffleAd){event.preventDefault();nigunRaffleAd(true)}"><span class="rs-gift">🎁</span><span><b>הגרלה!</b> שרים 8 מתוך 9 ניגוני קלטת מידות ונכנסים להגרלה על זכות לקניית ספרים ב־100 ש"ח (לבחירה חופשית)</span><span class="rs-go">לפרטים ←</span></a>
         <div id="spPromo" class="sp-promo" hidden></div>
     <div class="w">
       <div>
@@ -466,6 +468,13 @@
     <button type="button" id="spFast" aria-label="מהר יותר">+</button>
     <button type="button" id="spReset" class="sp-reset">רגיל</button>
   </div>
+  <div id="raffleAdModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-label="מודעת ההגרלה">
+    <div class="modal-container raffle-ad-box">
+      <button class="modal-close-btn" data-close="raffleAdModal" aria-label="סגירה">✕</button>
+      <img src="img/raffle-midot.jpg" alt="הודעה משמחת: הגרלה על זכות לקניית ספרים ב־100 ש&quot;ח בסיום קלטת מידות, בין כל מי שסימן במעקב שהוא שר לפחות 80% משירי הקלטת" loading="lazy">
+      <a href="#tracking" id="raffleAdCta" class="btn btn-gold" onclick="document.getElementById('raffleAdModal').hidden=true;document.body.style.overflow=''">להרשמה</a>
+    </div>
+  </div>
   <div id="cheerModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="cheerTitle">
     <div class="modal-container cheer-box" style="max-width:460px">
       <button class="modal-close-btn cheer-x" data-close="cheerModal" aria-label="סגירה">✕</button>
@@ -588,7 +597,7 @@
 
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="js/config.js?v=11"></script>
-<script src="js/main.js?v=67"></script>
+<script src="js/main.js?v=68"></script>
 <script src="js/recs.js?v=5"></script>
 <script src="js/special.js?v=11"></script>
 <script src="js/fx.js?v=3"></script>
